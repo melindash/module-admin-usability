@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Mage-OS. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Catalog\Block\Adminhtml\Category\AbstractCategory">
+        <plugin name="mageos_admin_usability_StoreRoot" type="MageOS\AdminUsability\Plugin\StoreRoot"/>
+    </type>
+    <type name="Magento\Catalog\Model\ResourceModel\Category\Tree">
+        <plugin name="mageos_admin_usability_TreePath" type="MageOS\AdminUsability\Plugin\TreePath"/>
+    </type>
+    <type name="Magento\Catalog\Block\Adminhtml\Category\AssignProducts">
+        <plugin name="mageos_admin_usability_LazyProducts" type="MageOS\AdminUsability\Plugin\LazyProducts"/>
+    </type>
+    <type name="Magento\Catalog\Controller\Adminhtml\Category\Edit">
+        <plugin name="mageos_admin_usability_CategoryEditor" type="MageOS\AdminUsability\Plugin\CategoryEditor"/>
+    </type>
+    <type name="Magento\Cms\Controller\Adminhtml\Page\InlineEdit">
+        <plugin name="mageos_admin_usability_PageDesign" type="MageOS\AdminUsability\Plugin\PageDesign"/>
+    </type>
+    <type name="Magento\Catalog\Ui\DataProvider\Product\ProductDataProvider">
+        <plugin name="mageos_admin_usability_ProductGrid" type="MageOS\AdminUsability\Plugin\ProductGrid"/>
+    </type>
+    <type name="Magento\Catalog\Ui\Component\Product\MassAction">
+        <plugin name="mageos_admin_usability_ProductMassAction" type="MageOS\AdminUsability\Plugin\ProductMassAction"/>
+    </type>
+</config>

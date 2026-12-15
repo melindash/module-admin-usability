@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Mage-OS. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <listingToolbar name="listing_top">
+        <massaction name="listing_massaction">
+            <action name="mageos_bulk_edit">
+                <settings>
+                    <callback>
+                        <target>openBulkEdit</target>
+                        <provider>product_listing.product_listing.product_columns.actions</provider>
+                    </callback>
+                    <url path="adminusability/product/bulkEdit"/>
+                    <type>mageos_bulk_edit</type>
+                    <label translate="true">Bulk edit with preview</label>
+                </settings>
+            </action>
+        </massaction>
+    </listingToolbar>
+    <columns name="product_columns">
+        <column name="name" component="MageOS_AdminUsability/js/grid/columns/escaped-text">
+            <settings>
+                <bodyTmpl>MageOS_AdminUsability/grid/cells/quick-edit</bodyTmpl>
+                <fieldClass>
+                    <class name="grid-editable-cell">true</class>
+                </fieldClass>
+            </settings>
+        </column>
+        <column name="price">
+            <settings>
+                <bodyTmpl>MageOS_AdminUsability/grid/cells/quick-edit</bodyTmpl>
+                <fieldClass>
+                    <class name="grid-editable-cell">true</class>
+                </fieldClass>
+            </settings>
+        </column>
+        <column name="visibility">
+            <settings>
+                <bodyTmpl>MageOS_AdminUsability/grid/cells/quick-edit</bodyTmpl>
+                <fieldClass>
+                    <class name="grid-editable-cell">true</class>
+                </fieldClass>
+            </settings>
+        </column>
+        <column name="status">
+            <settings>
+                <bodyTmpl>MageOS_AdminUsability/grid/cells/quick-edit</bodyTmpl>
+                <fieldClass>
+                    <class name="grid-editable-cell">true</class>
+                </fieldClass>
+            </settings>
+        </column>
+        <actionsColumn name="actions" component="MageOS_AdminUsability/js/grid/columns/quick-look">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="recordType" xsi:type="string" translate="true">Product</item>
+                    <item name="titleField" xsi:type="string">name</item>
+                    <item name="quickEditFields" xsi:type="array">
+                        <item name="name" xsi:type="string">text</item>
+                        <item name="price" xsi:type="string">price</item>
+                        <item name="visibility" xsi:type="string">select</item>
+                        <item name="status" xsi:type="string">select</item>
+                    </item>
+                    <item name="quickSaveUrl" xsi:type="url" path="adminusability/product/quickEdit"/>
+                </item>
+            </argument>
+        </actionsColumn>
+    </columns>
+</listing>

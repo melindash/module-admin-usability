@@ -1,0 +1,86 @@
+<!--
+/**
+ * Copyright © Mage-OS. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<header>
+    <h2 data-bind="i18n: 'Bulk edit products'"></h2>
+    <span data-bind="visible: !success(), text: $t('%1 selected').replace('%1', total)"></span>
+</header>
+<div class="bulk-settings" data-bind="visible: !preview() && !success()">
+    <label>
+        <span data-bind="i18n: 'Field'"></span>
+        <select class="admin__control-select" autofocus data-bind="options: fields, optionsText: 'label',
+                optionsValue: 'key', value: field, disable: busy"></select>
+    </label>
+    <label>
+        <span data-bind="i18n: 'New value'"></span>
+        <!-- ko if: field() !== 'price' -->
+        <select class="admin__control-select" data-bind="options: options, optionsText: 'label', optionsValue: 'value',
+                optionsCaption: $t('Choose a value'), value: value, disable: busy"></select>
+        <!-- /ko -->
+        <!-- ko if: field() === 'price' -->
+        <input class="admin__control-text" type="text" inputmode="decimal" maxlength="21"
+               data-bind="textInput: value, disable: busy">
+        <!-- /ko -->
+    </label>
+    <p data-bind="visible: field() === 'price',
+        i18n: 'Sets one base price for eligible products. Special and tier prices stay unchanged.'"></p>
+    <p data-bind="i18n: 'Review the affected products and scope before saving. You can leave products out of the update.'"></p>
+</div>
+<!-- ko if: preview -->
+<section class="bulk-review" tabindex="-1" data-bind="attr: {'aria-label': $t('Review changes')}">
+    <div class="bulk-summary">
+        <strong data-bind="text: fields.find(function (item) { return item.key === field(); }).label"></strong>
+        <span data-bind="text: preview().scope"></span>
+    </div>
+    <div class="bulk-table">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">
+                        <input type="checkbox" data-bind="checked: all, disable: busy() || !eligible().length,
+                            attr: {'aria-label': $t('Select all eligible products')}">
+                    </th>
+                    <th scope="col" data-bind="i18n: 'Product'"></th>
+                    <th scope="col" data-bind="i18n: 'Current'"></th>
+                    <th scope="col" data-bind="i18n: 'Proposed'"></th>
+                </tr>
+            </thead>
+            <tbody data-bind="foreach: rows">
+                <tr data-bind="css: {'bulk-skipped': !include()}">
+                    <td>
+                        <input type="checkbox" data-bind="checked: include, disable: reason || $root.busy(),
+                            attr: {'aria-label': $root.$t('Update %1').replace('%1', sku || name)}">
+                    </td>
+                    <th scope="row">
+                        <span data-bind="text: name"></span>
+                        <small data-bind="text: sku + ' · #' + id"></small>
+                    </th>
+                    <td data-bind="text: before"></td>
+                    <td data-bind="text: reason || (include() ? $root.preview().proposed : $root.$t('Excluded'))"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="bulk-count" role="status"
+         data-bind="text: $t('%1 to update · %2 skipped').replace('%1', checked().length).replace('%2', rows().length - checked().length)"></div>
+</section>
+<!-- /ko -->
+<div class="bulk-message" role="alert" data-bind="visible: error, text: error"></div>
+<div class="bulk-message" role="status" data-bind="visible: success, text: success"></div>
+<footer>
+    <button type="button" class="action-tertiary" data-bind="click: close, visible: !success(), disable: busy,
+            i18n: 'Cancel'"></button>
+    <button type="button" class="action-secondary" data-bind="click: edit, visible: preview, disable: busy,
+            i18n: 'Back'"></button>
+    <button type="button" class="action-primary bulk-preview" data-bind="click: review,
+            visible: !preview() && !success(), disable: busy() || !value(),
+            text: busy() ? $t('Loading…') : $t('Preview changes')"></button>
+    <button type="button" class="action-primary bulk-apply" data-bind="click: apply, visible: preview,
+            disable: busy() || !checked().length,
+            text: busy() ? $t('Updating…') : $t('Apply to %1').replace('%1', checked().length)"></button>
+    <button type="button" class="action-primary bulk-done" data-bind="click: close, visible: success, disable: busy,
+            i18n: 'Done'"></button>
+</footer>

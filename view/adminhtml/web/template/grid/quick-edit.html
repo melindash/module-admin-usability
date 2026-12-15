@@ -1,0 +1,28 @@
+<!--
+/**
+ * Copyright © Mage-OS. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<div class="grid-cell-form">
+    <label data-bind="with: current().fields[0]">
+        <span class="grid-cell-label">
+            <strong data-bind="text: $parent.$t('%1 · ID %2').replace('%1', label).replace('%2', $parent.current().id)"></strong>
+            <span data-bind="text: scope || $parent.scope"></span>
+        </span>
+        <!-- ko if: options.length -->
+        <select class="admin__control-select" autofocus data-bind="options: options, optionsText: 'label',
+                optionsValue: 'value', value: value, disable: $parent.saving"></select>
+        <!-- /ko -->
+        <!-- ko ifnot: options.length -->
+        <input type="text" class="admin__control-text" autofocus required maxlength="255"
+               data-bind="textInput: value, attr: {inputmode: decimal ? 'decimal' : null}, disable: $parent.saving">
+        <!-- /ko -->
+    </label>
+    <div role="alert" data-bind="visible: error, text: error"></div>
+    <div class="grid-cell-actions">
+        <button type="button" class="action-tertiary" data-bind="click: close, disable: saving, i18n: 'Cancel'"></button>
+        <button type="button" class="action-primary" data-bind="click: save, disable: !dirty() || saving(),
+                text: saving() ? $t('Saving…') : $t('Save')"></button>
+    </div>
+</div>

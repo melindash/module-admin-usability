@@ -1,0 +1,75 @@
+<?php
+/**
+ * Copyright © Mage-OS. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+declare(strict_types=1);
+
+namespace MageOS\AdminUsability\Test\Unit\Model;
+
+use Magento\Catalog\Model\ResourceModel\Product\Collection;
+use Magento\Catalog\Ui\Component\Product\MassAction;
+use Magento\Catalog\Ui\DataProvider\Product\ProductDataProvider;
+use Magento\Framework\App\RequestInterface;
+use Magento\Framework\Exception\LocalizedException;
+use Magento\Framework\View\Element\UiComponent\ContextInterface;
+use Magento\Framework\View\Element\UiComponentInterface;
+use Magento\Ui\Component\MassAction\Filter;
+use MageOS\AdminUsability\Model\ProductSelection;
+use MageOS\AdminUsability\Plugin\ProductMassAction;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+class ProductSelectionTest extends TestCase
+{
+    public function testPermissionFollowsMassAttributeEditing(): void
+    {
+        $menu = $this->createMock(MassAction::class);
+        $menu->expects(self::once())->method('isActionAllowed')->with('attributes')->willReturn(false);
+        $plugin = new ProductMassAction();
+        self::assertFalse($plugin->afterIsActionAllowed($menu, true, 'mageos_bulk_edit'));
+        self::assertTrue($plugin->afterIsActionAllowed($menu, true, 'status'));
+        self::assertFalse($plugin->afterIsActionAllowed($menu, false, 'attributes'));
+    }
+
+    #[DataProvider('cases')]
+    public function testResolveAgainstFilteredGrid(array $params, bool $valid): void
+    {
+        $params += ['namespace' => 'product_listing', 'count' => '2', 'filters' => ['store_id' => '2']];
+        $request = $this->createStub(RequestInterface::class);
+        $request->method('getParam')->willReturnCallback(static fn ($key) => $params[$key] ?? null);
+        $collection = $this->createStub(Collection::class);
+        $collection->method('getAllIds')->willReturn(['9', '3']);
+        $collection->method('getStoreId')->willReturn(2);
+        $provider = $this->createStub(ProductDataProvider::class);
+        $provider->method('getCollection')->willReturn($collection);
+        $context = $this->createStub(ContextInterface::class);
+        $context->method('getDataProvider')->willReturn($provider);
+        $component = $this->createStub(UiComponentInterface::class);
+        $component->method('getContext')->willReturn($context);
+        $filter = $this->createStub(Filter::class);
+        $filter->method('getComponent')->willReturn($component);
+        if (!$valid) {
+            $this->expectException(LocalizedException::class);
+        }
+        self::assertSame([[3, 9], 2], (new ProductSelection($filter))->resolve($request));
+    }
+
+    public static function cases(): array
+    {
+        return [
+            'select all' => [['excluded' => 'false'], true],
+            'exceptions' => [['excluded' => ['4', '7']], true],
+            'explicit' => [['selected' => ['3', '9']], true],
+            'too many products' => [['excluded' => 'false', 'count' => '201'], false],
+            'changed results' => [['excluded' => 'false', 'count' => '3'], false],
+            'wrong IDs' => [['selected' => ['2', '3']], false],
+            'changed store' => [['excluded' => 'false', 'filters' => ['store_id' => '1']], false],
+            'wrong grid' => [['namespace' => 'customer_listing', 'excluded' => 'false'], false],
+            'ambiguous' => [['selected' => ['3', '9'], 'excluded' => 'false'], false],
+            'invalid ID' => [['selected' => ['3', '-1']], false],
+            'duplicate' => [['selected' => ['3', '9', '9']], false],
+            'no selection' => [[], false]
+        ];
+    }
+}

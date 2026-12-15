@@ -1,0 +1,29 @@
+{
+    "name": "mage-os/module-admin-usability",
+    "description": "Admin navigation, category switching, grid review and focused editing for Mage-OS",
+    "type": "magento2-module",
+    "license": [
+        "OSL-3.0",
+        "AFL-3.0"
+    ],
+    "require": {
+        "php": "^8.3",
+        "magento/framework": "*",
+        "magento/module-backend": "*",
+        "magento/module-catalog": "*",
+        "magento/module-cms": "*",
+        "magento/module-customer": "*",
+        "magento/module-sales": "*",
+        "magento/module-store": "*",
+        "magento/module-ui": "*",
+        "psr/log": "^2.0 || ^3.0"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "MageOS\\AdminUsability\\": ""
+        }
+    }
+}

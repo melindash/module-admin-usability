@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Mage-OS. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <columns name="cms_page_columns">
+        <actionsColumn name="actions" component="MageOS_AdminUsability/js/grid/columns/quick-look">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="recordType" xsi:type="string" translate="true">Page</item>
+                    <item name="titleField" xsi:type="string">title</item>
+                    <item name="quickEditFields" xsi:type="array">
+                        <item name="title" xsi:type="string">text</item>
+                        <item name="is_active" xsi:type="string">select</item>
+                    </item>
+                </item>
+            </argument>
+        </actionsColumn>
+    </columns>
+</listing>

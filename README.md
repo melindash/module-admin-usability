@@ -1,0 +1,61 @@
+# MageOS_AdminUsability
+
+An optional admin module for Mage-OS. The module uses the bundled backend theme and the existing Magento permissions for categories, products, CMS pages, and CMS blocks. It adds no database tables or storefront components.
+
+## Install
+
+Use a checkout without the earlier direct edits to the admin. Installing both implementations would register duplicate controls and handlers.
+
+Copy this directory into `app/code/MageOS/AdminUsability` or install the package `mage-os/module-admin-usability` through a Composer path or VCS repository. Use only one installation method. From the application root, run
+
+```sh
+bin/magento module:enable MageOS_AdminUsability
+bin/magento setup:upgrade
+bin/magento cache:clean
+```
+
+For production deployments, compile dependencies and deploy admin static content for your locales using your normal deployment process. Reload any open admin tabs.
+
+## Use
+
+- Press Ctrl+K or Command+K to search accessible menu entries and mark favorites.
+- In Categories, search by name or ID, revisit recent categories, and navigate within the same tab. Products in Category loads when opened. The editor asks before discarding a draft.
+- In Products, click Name, Price, Visibility or Status to edit a cell. With an editable cell focused, use ↑ and ↓ to move within its column and Enter to open the editor. Enter saves text and price fields. Ctrl+S or Command+S saves any field. Escape closes the editor and prompts if the value changed.
+- Open Quick Look with the eye icon. Products, CMS pages and CMS blocks support focused edits and Save and Next on the current page. Customers, orders, invoices, shipments and credit memos are read-only in Quick Look.
+- Use Columns to choose a pinned column or None. The filters panel offers field search and shortcuts on larger grids. Full record links restore grid position when the same row is still present in the saved view.
+
+### Bulk edit with preview
+
+Select up to 200 products in **Catalog → Products**, then choose **Actions → Bulk edit with preview**. Choose one status, visibility or fixed base price and select **Preview changes**. The preview includes selected products across pages and respects filters and exclusions. Check the scope, current values and proposed values. Uncheck individual products or use the header checkbox to clear or select all eligible rows. Only **Apply** writes changes. Back lets you revise the proposal. Cancel or Escape leaves the grid selection intact.
+
+Products that are already set to the proposed value, locked or unsupported are skipped. A preview lasts 15 minutes, is valid for one apply attempt and is replaced by the next preview in the same admin session. The server rechecks the scope and each included row before writing. A detected conflict stops the batch. Review again before applying. The action requires Products and Mass Update Attributes permissions. Magento's existing mass actions remain available.
+
+### Product scope and pricing
+
+Quick Look offers the same editable product fields as the visible grid columns. Check the scope beside each field. Name and visibility use the selected store view. Status applies to the website. The base price applies globally or to a website according to the catalog price configuration. With All Store Views selected, changes to website-scoped fields set the default and preserve existing overrides. Editing a website-scoped field in one store view sets the value for all views on that website.
+
+Enter the base price in the displayed currency, using the admin decimal separator and up to six decimal places. Omit currency symbols and thousands separators. The editor uses the unrounded amount. Only simple, virtual and downloadable products with a numeric base price support this shortcut. Use the full product editor for composite products, special prices, tier pricing and restoring inherited values.
+
+Only changed fields are submitted. The server checks product access, locked attributes, prior values and the active price or status scope before writing. Price and status changes follow the configured price indexing schedule.
+
+## Disable
+
+Run `bin/magento module:disable MageOS_AdminUsability`, clear the application cache and rebuild generated assets as appropriate for the deployment. Reload open admin tabs. Disabling the module leaves product and CMS changes intact. Grid preferences may remain in admin bookmarks, menu favorites in browser storage and category history in the admin session.
+
+## Upgrade checks
+
+The grid extensions use merged UI component XML, admin RequireJS mixins and module-owned Knockout templates. Compare the text header, column chooser, filters and chips templates with Magento_Ui when upgrading. Extensions replacing the same action columns, templates or category tree can affect these features.
+
+Category navigation uses the core editor layout and the existing TreeConfig and addNew hooks. The category editor plugin returns an editor fragment only for requests with the X-Category-Editor header. Category search, product assignment loading and product quick edits use the module's admin route. Partial page edits preserve omitted design settings through the existing CMS inline edit controller.
+
+## Tests
+
+Run the unit suite from a development checkout where this module is autoloaded.
+
+```sh
+vendor/bin/phpunit -c dev/tests/unit/phpunit.xml.dist --no-extensions app/code/MageOS/AdminUsability/Test/Unit
+```
+
+If installed through Composer, substitute the package directory in the test path. The AMD Jasmine specs in `Test/Js` use the admin RequireJS configuration. Run them in an isolated test document without a live admin menu.
+
+When upgrading, check same-tab category switching, browser history, dirty forms, product assignment loading, store-specific product edits and concurrent edits. Verify Quick Look permissions and CMS design settings. Repeat with the module disabled to check the standard admin.

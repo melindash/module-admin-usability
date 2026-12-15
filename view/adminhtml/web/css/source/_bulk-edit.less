@@ -1,0 +1,150 @@
+// /**
+//  * Copyright © Mage-OS. All rights reserved.
+//  * See COPYING.txt for license details.
+//  */
+
+.mageos-bulk-edit {
+    background: @color-white;
+    border: 0;
+    border-radius: .8rem;
+    box-shadow: 0 2rem 6rem fade(@color-mageos-dark, 22%);
+    box-sizing: border-box;
+    color: @color-mageos-dark;
+    max-height: 92vh;
+    max-width: 96vw;
+    padding: 0;
+    width: 76rem;
+
+    &::backdrop {
+        background: fade(@color-mageos-dark, 38%);
+    }
+
+    header,
+    footer,
+    .bulk-summary {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+        padding: 1.8rem 2.4rem;
+    }
+
+    header {
+        border-bottom: 1px solid @color-mageos-stroke;
+        justify-content: space-between;
+
+        h2 {
+            font-size: 2rem;
+            margin: 0;
+        }
+    }
+
+    .bulk-settings {
+        display: grid;
+        gap: 1.6rem;
+        grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+        padding: 2.4rem;
+
+        label {
+            font-weight: @font-weight__semibold;
+        }
+
+        select,
+        input {
+            font-weight: @font-weight__regular;
+            margin-top: .8rem;
+            width: 100%;
+        }
+
+        p {
+            color: @color-mageos-gray;
+            grid-column: 1 / -1;
+            margin: 0;
+        }
+    }
+
+    .bulk-review {
+        outline: none;
+    }
+
+    .bulk-summary span,
+    header span {
+        color: @color-mageos-gray;
+    }
+
+    .bulk-table {
+        max-height: 48vh;
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+
+    input[type='checkbox'] {
+        accent-color: @color-mageos-purple;
+        cursor: pointer;
+        height: 1.6rem;
+        width: 1.6rem;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+
+    td,
+    th {
+        border-bottom: 1px solid @color-mageos-stroke;
+        font-weight: @font-weight__regular;
+        overflow-wrap: anywhere;
+        padding: 1.2rem 1.6rem;
+        text-align: left;
+
+        &:first-child {
+            text-align: center;
+            width: 7rem;
+        }
+    }
+
+    thead th {
+        background: @color-mageos-offwhite;
+        font-weight: @font-weight__semibold;
+        position: sticky;
+        top: 0;
+    }
+
+    tbody th {
+        width: 42%;
+    }
+
+    tbody tr:not(.bulk-skipped) td:last-child {
+        color: @color-mageos-purple;
+        font-weight: @font-weight__semibold;
+    }
+
+    small {
+        display: block;
+        margin-top: .4rem;
+    }
+
+    small,
+    .bulk-skipped {
+        color: @color-mageos-gray;
+    }
+
+    .bulk-count,
+    .bulk-message {
+        padding: 1.6rem 2.4rem;
+    }
+
+    [role='alert'] {
+        color: @validation__color;
+    }
+
+    footer {
+        border-top: 1px solid @color-mageos-stroke;
+        justify-content: flex-end;
+
+        .action-tertiary {
+            margin-inline-end: auto;
+        }
+    }
+}

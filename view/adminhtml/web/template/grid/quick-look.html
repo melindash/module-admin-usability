@@ -1,0 +1,71 @@
+<!--
+/**
+ * Copyright © Mage-OS. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<div class="quick-look-shell">
+    <header class="quick-look-header">
+        <strong data-bind="i18n: 'Quick look'"></strong>
+        <button type="button" class="quick-look-close" autofocus
+                data-bind="click: close, disable: saving, attr: {'aria-label': $t('Close')}">×</button>
+    </header>
+    <nav class="quick-look-nav">
+        <button type="button" data-bind="click: move.bind(null, -1), disable: saving() || !position()">
+            <span aria-hidden="true">←</span> <span data-bind="i18n: 'Previous'"></span>
+        </button>
+        <span data-bind="text: $t('%1 of %2 on this page').replace('%1', position() + 1).replace('%2', total())"></span>
+        <button type="button" data-bind="click: move.bind(null, 1), disable: saving() || position() + 1 >= total()">
+            <span data-bind="i18n: 'Next'"></span> <span aria-hidden="true">→</span>
+        </button>
+    </nav>
+    <div class="quick-look-body" data-bind="with: current">
+        <div class="quick-look-summary" aria-live="polite">
+            <!-- ko if: image -->
+            <img alt="" data-bind="attr: {src: image}">
+            <!-- /ko -->
+            <div>
+                <span data-bind="text: type + (title === id ? '' : ' #' + id)"></span>
+                <h2 data-bind="text: title"></h2>
+            </div>
+        </div>
+        <!-- ko if: fields.length -->
+        <fieldset data-bind="disable: $parent.saving">
+            <legend data-bind="i18n: 'Quick edit'"></legend>
+            <!-- ko foreach: fields -->
+            <label>
+                <span data-bind="text: label"></span>
+                <small data-bind="visible: scope || $root.scope, text: scope || $root.scope"></small>
+                <!-- ko if: options.length -->
+                <select class="admin__control-select" data-bind="options: options, optionsText: 'label',
+                        optionsValue: 'value', value: value"></select>
+                <!-- /ko -->
+                <!-- ko ifnot: options.length -->
+                <input class="admin__control-text" type="text" required maxlength="255"
+                       data-bind="textInput: value, attr: {inputmode: decimal ? 'decimal' : null}">
+                <!-- /ko -->
+            </label>
+            <!-- /ko -->
+        </fieldset>
+        <!-- /ko -->
+        <dl data-bind="foreach: details">
+            <div><dt data-bind="text: label"></dt><dd data-bind="text: value"></dd></div>
+        </dl>
+    </div>
+    <footer>
+        <div role="alert" data-bind="visible: error, text: error"></div>
+        <div role="status" data-bind="visible: message() && !dirty(), text: message"></div>
+        <div class="quick-look-actions">
+            <a data-bind="attr: {href: current().url}, click: openRecord, i18n: 'Open full record'"></a>
+            <!-- ko if: current().fields.length -->
+            <div class="quick-look-save">
+                <button type="button" class="action-secondary" data-bind="click: saveNext,
+                        disable: !dirty() || saving(), visible: position() + 1 < total(), i18n: 'Save and Next'"></button>
+                <button type="button" class="action-primary" aria-keyshortcuts="Control+s Meta+s"
+                        data-bind="click: save, disable: !dirty() || saving(),
+                        text: saving() ? $t('Saving…') : $t('Save')"></button>
+            </div>
+            <!-- /ko -->
+        </div>
+    </footer>
+</div>

@@ -1,0 +1,50 @@
+<!--
+/**
+ * Copyright 2015 Adobe
+ * All Rights Reserved.
+ */
+-->
+<div class="data-grid-filters-actions-wrap" collapsible="openClass: false, closeOnOuter: false">
+    <div class="data-grid-filters-action-wrap">
+        <button class="action-default" data-action="grid-filter-expand" disable="!hasVisible()" translate="'Filters'"
+            css="_active: hasVisible() && $collapsible.opened()"
+            toggleCollapsible></button>
+    </div>
+</div>
+
+<scope args="chips" render=""></scope>
+
+<div class="admin__data-grid-filters-wrap" data-part="filter-form" css="_show: hasVisible() && $collapsible.opened()">
+    <!-- ko if: hasManyFilters() -->
+    <div class="grid-filter-shortcuts">
+        <input type="search" class="admin__control-text" autocomplete="off"
+               data-bind="textInput: filterQuery, attr: {placeholder: $t('Find a filter'), 'aria-label': $t('Find a filter')}">
+        <!-- ko foreach: getShortcuts() -->
+        <button type="button" class="action-tertiary" text="label" click="$parent.focusFilter.bind($parent)"></button>
+        <!-- /ko -->
+        <button type="button" class="action-tertiary" visible="filterQuery"
+                click="function () { filterQuery = ''; }" translate="'Show all'"></button>
+        <span role="status" visible="!elems.some(matchesFilter, $data)" translate="'No matching filters'"></span>
+    </div>
+    <!-- /ko -->
+    <fieldset class="admin__fieldset admin__data-grid-filters" keyboard="{ 13: apply }">
+        <legend class="admin__filters-legend">
+            <span translate="'Advanced filter'"></span>
+        </legend>
+        <fieldset class="admin__form-field" outereach="getRanges()" attr="'data-filter-index': index"
+                  visible="$parent.matchesFilter($data)" render=""></fieldset>
+        <div class="admin__form-field" outereach="getPlain()" attr="'data-filter-index': index"
+                  visible="$parent.matchesFilter($data)" render=""></div>
+    </fieldset>
+
+    <div class="admin__data-grid-filters-footer">
+        <div class="admin__footer-main-actions">
+            <button class="action-tertiary" type="button" data-action="grid-filter-cancel" click="cancel" closeCollapsible>
+                <span translate="'Cancel'"></span>
+            </button>
+            <button class="action-secondary" type="button" data-action="grid-filter-apply" click="apply" closeCollapsible>
+                <span translate="'Apply Filters'"></span>
+            </button>
+        </div>
+    </div>
+</div>

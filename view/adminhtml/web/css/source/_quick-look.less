@@ -1,0 +1,348 @@
+// /**
+//  * Copyright © Mage-OS. All rights reserved.
+//  * See COPYING.txt for license details.
+//  */
+
+.grid-record-actions {
+    align-items: center;
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+
+    .action-quick-look {
+        align-items: center;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        color: @color-mageos-gray;
+        display: inline-flex;
+        justify-content: center;
+        min-height: 3rem;
+        min-width: 3rem;
+        padding: .5rem;
+
+        &:hover,
+        &:focus-visible {
+            background: @color-white;
+            color: @color-mageos-purple;
+        }
+    }
+}
+
+.grid-quick-look {
+    background: @color-white;
+    border: 0;
+    box-shadow: -1rem 0 4rem fade(@color-mageos-dark, 18%);
+    box-sizing: border-box;
+    color: @color-mageos-dark;
+    height: 100%;
+    margin: 0 0 0 auto;
+    max-height: 100%;
+    max-width: 100%;
+    padding: 0;
+    width: 46rem;
+
+    &::backdrop {
+        background: fade(@color-mageos-dark, 30%);
+    }
+
+    .quick-look-shell {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .quick-look-header,
+    .quick-look-nav,
+    .quick-look-actions {
+        align-items: center;
+        display: flex;
+        gap: 1rem;
+        justify-content: space-between;
+    }
+
+    .quick-look-header {
+        border-bottom: 1px solid @color-mageos-stroke;
+        font-size: 1.8rem;
+        padding: 1.5rem 2.4rem;
+    }
+
+    .quick-look-close,
+    .quick-look-nav button {
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        color: @color-mageos-dark;
+        padding: .6rem .4rem;
+
+        &:hover:not(:disabled) {
+            color: @color-mageos-purple;
+        }
+    }
+
+    .quick-look-close {
+        font-size: 2.6rem;
+        font-weight: @font-weight__regular;
+        line-height: 1;
+    }
+
+    .quick-look-nav {
+        background: @color-mageos-offwhite;
+        color: @color-mageos-gray;
+        font-size: 1.2rem;
+        padding: .8rem 2rem;
+        text-align: center;
+    }
+
+    .quick-look-body {
+        flex: 1;
+        overflow-wrap: anywhere;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 2.4rem;
+    }
+
+    .quick-look-summary {
+        align-items: center;
+        display: flex;
+        gap: 1.6rem;
+        margin-bottom: 2.4rem;
+
+        img {
+            height: 6rem;
+            object-fit: contain;
+            width: 6rem;
+        }
+
+        span {
+            color: @color-mageos-gray;
+            font-size: 1.3rem;
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            font-weight: @font-weight__semibold;
+            margin: .4rem 0 0;
+        }
+    }
+
+    fieldset {
+        border: 0;
+        border-top: 1px solid @color-mageos-stroke;
+        margin: 0 0 2.4rem;
+        min-width: 0;
+        padding: 0;
+
+        legend {
+            font-size: 1.6rem;
+            font-weight: @font-weight__semibold;
+            padding: 0 1.2rem 0 0;
+        }
+
+        small {
+            color: @color-mageos-gray;
+            font-size: 1.2rem;
+            font-weight: @font-weight__regular;
+            margin-inline-start: .6rem;
+        }
+
+        label {
+            display: block;
+            font-weight: @font-weight__semibold;
+            margin-top: 1.6rem;
+        }
+
+        .admin__control-text,
+        .admin__control-select {
+            font-weight: @font-weight__regular;
+            margin-top: .6rem;
+            max-width: 100%;
+            width: 100%;
+        }
+    }
+
+    dl > div {
+        border-top: 1px solid @color-mageos-stroke;
+        display: grid;
+        gap: 1.2rem;
+        grid-template-columns: 38% 1fr;
+        padding: 1.2rem 0;
+    }
+
+    dt {
+        color: @color-mageos-gray;
+    }
+
+    dd {
+        margin: 0;
+    }
+
+    footer {
+        border-top: 1px solid @color-mageos-stroke;
+        padding: 2rem 2.4rem;
+
+        [role='alert'],
+        [role='status'] {
+            margin-bottom: 1.2rem;
+        }
+
+        [role='alert'] {
+            color: @validation__color;
+        }
+
+        [role='status'] {
+            color: @success__color;
+        }
+    }
+}
+
+.quick-look-save {
+    display: flex;
+    gap: .8rem;
+}
+
+.quick-look-actions {
+    flex-wrap: wrap;
+}
+
+.grid-pin-control {
+    align-items: center;
+    display: flex;
+    gap: 1.2rem;
+    margin: 0 1.5rem 1rem;
+    white-space: nowrap;
+
+    select {
+        max-width: 22rem;
+    }
+}
+
+.data-grid {
+    tr._grid-returned > td {
+        box-shadow: inset 0 3px @color-mageos-orange;
+    }
+
+    //  Keep the identifier beside the fixed admin navigation as the page scrolls.
+    &:not(._dragged):not(._dragging-copy) {
+        th._pinned {
+            background-color: @page__background-color;
+
+            .sticky-header & {
+                background-color: @data-grid-sticky-header__background-color;
+            }
+        }
+
+        th._pinned._sortable {
+            &:focus,
+            &:hover {
+                background-color: @data-grid-th__hover__background-color;
+            }
+        }
+
+        th._pinned,
+        td._pinned {
+            border-right: 1px solid @color-mageos-stroke;
+            inset-inline-start: calc(@page-wrapper__indent-left + var(--grid-scroll-left, 0) * 1px);
+            position: sticky;
+            z-index: 2;
+        }
+    }
+}
+
+.data-grid {
+    td.grid-editable-cell {
+        position: relative;
+    }
+
+    .grid-cell-edit {
+        align-items: center;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        color: inherit;
+        display: flex;
+        font: inherit;
+        gap: .6rem;
+        justify-content: space-between;
+        padding: 0;
+        text-align: left;
+        width: 100%;
+
+        //  Let clicks anywhere in the cell activate the same edit control.
+        &:after {
+            content: '';
+            inset: 0;
+            position: absolute;
+        }
+
+        svg {
+            color: @color-mageos-gray;
+            flex: none;
+        }
+
+        &:hover,
+        &:focus-visible {
+            color: @color-mageos-purple;
+
+            svg {
+                color: inherit;
+            }
+        }
+    }
+}
+
+.grid-cell-editor {
+    background: @color-white;
+    border: 1px solid @color-mageos-stroke;
+    border-radius: .6rem;
+    box-shadow: 0 .6rem 2.4rem fade(@color-mageos-dark, 18%);
+    box-sizing: border-box;
+    color: @color-mageos-dark;
+    margin: 0;
+    max-height: calc(100vh - 16px);
+    max-width: calc(100vw - 16px);
+    padding: 0;
+    position: fixed;
+    width: 36rem;
+
+    &::backdrop {
+        background: transparent;
+    }
+
+    .grid-cell-form {
+        padding: 1.4rem;
+    }
+
+    .grid-cell-label,
+    .grid-cell-actions {
+        align-items: center;
+        display: flex;
+        gap: .8rem;
+    }
+
+    .grid-cell-label {
+        justify-content: space-between;
+        margin-bottom: .8rem;
+        overflow-wrap: anywhere;
+
+        span {
+            color: @color-mageos-gray;
+            font-size: 1.2rem;
+        }
+    }
+
+    .admin__control-text,
+    .admin__control-select {
+        width: 100%;
+    }
+
+    [role='alert'] {
+        color: @validation__color;
+        margin-top: .8rem;
+    }
+
+    .grid-cell-actions {
+        justify-content: flex-end;
+        margin-top: 1.2rem;
+    }
+}

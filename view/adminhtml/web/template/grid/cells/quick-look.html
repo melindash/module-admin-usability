@@ -1,0 +1,20 @@
+<!--
+/**
+ * Copyright © Mage-OS. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<div class="grid-record-actions">
+    <button type="button" class="action-quick-look" if="$row() && $col.recordAction($row())"
+            click="$col.openQuickLook.bind($col, $row())" data-bind="disable: $col.isInlineEditing()"
+            aria-haspopup="dialog" afterRender="$col.restorePosition.bind($col)"
+            attr="'data-grid-name': $col.ns, 'aria-label': $col.quickLookLabel($row()),
+            title: $t('Quick look'), 'data-record-id': $row()[$col.indexField]">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"
+             aria-hidden="true" focusable="false">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+    </button>
+    <!-- ko template: 'ui/grid/cells/actions' --><!-- /ko -->
+</div>
