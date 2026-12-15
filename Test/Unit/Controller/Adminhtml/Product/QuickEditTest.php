@@ -10,6 +10,7 @@ namespace MageOS\AdminUsability\Test\Unit\Controller\Adminhtml\Product;
 use Magento\Backend\App\Action\Context;
 use Magento\Catalog\Api\ProductRepositoryInterface;
 use MageOS\AdminUsability\Controller\Adminhtml\Product\QuickEdit;
+use MageOS\AdminUsability\Model\ProductCategories;
 use MageOS\AdminUsability\Model\ProductEditContext;
 use Magento\Catalog\Model\Indexer\Product\Price\Processor;
 use Magento\Catalog\Model\Product;
@@ -56,7 +57,9 @@ class QuickEditTest extends TestCase
             ->with(8, true, (int)$params['store'])->willReturn($product);
         $action = $this->createMock(Action::class);
         $changes = $params['items'][8];
-        if ($allowed) {
+        $draft = $changes['category_ids'] ?? null;
+        unset($changes['category_ids']);
+        if ($allowed && $changes) {
             if (isset($changes['status'])) {
                 $changes['status'] = (int)$changes['status'];
             }
@@ -83,7 +86,26 @@ class QuickEditTest extends TestCase
         $factory = $this->createStub(JsonFactory::class);
         $factory->method('create')->willReturn($json);
         $logger = $this->createStub(LoggerInterface::class);
-        $controller = new QuickEdit($context, $repository, $action, $factory, $editContext, $indexer, $logger);
+        $categories = $this->createMock(ProductCategories::class);
+        if ($allowed && $draft) {
+            $categories->expects(self::once())->method('save')
+                ->with($product, 1, $draft, 'snapshot', self::isCallable())
+                ->willReturnCallback(static function ($product, $store, $draft, $revision, $saveAttributes): void {
+                    $saveAttributes();
+                });
+        } else {
+            $categories->expects(self::never())->method('save');
+        }
+        $controller = new QuickEdit(
+            $context,
+            $repository,
+            $action,
+            $factory,
+            $editContext,
+            $indexer,
+            $categories,
+            $logger
+        );
 
         self::assertSame($json, $controller->execute());
     }
@@ -91,7 +113,15 @@ class QuickEditTest extends TestCase
     public static function drafts(): array
     {
         $rename = [8 => ['name' => 'Summer Hat']];
+        $assignment = ['category_ids' => ['add' => ['3']]];
+        $snapshot = ['category_ids' => 'snapshot', 'name' => 'Hat'];
         return [
+            'category only' => [['items' => [8 => $assignment], 'original' => $snapshot], true],
+            'category and name' => [['items' => [8 => $assignment + $rename[8]], 'original' => $snapshot], true],
+            'reject both if name is stale' => [[
+                'items' => [8 => $assignment + $rename[8]],
+                'original' => ['name' => 'Cap'] + $snapshot
+            ], false],
             'rename only' => [['items' => $rename], true],
             'visibility only' => [['items' => [8 => ['visibility' => '2']]], true],
             'stale value' => [['items' => $rename, 'original' => ['name' => 'Cap']], false],

@@ -24,6 +24,16 @@ For production deployments, compile dependencies and deploy admin static content
 - Open Quick Look with the eye icon. Products, CMS pages and CMS blocks support focused edits and Save and Next on the current page. Customers, orders, invoices, shipments and credit memos are read-only in Quick Look.
 - Use Columns to choose a pinned column or None. The filters panel offers field search and shortcuts on larger grids. Full record links restore grid position when the same row is still present in the saved view.
 
+### Category assignments in Product Quick Look
+
+In **Catalog → Products**, open the eye icon and expand **Categories**. Assignments load when you expand the section. This requires both Products and Categories permissions.
+
+- Type at least two characters of a name or an exact category ID such as `#42`. Check the parent path to distinguish categories with the same name.
+- Check a category to add it or uncheck it to remove it. Choose **Show assigned** or press Escape inside the search results to review pending additions and removals. Toggle a change again to undo it.
+- Choose **Save** or **Save and Next** to apply category changes alongside any other product edits. If the assignments have changed since you opened the section, reopen Quick Look to review the latest assignments before trying again.
+
+**Assignments apply across store views.** Selecting a store view limits the picker to that store’s category tree. Links outside the tree and positions in unchanged categories are preserved. Choose **All Store Views** to work across trees.
+
 ### Keyboard editing in Products
 
 Tab to an editable cell. The outline marks the active cell. Movement follows your visible column order and skips cells you cannot edit.
@@ -51,7 +61,7 @@ Products that are already set to the proposed value, locked or unsupported are s
 
 ### Product scope and pricing
 
-Quick Look offers the same editable product fields as the visible grid columns. Check the scope beside each field. Name and visibility use the selected store view. Status applies to the website. The base price applies globally or to a website according to the catalog price configuration. With All Store Views selected, changes to website-scoped fields set the default and preserve existing overrides. Editing a website-scoped field in one store view sets the value for all views on that website.
+Alongside category assignments, Quick Look offers the editable product fields from the visible grid columns. Check the scope beside each field. Name and visibility use the selected store view. Status applies to the website. The base price applies globally or to a website according to the catalog price configuration. With All Store Views selected, changes to website-scoped fields set the default and preserve existing overrides. Editing a website-scoped field in one store view sets the value for all views on that website.
 
 Enter the base price in the displayed currency, using the admin decimal separator and up to six decimal places. Omit currency symbols and thousands separators. The editor uses the unrounded amount. Only simple, virtual and downloadable products with a numeric base price support this shortcut. Use the full product editor for composite products, special prices, tier pricing and restoring inherited values.
 

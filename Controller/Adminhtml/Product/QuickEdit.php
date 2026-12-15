@@ -19,6 +19,7 @@ use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\Controller\Result\Json;
 use Magento\Framework\Controller\Result\JsonFactory;
 use Magento\Framework\Exception\LocalizedException;
+use MageOS\AdminUsability\Model\ProductCategories;
 use MageOS\AdminUsability\Model\ProductEditContext;
 use Psr\Log\LoggerInterface;
 
@@ -36,6 +37,7 @@ class QuickEdit extends Action implements HttpPostActionInterface
      * @param JsonFactory $jsonFactory
      * @param ProductEditContext $editContext
      * @param Processor $priceIndexer
+     * @param ProductCategories $categories
      * @param LoggerInterface $logger
      */
     public function __construct(
@@ -45,6 +47,7 @@ class QuickEdit extends Action implements HttpPostActionInterface
         private readonly JsonFactory $jsonFactory,
         private readonly ProductEditContext $editContext,
         private readonly Processor $priceIndexer,
+        private readonly ProductCategories $categories,
         private readonly LoggerInterface $logger
     ) {
         parent::__construct($context);
@@ -68,7 +71,7 @@ class QuickEdit extends Action implements HttpPostActionInterface
             $id = array_key_first($items);
             $changes = $items[$id];
             if (!is_int($id) || $id < 1 || !is_array($changes) || !$changes
-                || array_diff(array_keys($changes), ['name', 'visibility', 'price', 'status'])
+                || array_diff(array_keys($changes), ['name', 'visibility', 'price', 'status', 'category_ids'])
             ) {
                 throw new LocalizedException(__('Choose a valid product and editable fields.'));
             }
@@ -79,11 +82,29 @@ class QuickEdit extends Action implements HttpPostActionInterface
                 throw new LocalizedException(__('This product cannot be edited in the selected store view.'));
             }
 
+            $hasCategories = array_key_exists('category_ids', $changes);
+            $categoryDraft = $changes['category_ids'] ?? null;
+            unset($changes['category_ids']);
             $this->validateChanges($product, $changes, $original, (array)$request->getParam('scopes'), $store);
             if (isset($changes['status'])) {
                 $changes['status'] = $this->validateStatus($product, $changes['status']);
             }
-            $this->productAction->updateAttributes([$id], $changes, $store);
+            $saveAttributes = function () use ($id, $changes, $store): void {
+                if ($changes) {
+                    $this->productAction->updateAttributes([$id], $changes, $store);
+                }
+            };
+            if ($hasCategories) {
+                $this->categories->save(
+                    $product,
+                    $store,
+                    $categoryDraft,
+                    $original['category_ids'] ?? null,
+                    $saveAttributes
+                );
+            } else {
+                $saveAttributes();
+            }
             if (isset($changes['price']) || isset($changes['status'])) {
                 try {
                     $this->priceIndexer->reindexList([$id]);

@@ -66,6 +66,8 @@
                         <item name="visibility" xsi:type="string">select</item>
                         <item name="status" xsi:type="string">select</item>
                     </item>
+                    <item name="categorySearchUrl" xsi:type="url" path="adminusability/category/search"/>
+                    <item name="categoryUrl" xsi:type="url" path="adminusability/product/categories"/>
                     <item name="quickSaveUrl" xsi:type="url" path="adminusability/product/quickEdit"/>
                 </item>
             </argument>

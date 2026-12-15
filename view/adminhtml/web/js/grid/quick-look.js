@@ -8,9 +8,10 @@ define([
     'mage/translate',
     'uiRegistry',
     'MageOS_AdminUsability/js/grid/cell-navigation',
+    'MageOS_AdminUsability/js/grid/product-categories',
     'text!MageOS_AdminUsability/template/grid/quick-look.html',
     'text!MageOS_AdminUsability/template/grid/quick-edit.html'
-], function ($, ko, $t, registry, navigation, template, cellTemplate) {
+], function ($, ko, $t, registry, navigation, productCategories, template, cellTemplate) {
     'use strict';
 
     /** Use visible column labels, never the unfiltered data source or a cell's active markup. */
@@ -67,7 +68,7 @@ define([
     }
 
     /** Build an independent draft. No changes reach the grid's row objects before Save. */
-    function record(actions, listing, row, editable) {
+    function record(actions, listing, row, editable, expanded) {
         var fields = [],
             details = [],
             action = actions.recordAction(row),
@@ -112,6 +113,9 @@ define([
             image: image,
             url: action.href,
             fields: fields,
+            categories: editable && action.index === 'edit' && actions.categoryUrl && actions.categorySearchUrl &&
+                row.admin_usability && row.admin_usability.categories && row.store_id != null ?
+                productCategories(actions, row, expanded) : null,
             details: details
         };
     }
@@ -129,7 +133,7 @@ define([
     }
 
     function changes(item) {
-        var values = {};
+        var values = {}, delta;
 
         item.fields.forEach(function (field) {
             var value = field.decimal ? priceValue(field) : field.value();
@@ -138,6 +142,14 @@ define([
                 values[field.key] = value === null ? null : value.trim();
             }
         });
+
+        if (item.categories && item.categories.loaded()) {
+            delta = item.categories.delta();
+
+            if (delta.add.length || delta.remove.length) {
+                values.category_ids = delta;
+            }
+        }
 
         return values;
     }
@@ -249,6 +261,12 @@ define([
         }
 
         function show(item) {
+            var previous = current() && current().categories,
+                expanded = previous && previous.open();
+
+            if (previous) {
+                previous.dispose();
+            }
             rows = listing.rows.filter(function (candidate) {
                 return actions.recordAction(candidate) &&
                     (!actions.quickSaveUrl || Number(candidate.store_id) === store);
@@ -257,7 +275,7 @@ define([
             total(rows.length);
             message('');
             error('');
-            current(record(actions, listing, item, !!url));
+            current(record(actions, listing, item, !!url, expanded));
             dialog.querySelector('.quick-look-body').scrollTop = 0;
         }
 
@@ -378,6 +396,9 @@ define([
             if (actions.quickSaveUrl) {
                 payload.store = store;
                 payload.original = {};
+                if (values.category_ids) {
+                    payload.original.category_ids = item.categories.revision();
+                }
                 item.fields.forEach(function (field) {
                     if (field.key in values) {
                         payload.original[field.key] = field.initial;
@@ -467,6 +488,14 @@ define([
             if (event.isComposing || event.keyCode === 229) {
                 return;
             }
+            if (event.key === 'Escape' && event.target.closest('.category-picker') &&
+                current().categories.query()) {
+                event.preventDefault();
+                current().categories.clear();
+                dialog.querySelector('.category-picker-search').focus();
+
+                return;
+            }
             if (column && continuous() && event.target.matches('.grid-cell-value') &&
                 !event.ctrlKey && !event.metaKey && !event.altKey && ['Enter', 'Tab'].includes(event.key)) {
                 step(event);
@@ -494,6 +523,9 @@ define([
                 });
 
             window.removeEventListener('beforeunload', beforeUnload);
+            if (current().categories) {
+                current().categories.dispose();
+            }
             ko.removeNode(dialog);
             dirty.dispose();
             if (destination) {

@@ -29,6 +29,53 @@
                 <h2 data-bind="text: title"></h2>
             </div>
         </div>
+        <!-- ko with: categories -->
+        <section class="category-picker">
+            <button type="button" class="category-picker-toggle"
+                    data-bind="click: toggle, disable: $root.saving, attr: {'aria-expanded': String(open())}">
+                <span data-bind="i18n: 'Categories'"></span>
+                <span class="category-picker-count" data-bind="visible: loaded, text: selected().length"></span>
+                <small data-bind="visible: delta().add.length || delta().remove.length,
+                       text: $root.$t('%1 added · %2 removed').replace('%1', delta().add.length)
+                            .replace('%2', delta().remove.length)"></small>
+            </button>
+            <div class="category-picker-body" data-bind="visible: open">
+                <div role="status" data-bind="visible: !loaded() && !error(), i18n: 'Loading categories…'"></div>
+                <div role="alert" data-bind="visible: error">
+                    <span data-bind="text: error"></span>
+                    <button type="button" class="action-tertiary" data-bind="click: retry, i18n: 'Retry'"></button>
+                </div>
+                <!-- ko if: loaded -->
+                <p data-bind="text: scope"></p>
+                <div class="category-picker-tools">
+                    <input type="search" class="admin__control-text category-picker-search" maxlength="128"
+                           data-bind="textInput: query, disable: $root.saving,
+                            attr: {'aria-label': $root.$t('Find categories by name or ID'),
+                                   placeholder: $root.$t('Find categories by name or ID')}">
+                    <button type="button" class="action-tertiary"
+                            data-bind="click: clear, visible: query, disable: $root.saving, i18n: 'Show assigned'"></button>
+                </div>
+                <div role="status" data-bind="visible: hint, text: hint"></div>
+                <p data-bind="visible: !query().trim() && !shown().length, i18n: 'No categories assigned in this view.'"></p>
+                <ul data-bind="foreach: shown">
+                    <li>
+                        <label>
+                            <input type="checkbox" data-bind="checkedValue: id, checked: $parent.selected,
+                                   disable: $root.saving">
+                            <span>
+                                <strong data-bind="text: name"></strong>
+                                <span data-bind="text: '#' + id"></span>
+                                <small data-bind="text: path, visible: path"></small>
+                            </span>
+                            <em data-bind="visible: $parent.delta().add.includes(id), i18n: 'Added'"></em>
+                            <em data-bind="visible: $parent.delta().remove.includes(id), i18n: 'Removed'"></em>
+                        </label>
+                    </li>
+                </ul>
+                <!-- /ko -->
+            </div>
+        </section>
+        <!-- /ko -->
         <!-- ko if: fields.length -->
         <fieldset data-bind="disable: $parent.saving">
             <legend data-bind="i18n: 'Quick edit'"></legend>
@@ -57,7 +104,7 @@
         <div role="status" data-bind="visible: message() && !dirty(), text: message"></div>
         <div class="quick-look-actions">
             <a data-bind="attr: {href: current().url}, click: openRecord, i18n: 'Open full record'"></a>
-            <!-- ko if: current().fields.length -->
+            <!-- ko if: current().fields.length || current().categories -->
             <div class="quick-look-save">
                 <button type="button" class="action-secondary" data-bind="click: saveNext,
                         disable: !dirty() || saving(), visible: position() + 1 < total(), i18n: 'Save and Next'"></button>

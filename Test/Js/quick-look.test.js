@@ -92,6 +92,89 @@ define([
             return event.defaultPrevented;
         }
 
+        function enableCategories() {
+            actions.categoryUrl = '/categories/';
+            actions.categorySearchUrl = '/find/';
+            listing.rows[0].admin_usability = {categories: true};
+        }
+
+        it('omits the picker when the admin lacks category access', function () {
+            enableCategories();
+            listing.rows[0].admin_usability.categories = false;
+            open();
+            expect(dialog.querySelector('.category-picker')).toBeNull();
+            expect($.ajax).not.toHaveBeenCalled();
+        });
+
+        it('loads assignments on demand and preserves a category-only draft after a conflict', function () {
+            var save = $.Deferred(), checkbox, data;
+
+            enableCategories();
+            spyOn(window, 'confirm').and.returnValue(false);
+            $.ajax.and.returnValues(request, save);
+            open();
+            expect($.ajax).not.toHaveBeenCalled();
+            dialog.querySelector('.category-picker-toggle').click();
+            expect($.ajax.calls.first().args[0].data).toEqual({id: 4, store: 0, isAjax: true});
+            request.resolve({revision: 'original', items: [{id: 7, name: 'Sale', path: 'Outlet'}]});
+            checkbox = dialog.querySelector('.category-picker input[type=checkbox]');
+            expect(checkbox.checked).toBeTrue();
+            expect(dialog.querySelector('.action-primary').disabled).toBeTrue();
+            checkbox.click();
+            dialog.querySelector('.quick-look-nav button:last-child').click();
+            expect(window.confirm).toHaveBeenCalled();
+            dialog.querySelector('.action-primary').click();
+            data = $.ajax.calls.mostRecent().args[0].data;
+            expect(data.original).toEqual({category_ids: 'original'});
+            expect(data.items).toEqual({4: {category_ids: {add: [], remove: [7]}}});
+            save.resolve({error: true, messages: ['Changed']});
+            expect(checkbox.checked).toBeFalse();
+            expect(dialog.querySelector('footer [role=alert]').textContent).toBe('Changed');
+            checkbox.click();
+            expect(dialog.querySelector('.action-primary').disabled).toBeTrue();
+            expect(source.reload).not.toHaveBeenCalled();
+        });
+
+        it('keeps search additions when Escape returns to assigned categories', function () {
+            var search, checkbox, lookup = $.Deferred();
+
+            enableCategories();
+            $.ajax.and.returnValues(request, lookup);
+            jasmine.clock().install();
+            try {
+                open();
+                dialog.querySelector('.category-picker-toggle').click();
+                request.resolve({revision: 'initial', items: []});
+                search = dialog.querySelector('.category-picker-search');
+                search.value = 'boo';
+                search.dispatchEvent(new Event('input', {bubbles: true}));
+                jasmine.clock().tick(250);
+                expect($.ajax.calls.mostRecent().args[0].data.q).toBe('boo');
+                lookup.resolve({items: [{id: 8, name: 'Boots', path: 'Shoes'}]});
+                checkbox = dialog.querySelector('.category-picker input[type=checkbox]');
+                checkbox.click();
+                checkbox.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}));
+                expect(document.activeElement).toBe(search);
+                expect(search.value).toBe('');
+                expect(dialog.querySelector('.category-picker input[type=checkbox]').checked).toBeTrue();
+                expect(dialog.querySelector('.action-primary').disabled).toBeFalse();
+            } finally {
+                jasmine.clock().uninstall();
+            }
+        });
+
+        it('aborts an outstanding category request on switching products', function () {
+            enableCategories();
+            request.abort = jasmine.createSpy();
+            open();
+            dialog.querySelector('.category-picker-toggle').click();
+            dialog.querySelector('.quick-look-nav button:last-child').click();
+            expect(request.abort).toHaveBeenCalled();
+            request.resolve({revision: 'late', items: [{id: 9, name: 'Old record', path: ''}]});
+            expect(dialog.querySelector('.category-picker')).toBeNull();
+            expect(dialog.querySelector('.action-primary').disabled).toBeTrue();
+        });
+
         it('keeps Tab native until continuous editing is requested', function () {
             openCell(listing.visibleColumns[0], {replace: 'T'});
             expect(dialog.querySelector('.grid-cell-value').value).toBe('T');

@@ -9,6 +9,7 @@ namespace MageOS\AdminUsability\Test\Unit\Plugin;
 
 use Magento\Catalog\Helper\Data;
 use Magento\Catalog\Ui\DataProvider\Product\ProductDataProvider;
+use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\Locale\FormatInterface;
 use Magento\Store\Model\Store;
 use Magento\Store\Model\StoreManagerInterface;
@@ -33,7 +34,10 @@ class ProductGridTest extends TestCase
         $catalog->method('isPriceGlobal')->willReturn(false);
         $format = $this->createStub(FormatInterface::class);
         $format->method('getPriceFormat')->willReturn(['decimalSymbol' => ',']);
-        $plugin = new ProductGrid(new ProductEditContext($stores, $catalog, $format));
+        $authorization = $this->createMock(AuthorizationInterface::class);
+        $authorization->expects(self::once())->method('isAllowed')->with('Magento_Catalog::categories')
+            ->willReturn(false);
+        $plugin = new ProductGrid(new ProductEditContext($stores, $catalog, $format), $authorization);
         $provider = $this->createStub(ProductDataProvider::class);
         $provider->method('getName')->willReturn('product_listing_data_source');
         $data = ['items' => [
@@ -45,6 +49,7 @@ class ProductGridTest extends TestCase
         ]];
 
         $rows = $plugin->afterGetData($provider, $data)['items'];
+        self::assertFalse($rows[0]['admin_usability']['categories']);
         self::assertArrayNotHasKey('price', $rows[0]['admin_usability']);
         self::assertSame('website:3', $rows[0]['admin_usability']['status']['id']);
         self::assertSame('website:3:EUR', $rows[1]['admin_usability']['price']['id']);
@@ -63,6 +68,7 @@ class ProductGridTest extends TestCase
         $provider = $this->createStub(ProductDataProvider::class);
         $provider->method('getName')->willReturn('related_products');
         $data = ['items' => [['store_id' => 0, 'type_id' => 'simple', 'price' => '4']]];
-        self::assertSame($data, (new ProductGrid($context))->afterGetData($provider, $data));
+        $plugin = new ProductGrid($context, $this->createStub(AuthorizationInterface::class));
+        self::assertSame($data, $plugin->afterGetData($provider, $data));
     }
 }

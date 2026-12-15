@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace MageOS\AdminUsability\Plugin;
 
 use Magento\Catalog\Ui\DataProvider\Product\ProductDataProvider;
+use Magento\Framework\AuthorizationInterface;
 use MageOS\AdminUsability\Model\ProductEditContext;
 
 /**
@@ -17,9 +18,12 @@ class ProductGrid
 {
     /**
      * @param ProductEditContext $context
+     * @param AuthorizationInterface $authorization
      */
-    public function __construct(private readonly ProductEditContext $context)
-    {
+    public function __construct(
+        private readonly ProductEditContext $context,
+        private readonly AuthorizationInterface $authorization
+    ) {
     }
 
     /**
@@ -35,6 +39,7 @@ class ProductGrid
             return $result;
         }
 
+        $categories = $this->authorization->isAllowed('Magento_Catalog::categories');
         $contexts = [];
         foreach ($result['items'] ?? [] as $index => $row) {
             if (!isset($row['store_id'])) {
@@ -42,6 +47,7 @@ class ProductGrid
             }
             $storeId = (int)$row['store_id'];
             $fields = $contexts[$storeId] ??= $this->context->forStore($storeId);
+            $fields['categories'] = $categories;
             $price = $this->context->basePrice($row['type_id'] ?? '', $row['price'] ?? null);
             if ($price === null) {
                 unset($fields['price']);
