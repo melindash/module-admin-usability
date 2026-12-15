@@ -20,9 +20,28 @@ For production deployments, compile dependencies and deploy admin static content
 
 - Press Ctrl+K or Command+K to search accessible menu entries and mark favorites.
 - In Categories, search by name or ID, revisit recent categories, and navigate within the same tab. Products in Category loads when opened. The editor asks before discarding a draft.
-- In Products, click Name, Price, Visibility or Status to edit a cell. With an editable cell focused, use ↑ and ↓ to move within its column and Enter to open the editor. Enter saves text and price fields. Ctrl+S or Command+S saves any field. Escape closes the editor and prompts if the value changed.
+- In Products, click Name, Price, Visibility or Status to edit a cell. You can also use the keyboard to move between and edit products on the current page.
 - Open Quick Look with the eye icon. Products, CMS pages and CMS blocks support focused edits and Save and Next on the current page. Customers, orders, invoices, shipments and credit memos are read-only in Quick Look.
 - Use Columns to choose a pinned column or None. The filters panel offers field search and shortcuts on larger grids. Full record links restore grid position when the same row is still present in the saved view.
+
+### Keyboard editing in Products
+
+Tab to an editable cell. The outline marks the active cell. Movement follows your visible column order and skips cells you cannot edit.
+
+| From a focused cell | Action |
+| --- | --- |
+| Arrow keys | Move to an editable cell in the same row or column |
+| Home / End | First or last editable cell in the row |
+| Ctrl or Command + Home / End | First or last editable cell on this page |
+| Enter / F2 | Open the editor with the current value |
+| Type in a Name or Price cell | Start a replacement draft with the typed character |
+| Shift+Enter | Open the editor with **Keep editing** enabled |
+
+Normally, Tab moves between controls without saving. Enter saves a text or price input. Ctrl+S or Command+S saves any changed field and ends the edit. Escape closes the editor and asks before discarding a change.
+
+**Keep editing** applies only to the current editing session. You can also turn it on with the checkbox in the editor. While the field has focus, Tab saves and opens the next editable field, wrapping to the next row. Enter saves and opens the same field on the next eligible product. Hold Shift to go backwards. Unchanged cells move without a save request. An error leaves the draft open for correction.
+
+Each successful save takes effect immediately. Escape ends the sequence without undoing earlier saves. The sequence stops at the page boundary or if the intended next cell disappears after a refresh.
 
 ### Bulk edit with preview
 

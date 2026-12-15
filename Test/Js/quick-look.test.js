@@ -17,12 +17,12 @@ define([
             dialog = document.querySelector('dialog.grid-quick-look[open]');
         }
 
-        function openCell(column) {
+        function openCell(column, options) {
             button.className = 'grid-cell-edit';
             button.dataset.recordId = '4';
             button.dataset.field = column.index;
             button.setAttribute('aria-label', column.label);
-            openPanel(actions, listing, null, listing.rows[0], button, column);
+            openPanel(actions, listing, null, listing.rows[0], button, column, options);
             dialog = document.querySelector('dialog.grid-cell-editor[open]');
         }
 
@@ -82,6 +82,69 @@ define([
                 done();
             });
             dialog.close();
+        });
+
+        function step(key) {
+            var event = new KeyboardEvent('keydown', {key: key, bubbles: true, cancelable: true});
+
+            dialog.querySelector('.grid-cell-value').dispatchEvent(event);
+
+            return event.defaultPrevented;
+        }
+
+        it('keeps Tab native until continuous editing is requested', function () {
+            openCell(listing.visibleColumns[0], {replace: 'T'});
+            expect(dialog.querySelector('.grid-cell-value').value).toBe('T');
+            expect(listing.rows[0].name).toBe('Boots');
+            expect(step('Tab')).toBeFalse();
+            expect($.ajax).not.toHaveBeenCalled();
+        });
+
+        it('keeps the draft open on validation or save failure and ignores duplicate saves', function () {
+            openCell(listing.visibleColumns[0], {continuous: true});
+            changeInput(' ');
+            expect(step('Tab')).toBeTrue();
+            expect($.ajax).not.toHaveBeenCalled();
+            changeInput('New boots');
+            step('Enter');
+            step('Tab');
+            expect($.ajax).toHaveBeenCalledTimes(1);
+            request.resolve({error: true, messages: ['Conflict']});
+            expect(dialog.open).toBeTrue();
+            expect(document.activeElement).toBe(dialog.querySelector('.grid-cell-value'));
+            expect(document.activeElement.value).toBe('New boots');
+            expect(source.reload).not.toHaveBeenCalled();
+        });
+
+        it('continues on the intended product after a save reorders the grid', function (done) {
+            var next, other;
+
+            actions.canEditCell = function () {
+                return true;
+            };
+            actions.isInlineEditing = function () {
+                return false;
+            };
+            listing.rows.push({id: 7, name: 'Hat', store_id: 0});
+            openCell(listing.visibleColumns[0], {continuous: true});
+            next = button.cloneNode();
+            next.dataset.recordId = '6';
+            other = button.cloneNode();
+            other.dataset.recordId = '7';
+            grid.append(next, other);
+            changeInput('Winter boots');
+            step('Enter');
+            expect(dialog.open).toBeTrue();
+            listing.rows.push(listing.rows.splice(1, 1)[0]);
+            grid.appendChild(next);
+            dialog.addEventListener('close', function () {
+                dialog = document.querySelector('dialog.grid-cell-editor[open]');
+                expect(dialog.querySelector('.grid-cell-value').value).toBe('Socks');
+                expect(dialog.querySelector('input[type=checkbox]').checked).toBeTrue();
+                expect($.ajax).toHaveBeenCalledTimes(1);
+                done();
+            });
+            request.resolve({error: false});
         });
 
         it('saves only the selected field and its original value in the current store', function () {

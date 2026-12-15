@@ -7,9 +7,10 @@ define([
     'ko',
     'mage/translate',
     'uiRegistry',
+    'MageOS_AdminUsability/js/grid/cell-navigation',
     'text!MageOS_AdminUsability/template/grid/quick-look.html',
     'text!MageOS_AdminUsability/template/grid/quick-edit.html'
-], function ($, ko, $t, registry, template, cellTemplate) {
+], function ($, ko, $t, registry, navigation, template, cellTemplate) {
     'use strict';
 
     /** Use visible column labels, never the unfiltered data source or a cell's active markup. */
@@ -190,7 +191,7 @@ define([
         });
     }
 
-    function openPanel(actions, listing, editor, row, opener, column) {
+    function openPanel(actions, listing, editor, row, opener, column, options) {
         var dialog = document.createElement('dialog'),
             source = actions.source(),
             grid = opener.closest('[data-role="grid"]'),
@@ -202,7 +203,8 @@ define([
             error = ko.observable(''),
             position = ko.observable(0),
             total = ko.observable(0),
-            rows, field,
+            continuous = ko.observable(!!(options && options.continuous)),
+            rows, field, destination,
             dirty = ko.pureComputed(function () {
                 return Object.keys(changes(current())).length > 0;
             });
@@ -212,9 +214,38 @@ define([
                 return Array.from(grid.querySelectorAll('.action-quick-look'));
             }
 
-            return Array.from(grid.querySelectorAll('.grid-cell-edit:enabled')).filter(function (button) {
-                return button.dataset.field === column.index;
-            });
+            return navigation.column(grid, column.index);
+        }
+
+        function focusInput() {
+            var control = dialog.querySelector('.grid-cell-value');
+
+            control.focus();
+            if (control.tagName === 'INPUT') {
+                control.select();
+            }
+        }
+
+        /** Never open a replacement row when a sort or filter removed the intended product. */
+        function continueEditing() {
+            var button = navigation.column(grid, destination.field).find(function (candidate) {
+                    return candidate.dataset.recordId === destination.id;
+                }),
+                item = listing.rows.find(function (candidate) {
+                    return String(candidate[actions.indexField]) === destination.id &&
+                        Number(candidate.store_id) === store;
+                }),
+                nextColumn = listing.visibleColumns.find(function (candidate) {
+                    return candidate.index === destination.field;
+                });
+
+            if (!button || !item || !nextColumn || !actions.canEditCell(nextColumn, item) || actions.isInlineEditing()) {
+                return false;
+            }
+            navigation.focus(button);
+            openPanel(actions, listing, null, item, button, nextColumn, {continuous: true});
+
+            return true;
         }
 
         function show(item) {
@@ -266,7 +297,7 @@ define([
             }
         }
 
-        function refresh(id, nextId) {
+        function refresh(id, nextId, nextCell) {
             source.storage().clearRequests();
             source.reload({refresh: true}).done(function () {
                 // Sorting and filters can both change the row indices after saving.
@@ -280,7 +311,8 @@ define([
                     field;
 
                 saving(false);
-                if (column && updated) {
+                if (column && (updated || nextCell)) {
+                    destination = nextCell;
                     dialog.close();
                 } else if (updated) {
                     show(updated);
@@ -305,9 +337,25 @@ define([
             });
         }
 
-        function save(advance) {
+        function step(event) {
+            var next;
+
+            event.preventDefault();
+            if (saving() || event.repeat) {
+                return;
+            }
+            next = navigation.neighbor(opener, event.key, event.shiftKey);
+            if (!dirty()) {
+                destination = next;
+                dialog.close();
+            } else {
+                save(false, next);
+            }
+        }
+
+        function save(advance, nextCell) {
             var item = current(),
-                next = advance && rows[position() + 1],
+                next = !column && advance && rows[position() + 1],
                 values = changes(item),
                 payload = {items: {}, isAjax: true};
 
@@ -348,15 +396,21 @@ define([
                     if (data.indexWarning) {
                         notify($t('Product saved. The price index could not be refreshed. Check the indexers.'), true);
                     }
-                    refresh(item.id, next ? next[actions.indexField] : undefined);
+                    refresh(item.id, next ? next[actions.indexField] : undefined, column && nextCell);
 
                     return;
                 }
                 saving(false);
+                if (column) {
+                    focusInput();
+                }
                 error(data && Array.isArray(data.messages) && data.messages.join(' ') ||
                     $t('Could not save the changes. Check the record and try again.'));
             }).fail(function () {
                 saving(false);
+                if (column) {
+                    focusInput();
+                }
                 error($t('Could not confirm the save. Check the record before retrying.'));
             });
         }
@@ -370,7 +424,11 @@ define([
             }
             // A status or price change can move this row outside the active filters.
             position(focusTargets().indexOf(opener));
-            current({id: row[actions.indexField], fields: [field]});
+            current({
+                id: row[actions.indexField],
+                title: actions.recordTitle ? actions.recordTitle(row) : row[actions.titleField],
+                fields: [field]
+            });
             dialog.className = 'grid-cell-editor';
             dialog.setAttribute('aria-label', opener.getAttribute('aria-label'));
             dialog.innerHTML = cellTemplate;
@@ -393,7 +451,9 @@ define([
             close: close,
             move: move,
             openRecord: openRecord,
-            save: save.bind(null, false),
+            continuous: continuous,
+            focusInput: focusInput,
+            save: save.bind(null, false, null),
             saveNext: save.bind(null, true),
             scope: actions.quickSaveUrl ? scopeLabel(listing, store) : ''
         }, dialog);
@@ -404,13 +464,18 @@ define([
             close();
         });
         dialog.addEventListener('keydown', function (event) {
-            if (event.isComposing) {
+            if (event.isComposing || event.keyCode === 229) {
                 return;
             }
-            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's' ||
-                column && event.key === 'Enter' && event.target.matches('input')) {
+            if (column && continuous() && event.target.matches('.grid-cell-value') &&
+                !event.ctrlKey && !event.metaKey && !event.altKey && ['Enter', 'Tab'].includes(event.key)) {
+                step(event);
+            } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's' ||
+                column && event.key === 'Enter' && event.target.matches('input.grid-cell-value')) {
                 event.preventDefault();
-                save();
+                if (!event.repeat) {
+                    save();
+                }
             } else if (!column && !event.target.matches('input, select, textarea') && !event.altKey &&
                 !event.ctrlKey && !event.metaKey && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
                 event.preventDefault();
@@ -431,11 +496,26 @@ define([
             window.removeEventListener('beforeunload', beforeUnload);
             ko.removeNode(dialog);
             dirty.dispose();
-            (active || buttons[Math.min(position(), buttons.length - 1)] || opener).focus({preventScroll: true});
+            if (destination) {
+                if (continueEditing()) {
+                    return;
+                }
+                notify($t('Editing stopped. The next cell is no longer available on this page.'), false);
+            }
+            active = active || buttons[Math.min(position(), buttons.length - 1)] || opener;
+            if (column && active.isConnected) {
+                navigation.focus(active);
+            } else {
+                active.focus({preventScroll: true});
+            }
         });
         dialog.showModal();
         if (column) {
             anchorCell(dialog, opener);
+            if (options && options.replace) {
+                field.value(options.replace);
+                dialog.querySelector('.grid-cell-value').setSelectionRange(1, 1);
+            }
         }
     }
 

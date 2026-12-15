@@ -6,9 +6,10 @@ define([
     'Magento_Ui/js/grid/columns/actions',
     'mage/translate',
     'uiRegistry',
+    'MageOS_AdminUsability/js/grid/cell-navigation',
     'MageOS_AdminUsability/js/grid/return-position',
     'MageOS_AdminUsability/js/grid/quick-look'
-], function (Actions, $t, registry, position, openPanel) {
+], function (Actions, $t, registry, navigation, position, openPanel) {
     'use strict';
 
     return Actions.extend({
@@ -108,6 +109,8 @@ define([
             return $t('Quick look at %1').replace('%1', this.recordTitle(row));
         },
 
+        keyboardHint: $t('Arrow keys to move · Enter or F2 to edit · Shift+Enter to keep editing'),
+
         editCellLabel: function (column, row) {
             var label = $t('Edit %1 for %2').replace('%1', column.label).replace('%2', this.recordTitle(row));
 
@@ -122,30 +125,15 @@ define([
                 (!['price', 'status'].includes(column.index) || row.admin_usability && row.admin_usability[column.index]));
         },
 
-        /** Move along one editable column without capturing keys inside a form control. */
-        moveCell: function (data, event) {
-            var button = event.currentTarget,
-                cells, next;
-
-            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-                !['ArrowUp', 'ArrowDown'].includes(event.key)) {
-                return true;
-            }
-            cells = Array.from(button.closest('[data-role="grid"]').querySelectorAll('.grid-cell-edit:enabled'))
-                .filter(function (cell) {
-                    return cell.dataset.field === button.dataset.field;
-                });
-            next = cells[cells.indexOf(button) + (event.key === 'ArrowDown' ? 1 : -1)];
-            if (next) {
-                next.focus();
-            }
-
-            return false;
+        moveCell: function (column, row, data, event) {
+            return navigation.keydown(event, this.quickEditFields[column.index], function (options) {
+                this.editCell(column, row, data, event, options);
+            }.bind(this));
         },
 
-        editCell: function (column, row, data, event) {
+        editCell: function (column, row, data, event, options) {
             if (this.canEditCell(column, row) && !this.isInlineEditing()) {
-                openPanel(this, registry.get(this.parentName), null, row, event.currentTarget, column);
+                openPanel(this, registry.get(this.parentName), null, row, event.currentTarget, column, options);
             }
         },
 

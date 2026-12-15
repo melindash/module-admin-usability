@@ -7,9 +7,10 @@
 <!-- ko scope: $col.parentName + '.actions' -->
 <!-- ko if: canEditCell($col, $row()) -->
 <button type="button" class="grid-cell-edit" aria-haspopup="dialog"
+        aria-keyshortcuts="Enter F2 Shift+Enter ArrowUp ArrowDown ArrowLeft ArrowRight Home End"
         data-bind="click: editCell.bind($data, $col, $row()), clickBubble: false,
-            event: {keydown: moveCell}, disable: isInlineEditing(),
-            attr: {'data-record-id': $row()[indexField], 'data-field': $col.index,
+            event: {keydown: moveCell.bind($data, $col, $row())}, disable: isInlineEditing(),
+            attr: {title: keyboardHint, 'data-record-id': $row()[indexField], 'data-field': $col.index,
                    'aria-label': editCellLabel($col, $row())}">
     <span class="data-grid-cell-content white-space-preserved" text="$col.getLabel($row())"></span>
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"
