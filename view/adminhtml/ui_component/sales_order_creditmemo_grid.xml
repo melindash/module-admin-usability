@@ -12,7 +12,6 @@
             <argument name="data" xsi:type="array">
                 <item name="config" xsi:type="array">
                     <item name="recordType" xsi:type="string" translate="true">Credit Memo</item>
-                    <item name="titleField" xsi:type="string">increment_id</item>
                 </item>
             </argument>
         </actionsColumn>

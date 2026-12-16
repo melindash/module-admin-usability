@@ -11,7 +11,7 @@ define([], function () {
                 this._super();
 
                 if (this.template === 'ui/grid/filters/chips') {
-                    this.template = 'MageOS_AdminUsability/grid/filters/chips';
+                    this.template = 'MageOS_AdminGrids/grid/filters/chips';
                 }
 
                 return this;

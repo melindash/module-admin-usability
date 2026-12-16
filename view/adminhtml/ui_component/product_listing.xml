@@ -8,12 +8,17 @@
 <listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
     <listingToolbar name="listing_top">
-        <massaction name="listing_massaction">
+        <massaction name="listing_massaction" component="MageOS_AdminUsability/js/grid/bulk-actions">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="categorySearchUrl" xsi:type="url" path="adminusability/category/search"/>
+                </item>
+            </argument>
             <action name="mageos_bulk_edit">
                 <settings>
                     <callback>
                         <target>openBulkEdit</target>
-                        <provider>product_listing.product_listing.product_columns.actions</provider>
+                        <provider>product_listing.product_listing.listing_top.listing_massaction</provider>
                     </callback>
                     <url path="adminusability/product/bulkEdit"/>
                     <type>mageos_bulk_edit</type>
@@ -24,7 +29,7 @@
                 <settings>
                     <callback>
                         <target>openBulkEdit</target>
-                        <provider>product_listing.product_listing.product_columns.actions</provider>
+                        <provider>product_listing.product_listing.listing_top.listing_massaction</provider>
                     </callback>
                     <url path="adminusability/product/bulkCategories"/>
                     <type>mageos_bulk_categories</type>
@@ -70,7 +75,6 @@
             <argument name="data" xsi:type="array">
                 <item name="config" xsi:type="array">
                     <item name="recordType" xsi:type="string" translate="true">Product</item>
-                    <item name="titleField" xsi:type="string">name</item>
                     <item name="quickEditFields" xsi:type="array">
                         <item name="name" xsi:type="string">text</item>
                         <item name="price" xsi:type="string">price</item>

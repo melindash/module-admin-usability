@@ -12,7 +12,6 @@
             <argument name="data" xsi:type="array">
                 <item name="config" xsi:type="array">
                     <item name="recordType" xsi:type="string" translate="true">Page</item>
-                    <item name="titleField" xsi:type="string">title</item>
                     <item name="quickEditFields" xsi:type="array">
                         <item name="title" xsi:type="string">text</item>
                         <item name="is_active" xsi:type="string">select</item>

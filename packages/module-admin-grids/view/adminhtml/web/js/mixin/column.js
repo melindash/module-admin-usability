@@ -22,7 +22,7 @@ define([], function () {
                 var template = this._super();
 
                 return template === 'ui/grid/columns/text' && this.pinned() ?
-                    'MageOS_AdminUsability/grid/columns/text' : template;
+                    'MageOS_AdminGrids/grid/columns/text' : template;
             }
         });
     };

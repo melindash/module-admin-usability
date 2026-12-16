@@ -1,6 +1,6 @@
 {
     "name": "mage-os/module-admin-usability",
-    "description": "Category switching, grid review and focused editing for Mage-OS",
+    "description": "Category switching, Quick Look and bulk editing for Mage-OS",
     "type": "magento2-module",
     "license": [
         "OSL-3.0",
@@ -9,6 +9,7 @@
     "require": {
         "php": "^8.3",
         "mage-os/module-admin-experience-core": "^1.0",
+        "mage-os/module-admin-grids": "^1.0",
         "magento/framework": "*",
         "magento/module-backend": "*",
         "magento/module-catalog": "*",

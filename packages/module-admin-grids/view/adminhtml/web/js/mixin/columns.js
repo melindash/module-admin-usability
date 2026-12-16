@@ -11,7 +11,7 @@ define([], function () {
                 this._super();
 
                 if (this.template === 'ui/grid/controls/columns') {
-                    this.template = 'MageOS_AdminUsability/grid/controls/columns';
+                    this.template = 'MageOS_AdminGrids/grid/controls/columns';
                 }
 
                 return this;

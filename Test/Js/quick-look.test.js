@@ -5,9 +5,38 @@
 define([
     'jquery',
     'MageOS_AdminUsability/js/grid/quick-look',
+    'MageOS_AdminUsability/js/grid/columns/quick-look',
     'MageOS_AdminUsability/js/grid/columns/escaped-text'
-], function ($, openPanel, EscapedText) {
+], function ($, openPanel, QuickLook, EscapedText) {
     'use strict';
+
+    describe('Product cell edit shortcuts', function () {
+        it('distinguishes normal, continuous and replacement edits and respects composition', function () {
+            var column = {index: 'name'},
+                row = {},
+                actions = {quickEditFields: {name: 'text'}, editCell: jasmine.createSpy()};
+
+            function press(key, modifiers) {
+                var event = Object.assign({key: key}, modifiers);
+
+                return QuickLook.prototype.moveCell.call(actions, column, row, null, event);
+            }
+
+            expect(press('Enter', {originalEvent: {isComposing: true}})).toBeTrue();
+            expect(press('k', {ctrlKey: true})).toBeTrue();
+            press('Enter', {repeat: true});
+            press('F2');
+            press('Enter', {shiftKey: true});
+            press('M', {shiftKey: true});
+            actions.quickEditFields.name = 'price';
+            press('0');
+            actions.quickEditFields.name = 'select';
+            expect(press('c')).toBeTrue();
+            expect(actions.editCell.calls.allArgs().map(function (args) {
+                return args[4];
+            })).toEqual([{continuous: false}, {continuous: true}, {replace: 'M'}, {replace: '0'}]);
+        });
+    });
 
     describe('Grid quick look', function () {
         var grid, button, source, actions, listing, dialog, request;

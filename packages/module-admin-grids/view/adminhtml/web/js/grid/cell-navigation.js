@@ -61,31 +61,54 @@ define([], function () {
         return buttons[buttons.indexOf(button) + step];
     }
 
-    /** Only a focused edit button handles shortcuts. Leave browser shortcuts and composition alone. */
-    function keydown(event, type, edit) {
-        var button = event.currentTarget,
-            key = event.key,
+    function composing(event) {
+        return event.isComposing || event.originalEvent && event.originalEvent.isComposing || event.keyCode === 229;
+    }
+
+    /** Leave editing commands to the component that supplied the cell. */
+    function keydown(event) {
+        var key = event.key,
             control = event.ctrlKey || event.metaKey,
             edge = key === 'Home' || key === 'End',
             next;
 
-        if (event.altKey || event.isComposing || event.originalEvent && event.originalEvent.isComposing ||
-            event.keyCode === 229 || control && !edge) {
+        if (event.altKey || event.shiftKey || composing(event) ||
+            !edge && (control || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key))) {
             return true;
         }
-        if (!event.shiftKey && (edge || ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key))) {
-            next = destination(button, key, control);
-            if (next && next !== button) {
-                focus(next);
-            }
-        } else if (key === 'F2' || key === 'Enter') {
-            if (!event.repeat && !(event.originalEvent && event.originalEvent.repeat)) {
-                edit({continuous: key === 'Enter' && event.shiftKey});
-            }
-        } else if ((type === 'text' || type === 'price') && key && key.length === 1 && key !== ' ') {
-            edit({replace: key});
-        } else {
+        next = destination(event.currentTarget, key, control);
+        if (next && next !== event.currentTarget) {
+            focus(next);
+        }
+
+        return false;
+    }
+
+    /** Navigate matching row controls without taking over an open action menu. */
+    function moveRow(event) {
+        var target = event.target,
+            grid = target.closest('[data-role="grid"]'),
+            key = event.key,
+            controls, next;
+
+        if (!grid || event.altKey || event.shiftKey || event.ctrlKey || event.metaKey || composing(event) ||
+            !['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(key) ||
+            !target.matches('a.action-menu-item, .action-select, [data-grid-action]') ||
+            target.closest('.action-menu') || event.currentTarget.querySelector('.action-menu._active')) {
             return true;
+        }
+        controls = Array.from(grid.querySelectorAll('.grid-record-actions a.action-menu-item, ' +
+            '.grid-record-actions .action-select, .grid-record-actions [data-grid-action]')).filter(function (control) {
+            return control.closest('[data-role="grid"]') === grid && !control.closest('.action-menu') &&
+                control.dataset.gridAction === target.dataset.gridAction && !control.disabled &&
+                control.getClientRects().length && window.getComputedStyle(control).visibility === 'visible';
+        });
+        next = controls[controls.indexOf(target) + (key === 'ArrowUp' ? -1 : 1)];
+        if (key === 'Home' || key === 'End') {
+            next = controls[key === 'Home' ? 0 : controls.length - 1];
+        }
+        if (next && next !== target) {
+            focus(next);
         }
 
         return false;
@@ -101,5 +124,12 @@ define([], function () {
         return next ? {id: next.dataset.recordId, field: next.dataset.field} : null;
     }
 
-    return {keydown: keydown, column: column, neighbor: neighbor, focus: focus};
+    return {
+        keydown: keydown,
+        moveRow: moveRow,
+        composing: composing,
+        column: column,
+        neighbor: neighbor,
+        focus: focus
+    };
 });

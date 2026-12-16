@@ -12,7 +12,6 @@
             <argument name="data" xsi:type="array">
                 <item name="config" xsi:type="array">
                     <item name="recordType" xsi:type="string" translate="true">Customer</item>
-                    <item name="titleField" xsi:type="string">name</item>
                 </item>
             </argument>
         </actionsColumn>

@@ -1,6 +1,6 @@
 # Mage-OS Admin Experience
 
-Choose the admin tools you need. Navigation, Forms and Admin Usability each work with Admin Experience Core alone. Add Drafts to Forms if you want recovery copies. All modules use the bundled backend theme and existing Magento permissions. They add no database tables or storefront components.
+Choose the admin tools you need. Navigation, Forms and Grids each work with Admin Experience Core alone. Add Drafts to Forms for recovery copies, or Admin Usability to Grids for category switching and editing shortcuts. All modules use the bundled backend theme and existing Magento permissions. They add no database tables or storefront components.
 
 | Module | Features | Directory |
 | --- | --- | --- |
@@ -8,15 +8,16 @@ Choose the admin tools you need. Navigation, Forms and Admin Usability each work
 | [`MageOS_AdminNavigation`](packages/module-admin-navigation/README.md) | Go to, menu favorites and recently edited records | `packages/module-admin-navigation` |
 | [`MageOS_AdminForms`](packages/module-admin-forms/README.md) | Find a field, field favorites, layout, undo and validation navigation | `packages/module-admin-forms` |
 | [`MageOS_AdminDrafts`](packages/module-admin-drafts/README.md) | Optional encrypted recovery for Forms, including CMS content | `packages/module-admin-drafts` |
-| `MageOS_AdminUsability` | Category switching, grid tools, Quick Look and bulk editing | Repository root |
+| [`MageOS_AdminGrids`](packages/module-admin-grids/README.md) | Pinning, filter shortcuts, keyboard movement and row restoration | `packages/module-admin-grids` |
+| `MageOS_AdminUsability` | Category switching, Quick Look, product cell editing and bulk editing | Repository root |
 
 [Read the Admin Experience plan](docs/rfc/README.md) for the remaining extractions and rollout criteria.
 
 ## Install
 
-**Upgrading an existing installation?** Save work and resolve drafts before clearing caches. To keep all previous features, enable Forms and Drafts alongside Core, Navigation and Admin Usability. Existing preference and recovery keys stay the same. See [upgrade checks](#upgrade-checks).
+**Upgrading an existing installation?** Save work and resolve drafts before clearing caches. Install and enable Grids before upgrading Admin Usability. To keep all previous features, also enable Core, Navigation, Forms and Drafts. Existing preference and recovery keys stay the same. See [upgrade checks](#upgrade-checks).
 
-The commands below install all five modules. For the navigation and forms pilot, select only Core, Navigation and Forms in each step. This keeps recovery storage and grid editing disabled. To try just the field tools, follow the [Forms installation guide](packages/module-admin-forms/README.md).
+The commands below install all six modules. For the navigation and forms pilot, select only Core, Navigation and Forms in each step. This keeps recovery storage and grid editing disabled. To try just the field tools, follow the [Forms installation guide](packages/module-admin-forms/README.md).
 
 **Manual install.** Copy each directory into its own module root under `app/code/MageOS/`. Use the module name without the `MageOS_` prefix as the directory name, for example `app/code/MageOS/AdminForms`. Exclude `packages/` and `.git/` when copying the root module.
 
@@ -27,17 +28,19 @@ composer config repositories.admin-core path ../module-admin-usability/packages/
 composer config repositories.admin-navigation path ../module-admin-usability/packages/module-admin-navigation
 composer config repositories.admin-forms path ../module-admin-usability/packages/module-admin-forms
 composer config repositories.admin-drafts path ../module-admin-usability/packages/module-admin-drafts
+composer config repositories.admin-grids path ../module-admin-usability/packages/module-admin-grids
 composer config repositories.admin-usability path ../module-admin-usability
 composer require 'mage-os/module-admin-experience-core:^1.0@dev' \
     'mage-os/module-admin-forms:^1.0@dev' 'mage-os/module-admin-drafts:dev-main' \
-    'mage-os/module-admin-navigation:dev-main' 'mage-os/module-admin-usability:dev-main'
+    'mage-os/module-admin-grids:^1.0@dev' 'mage-os/module-admin-navigation:dev-main' \
+    'mage-os/module-admin-usability:dev-main'
 ```
 
 For either method, enable the selected modules from the application root.
 
 ```sh
 bin/magento module:enable MageOS_AdminExperienceCore MageOS_AdminNavigation \
-    MageOS_AdminForms MageOS_AdminDrafts MageOS_AdminUsability
+    MageOS_AdminForms MageOS_AdminDrafts MageOS_AdminGrids MageOS_AdminUsability
 bin/magento setup:upgrade
 bin/magento cache:clean
 ```
@@ -48,10 +51,13 @@ For production deployments, compile dependencies and deploy admin static content
 
 - With Navigation enabled, press Ctrl+K or Command+K to search accessible menu entries and mark favorites.
 - With Forms enabled, press Alt+Shift+F or Option+Shift+F to find a field. Add Drafts to recover interrupted edits.
+- With Grids enabled, pin a column, search the filters and use **↑** or **↓** on Edit, View or Select to move between rows. See the [Grids guide](packages/module-admin-grids/README.md) for supported listings and shortcuts.
+
+Admin Usability adds these workflows to the suite.
+
 - In Categories, search by name or ID, revisit recent categories, and navigate within the same tab. Products in Category loads when opened. The editor asks before discarding unsaved changes.
 - In Products, click Name, Price, Visibility or Status to edit a cell. You can also use the keyboard to move between and edit products on the current page.
 - Open Quick Look with the eye icon. Products, CMS pages and CMS blocks support focused edits and Save and Next on the current page. Customers, orders, invoices, shipments and credit memos are read-only in Quick Look.
-- Use Columns to choose a pinned column or None. The filters panel offers field search and shortcuts on larger grids. Full record links restore grid position when the same row is still present in the saved view.
 
 ### Return to a recent edit with Admin Navigation
 
@@ -278,7 +284,7 @@ Only changed fields are submitted. The server checks product access, locked attr
 
 ## Disable
 
-Save work before disabling modules or clearing the cache. Run `bin/magento module:disable MageOS_AdminDrafts` to stop backups and remove recovery while retaining the field tools. Disable Drafts before disabling Forms. Navigation and Admin Usability can each be disabled independently. Clear the application cache and rebuild generated assets as appropriate for the deployment. Reload open admin tabs. Disable `MageOS_AdminExperienceCore` last if no remaining modules need it. Disabling the modules leaves saved records intact. Grid preferences may remain in admin bookmarks, favorites and layouts in browser storage and recent records in the admin session.
+Save work before disabling modules or clearing the cache. Run `bin/magento module:disable MageOS_AdminDrafts` to stop backups and remove recovery while retaining the field tools. Disable Drafts before disabling Forms. Disable Admin Usability before disabling Grids. To keep grid navigation while removing editing shortcuts and category switching, disable only Admin Usability. Navigation can be disabled independently. Clear the application cache and rebuild generated assets as appropriate for the deployment. Reload open admin tabs. Disable `MageOS_AdminExperienceCore` last if no remaining modules need it. Disabling the modules leaves saved records intact. Grid preferences may remain in admin bookmarks, favorites and layouts in browser storage and recent records in the admin session.
 
 ## Upgrade checks
 
@@ -288,7 +294,7 @@ Forms owns the five form toolbar buttons and `MageOS_AdminForms/js/form/editor`.
 
 Navigation owns the header layout and the signed `adminnavigation/recent/index` route. Update any customizations that reference `adminusability/recent/index` or the old menu template and JavaScript paths. Recompile dependency injection, redeploy admin static assets and reload open admin tabs.
 
-The grid extensions use merged UI component XML, admin RequireJS mixins and module-owned Knockout templates. Compare the text header, column chooser, filters and chips templates with Magento_Ui when upgrading. Extensions replacing the same action columns, templates or category tree can affect these features.
+Grids owns the actions column, grid mixins, navigation helpers and shared Knockout templates. Update custom references to these assets to use `MageOS_AdminGrids`. Quick Look extends the Grids actions column. The product mass-action menu handles bulk callbacks independently. Compare the text header, column chooser, filters and chips templates with Magento_Ui when upgrading. Extensions replacing the same action columns, templates or category tree can affect these features.
 
 Category navigation uses the core editor layout and the existing TreeConfig and addNew hooks. The category editor plugin returns an editor fragment only for requests with the X-Category-Editor header. Category search, product assignment loading and product quick edits use the module's admin route. Partial page edits preserve omitted design settings through the existing CMS inline edit controller.
 
@@ -304,5 +310,7 @@ vendor/bin/phpunit -c dev/tests/unit/phpunit.xml.dist --no-extensions \
 ```
 
 For Composer installations, use the installed package paths. Run each module’s `Test/Js` Jasmine specs with the admin RequireJS configuration in an isolated document without a live menu or admin context. Verify that form preferences survive a reload with Navigation disabled. Check that another signed-in administrator sees only their own favorites.
+
+With only Core and Grids, switch the pinned column, apply and clear a filter, open a native Edit link and return to the same row. Enable Admin Usability and check Quick Look, product cell shortcuts and both bulk previews.
 
 With only Core and Forms, check all five editors for one toolbar, working field search and no draft requests. Enable Drafts and verify recovery after a refresh, a failed save and a concurrent edit. Test CMS rich text, HTML source and a nested Page Builder layout. Edit the restored layout again and confirm that a successful save clears the recovery copy. Test field search on new and existing products, inherited values and advanced pricing. Test favorite fields across in-place category switches, customer tab activation and Compare, and CMS editor focus after changing the layout. Test an invalid save with multiple fields, then correct them and check the count and focus. Check same-tab category switching, browser history, dirty forms, product assignment loading, store-specific product edits and concurrent edits. Verify Quick Look permissions and CMS design settings. Repeat with the module disabled to check the standard admin.

@@ -30,4 +30,4 @@ Refresh generated code and admin static content for your deployment. To remove t
 
 ## Verify
 
-Test a full customer save with only Core and Navigation enabled. Confirm that the entry reopens the saved customer and that an admin without customer access cannot resolve it. Enable Admin Usability to test grid edits, then enable Forms and Drafts. Disable Navigation and verify that field favorites and recovery still work.
+Test a full customer save with only Core and Navigation enabled. Confirm that the entry reopens the saved customer and that an admin without customer access cannot resolve it. Enable Grids and Admin Usability to test grid edits, then enable Forms and Drafts. Disable Navigation and verify that field favorites and recovery still work.

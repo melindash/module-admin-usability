@@ -3,12 +3,12 @@
  * See COPYING.txt for license details.
  */
 define([
-    'MageOS_AdminUsability/js/grid/cell-navigation'
+    'MageOS_AdminGrids/js/grid/cell-navigation'
 ], function (navigation) {
     'use strict';
 
-    describe('Product grid keyboard navigation', function () {
-        var grid, first, last, price, edit;
+    describe('Grid keyboard navigation', function () {
+        var grid, first, last, price;
 
         function cell(id, field) {
             var button = document.createElement('button');
@@ -21,12 +21,12 @@ define([
             return button;
         }
 
-        function press(key, modifiers, type) {
+        function press(key, modifiers) {
             return navigation.keydown(Object.assign({
                 currentTarget: document.activeElement,
                 key: key,
                 shiftKey: false
-            }, modifiers), type || 'text', edit);
+            }, modifiers));
         }
 
         beforeEach(function () {
@@ -40,7 +40,6 @@ define([
             cell('2', 'price').disabled = true;
             cell('9', 'name');
             last = cell('9', 'price');
-            edit = jasmine.createSpy();
             first.focus();
         });
 
@@ -59,7 +58,6 @@ define([
             expect(document.activeElement).toBe(price);
             press('ArrowLeft');
             expect(document.activeElement).toBe(first);
-            expect(edit).not.toHaveBeenCalled();
         });
 
         it('uses the current column order for row and page edges', function () {
@@ -81,26 +79,38 @@ define([
             expect(navigation.neighbor(first, 'Tab', true)).toBeNull();
         });
 
-        it('leaves composition, native Tab, modified keys and select typeahead alone', function () {
-            expect(press('Enter', {originalEvent: {isComposing: true}})).toBeTrue();
+        it('leaves composition, editing keys, native Tab and modified keys alone', function () {
+            expect(press('ArrowDown', {originalEvent: {isComposing: true}})).toBeTrue();
             expect(press('Tab')).toBeTrue();
             expect(press('ArrowRight', {altKey: true})).toBeTrue();
             expect(press('k', {ctrlKey: true})).toBeTrue();
-            expect(press('c', {metaKey: true})).toBeTrue();
-            expect(press('D', {}, 'select')).toBeTrue();
-            press('Enter', {repeat: true});
-            expect(edit).not.toHaveBeenCalled();
+            expect(press('F2')).toBeTrue();
+            expect(press('Enter')).toBeTrue();
+            expect(press('M')).toBeTrue();
             expect(document.activeElement).toBe(first);
         });
 
-        it('distinguishes normal edit, continuous edit and replacement drafts', function () {
-            press('F2');
-            press('Enter', {shiftKey: true});
-            press('M', {shiftKey: true});
-            press('0', {}, 'price');
-            expect(edit.calls.allArgs()).toEqual([
-                [{continuous: false}], [{continuous: true}], [{replace: 'M'}], [{replace: '0'}]
-            ]);
+        it('moves between native actions and leaves open menus and modified keys alone', function () {
+            var rows, link, select, event;
+
+            grid.innerHTML = '<div class="grid-record-actions"><a class="action-menu-item" href="#">Edit</a></div>' +
+                '<div class="grid-record-actions"><button disabled class="action-select"></button></div>' +
+                '<div class="grid-record-actions"><button class="action-select">Select</button></div>';
+            rows = grid.children;
+            link = rows[0].firstChild;
+            select = rows[2].firstChild;
+            link.focus();
+            event = {target: link, currentTarget: rows[0], key: 'ArrowDown'};
+            expect(navigation.moveRow(Object.assign({altKey: true}, event))).toBeTrue();
+            expect(navigation.moveRow(event)).toBeFalse();
+            expect(document.activeElement).toBe(select);
+            rows[2].insertAdjacentHTML('beforeend', '<ul class="action-menu _active"></ul>');
+            event = {target: select, currentTarget: rows[2], key: 'Home'};
+            expect(navigation.moveRow(event)).toBeTrue();
+            expect(document.activeElement).toBe(select);
+            rows[2].lastChild.remove();
+            expect(navigation.moveRow(event)).toBeFalse();
+            expect(document.activeElement).toBe(link);
         });
     });
 });

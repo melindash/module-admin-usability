@@ -17,7 +17,7 @@ define(['underscore', 'jquery'], function (_, $) {
                 this._super();
 
                 if (this.template === 'ui/grid/filters/filters') {
-                    this.template = 'MageOS_AdminUsability/grid/filters/filters';
+                    this.template = 'MageOS_AdminGrids/grid/filters/filters';
                 }
 
                 return this;

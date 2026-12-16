@@ -10,6 +10,7 @@
     <module name="MageOS_AdminUsability">
         <sequence>
             <module name="MageOS_AdminExperienceCore"/>
+            <module name="MageOS_AdminGrids"/>
             <module name="Magento_Backend"/>
             <module name="Magento_Catalog"/>
             <module name="Magento_Cms"/>

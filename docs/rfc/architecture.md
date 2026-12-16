@@ -2,7 +2,7 @@
 
 ## One project, eight modules
 
-**Proposed dependency graph.** Arrows run from a prerequisite to the module that needs it. The teal dots identify three consumers of a shared PHP library. Core, Navigation, Forms and Drafts are separate modules. The remaining package names are provisional.
+**Proposed dependency graph.** Arrows run from a prerequisite to the module that needs it. The teal dots identify three consumers of a shared PHP library. Core, Navigation, Forms, Drafts and Grids are separate modules. The remaining Admin Usability package requires Core and Grids until Categories, Quick Look and Bulk Edit are extracted. The remaining package names are provisional.
 
 ![Core supports Navigation, Forms, Grids and Categories. Drafts needs Forms. Quick Look and Bulk Edit each need Grids. Categories, Quick Look and Bulk Edit share catalog services.](dependencies.svg)
 
@@ -29,7 +29,7 @@ The [reference tree](https://github.com/melindash/module-admin-usability/tree/f6
 | `FindFieldButton.php` loads draft metadata. `form/editor.js` imports the draft code. | Forms owns the toolbar and uses the Core lifecycle. A Drafts plugin adds recovery settings and a second initializer. With Drafts absent, check all five editors for field search and zero draft requests or imports. |
 | `RememberEdit.php` both records history and clears recovery copies. Product QuickEdit calls RecentEdits. | Navigation owns history. Core notifies history and recovery independently. Verify that failed saves preserve drafts and inline saves never clear them. Test each listener alone. |
 | `category-editor.js` cleans the finder button and signals draft discard. | The switcher now disposes registered toolbar contributors after validating the response. Check that a cancelled switch or failed fetch preserves the editor. |
-| `grid/columns/quick-look.js` owns pinning, bulk callbacks and keyboard movement. `return-position.js` looks for the eye button. | Move row identity, focus and action registration to Grids. Use an ordinary row link as the fallback. Test Bulk Edit with Quick Look removed and the reverse. |
+| `grid/columns/quick-look.js` owns pinning, bulk callbacks and keyboard movement. `return-position.js` looks for the eye button. | Grids owns the actions column, row identity and keyboard movement. Restore focus to the native link or menu when the preview button is absent. Quick Look supplies edit commands and an optional row template. The mass-action menu owns bulk callbacks. Test each workflow with the other removed. |
 | Category search and assignment code serves three workflows. | Share PHP rules, leave endpoints and access checks with the consumer. Test both editing features with Categories disabled. |
 | `cms-content.js` imports Page Builder modules on demand. | Keep the adapter in Drafts and load it only when supported. Test CMS with Page Builder absent, active and configured for delayed initialization. |
 

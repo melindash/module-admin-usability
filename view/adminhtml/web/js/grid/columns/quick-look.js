@@ -3,93 +3,18 @@
  * See COPYING.txt for license details.
  */
 define([
-    'Magento_Ui/js/grid/columns/actions',
+    'MageOS_AdminGrids/js/grid/columns/actions',
     'mage/translate',
     'uiRegistry',
-    'MageOS_AdminUsability/js/grid/cell-navigation',
-    'MageOS_AdminUsability/js/grid/return-position',
+    'MageOS_AdminGrids/js/grid/cell-navigation',
     'MageOS_AdminUsability/js/grid/quick-look'
-], function (Actions, $t, registry, navigation, position, openPanel) {
+], function (Actions, $t, registry, navigation, openPanel) {
     'use strict';
 
     return Actions.extend({
         defaults: {
-            bodyTmpl: 'MageOS_AdminUsability/grid/cells/quick-look',
-            quickEditFields: {},
-            pinnedColumn: '${ $.titleField }',
-            tracks: {
-                pinnedColumn: true
-            },
-            statefull: {
-                pinnedColumn: true
-            },
-            listens: {
-                '${ $.parentName }:elems': 'updatePin',
-                pinnedColumn: 'updatePin'
-            }
-        },
-
-        /** Keep the grid's actual destination, including the selected store and admin key. */
-        recordAction: function (row) {
-            return this.getVisibleActions(row._rowIndex).find(function (action) {
-                return (action.index === 'edit' || action.index === 'view') &&
-                    action.href && !action.post && !action.confirm && !action.callback;
-            });
-        },
-
-        /** Keep the pin with its field when columns are reordered or hidden. */
-        updatePin: function () {
-            var listing = registry.get(this.parentName);
-
-            if (listing) {
-                listing.elems().forEach(function (column) {
-                    if (typeof column.pinned === 'function') {
-                        column.pinned(column.index === this.pinnedColumn);
-                    }
-                }, this);
-            }
-        },
-
-        getPinOptions: function () {
-            var options = registry.get(this.parentName).elems().filter(function (column) {
-                return column.headerTmpl === 'ui/grid/columns/text' && column.label &&
-                    (column.visible || column.index === this.pinnedColumn) && column !== this;
-            }, this);
-
-            return [{index: '', label: $t('None')}].concat(options);
-        },
-
-        rememberPosition: function (id) {
-            position.remember(this.ns, id);
-        },
-
-        /** The grid delegates row clicks here, while ordinary Edit and View links navigate directly. */
-        defaultCallback: function (index, id, action) {
-            if (index === 'edit' || index === 'view') {
-                this.rememberPosition(id);
-            }
-
-            return this._super(index, id, action);
-        },
-
-        getActionHandler: function (action) {
-            var handler = this._super(action);
-
-            if (handler || !['edit', 'view'].includes(action.index)) {
-                return handler;
-            }
-
-            return function (data, event) {
-                if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-                    this.rememberPosition(action.recordId);
-                }
-
-                return true;
-            }.bind(this);
-        },
-
-        restorePosition: function (button) {
-            position.restore(this.ns, button);
+            extraActionsTmpl: 'MageOS_AdminUsability/grid/cells/quick-look',
+            quickEditFields: {}
         },
 
         isInlineEditing: function () {
@@ -97,12 +22,6 @@ define([
                 editor = registry.get(listing.editorConfig.name);
 
             return !!editor && editor.hasActive();
-        },
-
-        recordTitle: function (row) {
-            var column = registry.get(this.parentName + '.' + this.titleField);
-
-            return (column ? column.getLabel(row) : row[this.titleField]) || row[this.indexField];
         },
 
         quickLookLabel: function (row) {
@@ -126,24 +45,32 @@ define([
         },
 
         moveCell: function (column, row, data, event) {
-            return navigation.keydown(event, this.quickEditFields[column.index], function (options) {
-                this.editCell(column, row, data, event, options);
-            }.bind(this));
+            var key = event.key,
+                type = this.quickEditFields[column.index];
+
+            if (!navigation.keydown(event)) {
+                return false;
+            }
+            if (event.altKey || event.ctrlKey || event.metaKey || navigation.composing(event)) {
+                return true;
+            }
+            if (key === 'F2' || key === 'Enter') {
+                if (!event.repeat && !(event.originalEvent && event.originalEvent.repeat)) {
+                    this.editCell(column, row, data, event, {continuous: key === 'Enter' && event.shiftKey});
+                }
+            } else if ((type === 'text' || type === 'price') && key && key.length === 1 && key !== ' ') {
+                this.editCell(column, row, data, event, {replace: key});
+            } else {
+                return true;
+            }
+
+            return false;
         },
 
         editCell: function (column, row, data, event, options) {
             if (this.canEditCell(column, row) && !this.isInlineEditing()) {
                 openPanel(this, registry.get(this.parentName), null, row, event.currentTarget, column, options);
             }
-        },
-
-        openBulkEdit: function (action, selections) {
-            var ids = registry.get(this.parentName + '.ids'),
-                searchUrl = action.type === 'mageos_bulk_categories' && this.categorySearchUrl;
-
-            require(['MageOS_AdminUsability/js/grid/bulk-edit'], function (open) {
-                open(action.url, selections, ids, searchUrl);
-            });
         },
 
         openQuickLook: function (row, data, event) {

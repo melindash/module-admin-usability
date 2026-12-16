@@ -7,7 +7,7 @@ define([
     'ko',
     'mage/translate',
     'uiRegistry',
-    'MageOS_AdminUsability/js/grid/cell-navigation',
+    'MageOS_AdminGrids/js/grid/cell-navigation',
     'MageOS_AdminUsability/js/grid/product-categories',
     'text!MageOS_AdminUsability/template/grid/quick-look.html',
     'text!MageOS_AdminUsability/template/grid/quick-edit.html'

@@ -1,0 +1,13 @@
+<!--
+/**
+ * Copyright © Mage-OS. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<div class="grid-record-actions" afterRender="$col.initRow.bind($col, $row())"
+     data-bind="event: {keydown: $col.moveRow}">
+    <!-- ko if: $col.extraActionsTmpl -->
+    <!-- ko template: $col.extraActionsTmpl --><!-- /ko -->
+    <!-- /ko -->
+    <!-- ko template: 'ui/grid/cells/actions' --><!-- /ko -->
+</div>

@@ -8,19 +8,19 @@ define(['rjsResolver'], function (resolver) {
     var key = 'admin-grid-return';
 
     function remember(grid, id) {
-        var buttons = document.querySelectorAll('.action-quick-look'),
-            button = Array.from(buttons).find(function (element) {
+        var rows = document.querySelectorAll('.grid-record-actions[data-grid-name]'),
+            element = Array.from(rows).find(function (element) {
                 return element.dataset.gridName === grid && element.dataset.recordId === String(id);
             });
 
-        if (!button) {
+        if (!element) {
             return;
         }
         try {
             window.sessionStorage.setItem(key, JSON.stringify({
                 grid: grid,
                 id: String(id),
-                top: button.getBoundingClientRect().top,
+                top: element.getBoundingClientRect().top,
                 left: window.scrollX,
                 time: Date.now()
             }));
@@ -30,12 +30,12 @@ define(['rjsResolver'], function (resolver) {
     }
 
     /** Magento's saved view restores paging and filters. Wait for the matching row to finish rendering. */
-    function restore(grid, button) {
+    function restore(grid, element) {
         var state;
 
         try {
             state = JSON.parse(window.sessionStorage.getItem(key));
-            if (!state || state.grid !== grid || state.id !== button.dataset.recordId) {
+            if (!state || state.grid !== grid || state.id !== element.dataset.recordId) {
                 return;
             }
             window.sessionStorage.removeItem(key);
@@ -47,17 +47,19 @@ define(['rjsResolver'], function (resolver) {
         }
         resolver(function () {
             window.requestAnimationFrame(function () {
-                var row = button.closest('tr'),
+                var row = element.closest('tr'),
+                    target = element.querySelector('[data-grid-action]:enabled, .action-select:enabled, ' +
+                        'a.action-menu-item[href]'),
                     top = state.top;
 
-                if (!button.isConnected || !row) {
+                if (!element.isConnected || !row || !target) {
                     return;
                 }
                 if (top < 0 || top > window.innerHeight) {
                     top = window.innerHeight / 2;
                 }
-                window.scrollTo(state.left, window.scrollY + button.getBoundingClientRect().top - top);
-                button.focus({preventScroll: true});
+                window.scrollTo(state.left, window.scrollY + element.getBoundingClientRect().top - top);
+                target.focus({preventScroll: true});
                 row.classList.add('_grid-returned');
                 setTimeout(function () {
                     row.classList.remove('_grid-returned');

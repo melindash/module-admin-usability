@@ -1,0 +1,76 @@
+// /**
+//  * Copyright © Mage-OS. All rights reserved.
+//  * See COPYING.txt for license details.
+//  */
+
+.grid-pin-control {
+    align-items: center;
+    display: flex;
+    gap: 1.2rem;
+    margin: 0 1.5rem 1rem;
+    white-space: nowrap;
+
+    select {
+        max-width: 22rem;
+    }
+}
+
+.data-grid {
+    tr._grid-returned > td {
+        box-shadow: inset 0 3px @color-mageos-orange;
+    }
+
+    //  Keep the identifier beside the fixed admin navigation as the page scrolls.
+    &:not(._dragged):not(._dragging-copy) {
+        th._pinned {
+            background-color: @page__background-color;
+
+            .sticky-header & {
+                background-color: @data-grid-sticky-header__background-color;
+            }
+        }
+
+        th._pinned._sortable {
+            &:focus,
+            &:hover {
+                background-color: @data-grid-th__hover__background-color;
+            }
+        }
+
+        th._pinned,
+        td._pinned {
+            border-right: 1px solid @color-mageos-stroke;
+            inset-inline-start: calc(@page-wrapper__indent-left + var(--grid-scroll-left, 0) * 1px);
+            position: sticky;
+            z-index: 2;
+        }
+    }
+}
+
+.grid-filter-shortcuts {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+    margin-bottom: 1.6rem;
+
+    .admin__control-text {
+        max-width: 24rem;
+    }
+}
+
+.admin__current-filters-list {
+    > li {
+        background: @color-white;
+        border: 1px solid @color-mageos-stroke;
+        border-radius: 1.6rem;
+        margin: 0 .6rem .5rem 0;
+        padding: .5rem 3.2rem .5rem 1.2rem;
+    }
+
+    .action-remove {
+        height: 100%;
+        top: 0;
+        width: 3.2rem;
+    }
+}
