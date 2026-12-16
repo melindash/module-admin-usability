@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Mage-OS. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <columns name="product_columns">
+        <column name="name" component="MageOS_AdminQuickLook/js/grid/columns/escaped-text">
+            <settings>
+                <bodyTmpl>MageOS_AdminQuickLook/grid/cells/quick-edit</bodyTmpl>
+                <fieldClass>
+                    <class name="grid-editable-cell">true</class>
+                </fieldClass>
+            </settings>
+        </column>
+        <column name="price">
+            <settings>
+                <bodyTmpl>MageOS_AdminQuickLook/grid/cells/quick-edit</bodyTmpl>
+                <fieldClass>
+                    <class name="grid-editable-cell">true</class>
+                </fieldClass>
+            </settings>
+        </column>
+        <column name="visibility">
+            <settings>
+                <bodyTmpl>MageOS_AdminQuickLook/grid/cells/quick-edit</bodyTmpl>
+                <fieldClass>
+                    <class name="grid-editable-cell">true</class>
+                </fieldClass>
+            </settings>
+        </column>
+        <column name="status">
+            <settings>
+                <bodyTmpl>MageOS_AdminQuickLook/grid/cells/quick-edit</bodyTmpl>
+                <fieldClass>
+                    <class name="grid-editable-cell">true</class>
+                </fieldClass>
+            </settings>
+        </column>
+        <actionsColumn name="actions" component="MageOS_AdminQuickLook/js/grid/columns/quick-look">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="recordType" xsi:type="string" translate="true">Product</item>
+                    <item name="quickEditFields" xsi:type="array">
+                        <item name="name" xsi:type="string">text</item>
+                        <item name="price" xsi:type="string">price</item>
+                        <item name="visibility" xsi:type="string">select</item>
+                        <item name="status" xsi:type="string">select</item>
+                    </item>
+                    <item name="categorySearchUrl" xsi:type="url" path="adminquicklook/category/search"/>
+                    <item name="categoryUrl" xsi:type="url" path="adminquicklook/product/categories"/>
+                    <item name="quickSaveUrl" xsi:type="url" path="adminquicklook/product/quickEdit"/>
+                </item>
+            </argument>
+        </actionsColumn>
+    </columns>
+</listing>

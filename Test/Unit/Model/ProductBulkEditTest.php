@@ -17,7 +17,7 @@ use Magento\Framework\DataObject;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Store\Model\StoreManagerInterface;
 use MageOS\AdminUsability\Model\ProductBulkEdit;
-use MageOS\AdminUsability\Model\ProductEditContext;
+use MageOS\AdminCatalog\Model\ProductEditContext;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;

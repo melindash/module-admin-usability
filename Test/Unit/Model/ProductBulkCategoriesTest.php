@@ -8,20 +8,17 @@ declare(strict_types=1);
 namespace MageOS\AdminUsability\Test\Unit\Model;
 
 use Magento\Backend\Model\Auth\Session;
-use Magento\Catalog\Api\CategoryLinkManagementInterface;
 use Magento\Catalog\Api\CategoryRepositoryInterface;
 use Magento\Catalog\Model\Category;
 use Magento\Catalog\Model\Product;
 use Magento\Catalog\Model\ResourceModel\Category as CategoryResource;
 use Magento\Catalog\Model\ResourceModel\Product\Collection;
 use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory;
-use Magento\Framework\App\ResourceConnection;
-use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\DataObject;
 use Magento\Framework\Exception\LocalizedException;
-use MageOS\AdminUsability\Model\Category\NavigationSearch;
+use MageOS\AdminCatalog\Model\Category\AssignmentChanges;
+use MageOS\AdminCatalog\Model\Category\NavigationSearch;
 use MageOS\AdminUsability\Model\ProductBulkCategories;
-use MageOS\AdminUsability\Model\ProductCategories;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -83,16 +80,10 @@ class ProductBulkCategoriesTest extends TestCase
                 ->willReturn($id === 4 ? [2 => 42, 8 => 51] : [1 => 10, 3 => 15, 8 => 34]);
             return $category;
         });
-        $categories = new ProductCategories(
-            $this->createStub(AuthorizationInterface::class),
-            $search,
-            $this->createStub(CategoryLinkManagementInterface::class),
-            $this->createStub(ResourceConnection::class)
-        );
         $this->editor = new ProductBulkCategories(
             $factory,
             $search,
-            $categories,
+            new AssignmentChanges(),
             $this->session,
             $repository,
             $this->resource

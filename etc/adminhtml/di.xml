@@ -19,12 +19,6 @@
     <type name="Magento\Catalog\Controller\Adminhtml\Category\Edit">
         <plugin name="mageos_admin_usability_CategoryEditor" type="MageOS\AdminUsability\Plugin\CategoryEditor"/>
     </type>
-    <type name="Magento\Cms\Controller\Adminhtml\Page\InlineEdit">
-        <plugin name="mageos_admin_usability_PageDesign" type="MageOS\AdminUsability\Plugin\PageDesign"/>
-    </type>
-    <type name="Magento\Catalog\Ui\DataProvider\Product\ProductDataProvider">
-        <plugin name="mageos_admin_usability_ProductGrid" type="MageOS\AdminUsability\Plugin\ProductGrid"/>
-    </type>
     <type name="Magento\Catalog\Ui\Component\Product\MassAction">
         <plugin name="mageos_admin_usability_ProductMassAction" type="MageOS\AdminUsability\Plugin\ProductMassAction"/>
     </type>

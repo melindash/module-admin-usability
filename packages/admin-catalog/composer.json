@@ -1,0 +1,25 @@
+{
+    "name": "mage-os/admin-catalog",
+    "description": "Shared product scope, category lookup and assignment validation for Mage-OS admin tools",
+    "type": "library",
+    "license": [
+        "OSL-3.0",
+        "AFL-3.0"
+    ],
+    "require": {
+        "php": "^8.3",
+        "magento/framework": "^103.0",
+        "magento/module-catalog": "^104.0",
+        "magento/module-store": "^101.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "MageOS\\AdminCatalog\\": ""
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}

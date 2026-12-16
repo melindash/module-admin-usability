@@ -5,7 +5,7 @@
 define([
     'ko',
     'mage/translate',
-    'MageOS_AdminUsability/js/grid/category-search'
+    'MageOS_AdminGrids/js/grid/category-search'
 ], function (ko, $t, categorySearch) {
     'use strict';
 

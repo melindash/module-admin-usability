@@ -16,6 +16,7 @@ use Magento\Catalog\Model\Product\Visibility;
 use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Store\Model\StoreManagerInterface;
+use MageOS\AdminCatalog\Model\ProductEditContext;
 use Psr\Log\LoggerInterface;
 
 /**

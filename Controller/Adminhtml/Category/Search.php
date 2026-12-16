@@ -9,7 +9,7 @@ namespace MageOS\AdminUsability\Controller\Adminhtml\Category;
 
 use Magento\Backend\App\Action;
 use Magento\Backend\App\Action\Context;
-use MageOS\AdminUsability\Model\Category\NavigationSearch;
+use MageOS\AdminCatalog\Model\Category\NavigationSearch;
 use Magento\Framework\App\Action\HttpGetActionInterface;
 use Magento\Framework\Controller\Result\Json;
 use Magento\Framework\Controller\Result\JsonFactory;

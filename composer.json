@@ -1,6 +1,6 @@
 {
     "name": "mage-os/module-admin-usability",
-    "description": "Category switching, Quick Look and bulk editing for Mage-OS",
+    "description": "Category switching and bulk product editing for Mage-OS",
     "type": "magento2-module",
     "license": [
         "OSL-3.0",
@@ -8,14 +8,13 @@
     ],
     "require": {
         "php": "^8.3",
+        "mage-os/admin-catalog": "^1.0",
         "mage-os/module-admin-experience-core": "^1.0",
         "mage-os/module-admin-grids": "^1.0",
         "magento/framework": "*",
         "magento/module-backend": "*",
         "magento/module-catalog": "*",
         "magento/module-cms": "*",
-        "magento/module-customer": "*",
-        "magento/module-sales": "*",
         "magento/module-store": "*",
         "magento/module-ui": "*",
         "psr/log": "^2.0 || ^3.0"

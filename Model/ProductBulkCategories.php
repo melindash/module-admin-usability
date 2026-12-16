@@ -13,7 +13,8 @@ use Magento\Catalog\Model\Category;
 use Magento\Catalog\Model\ResourceModel\Category as CategoryResource;
 use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory;
 use Magento\Framework\Exception\LocalizedException;
-use MageOS\AdminUsability\Model\Category\NavigationSearch;
+use MageOS\AdminCatalog\Model\Category\AssignmentChanges;
+use MageOS\AdminCatalog\Model\Category\NavigationSearch;
 
 /**
  * Review direct category links per product and write only the reviewed differences.
@@ -26,7 +27,7 @@ class ProductBulkCategories
     /**
      * @param CollectionFactory $collections
      * @param NavigationSearch $search
-     * @param ProductCategories $categories
+     * @param AssignmentChanges $categories
      * @param Session $session
      * @param CategoryRepositoryInterface $repository
      * @param CategoryResource $resource
@@ -34,7 +35,7 @@ class ProductBulkCategories
     public function __construct(
         private readonly CollectionFactory $collections,
         private readonly NavigationSearch $search,
-        private readonly ProductCategories $categories,
+        private readonly AssignmentChanges $categories,
         private readonly Session $session,
         private readonly CategoryRepositoryInterface $repository,
         private readonly CategoryResource $resource
