@@ -2,7 +2,7 @@
 
 ## 1 · Reach the right field
 
-**Status key.** Every capability below exists in the [single reference module](https://github.com/melindash/module-admin-usability/tree/f6f3cf8fec689906bdfc0a172136451e6d9dc95a). The numbers indicate proposed rollout order. The limits describe the current implementation. Independent installation and acceptance for distribution are still pending.
+**Status key.** Every capability below exists in the [single reference module](https://github.com/melindash/module-admin-usability/tree/f6f3cf8fec689906bdfc0a172136451e6d9dc95a). The numbers indicate proposed rollout order. The limits describe the current implementation. The current checkout supports independent installation. Acceptance for distribution is still pending.
 
 ![Find a field lists matching product fields, their attribute codes and their sections.](../screenshots/find-a-field.png)
 
@@ -60,6 +60,6 @@
 
 **Evidence at the reference revision.** Local runs passed 123 PHP unit tests and 96 JavaScript specs. Browser checks included recovery in all five editors, failed validation, fresh login, rich text, an 81 KB HTML draft, and restoring, editing and saving a nested Page Builder layout.
 
-**Still unverified.** The proposed package combinations, merchant productivity gains, M137 compatibility, independent accessibility review and production-scale performance remain open. The screenshots use test data. They illustrate workflows rather than performance results.
+**Still unverified.** The full release matrix, merchant productivity gains, M137 compatibility, independent accessibility review and production-scale performance remain open. The screenshots use test data. They illustrate workflows rather than performance results.
 
 [Return to the plan](README.md) · [Review the architecture](architecture.md)

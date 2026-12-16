@@ -4,7 +4,7 @@ Use **Go to** in the admin header or press **Ctrl+K** (**Command+K** on Mac). Se
 
 ## Install
 
-Navigation requires `MageOS_AdminExperienceCore` and the standard Magento backend, catalog, CMS, customer and store modules. It runs independently of `MageOS_AdminUsability`. To install just navigation from this checkout, copy the two package directories into the following locations.
+Navigation requires `MageOS_AdminExperienceCore` and the standard Magento backend, catalog, CMS, customer and store modules. It requires no other feature module. To install just navigation from this checkout, copy the two package directories into the following locations.
 
 | Source | Destination |
 | --- | --- |

@@ -19,7 +19,7 @@ bin/magento setup:upgrade
 bin/magento cache:clean
 ```
 
-Rebuild generated code and admin static content as needed for your deployment. If upgrading the earlier combined module, replace the old Bulk Edit directory with the matching revision to avoid duplicate mixins. Disable Quick Look and Bulk Edit before disabling Grids.
+Rebuild generated code and admin static content as needed for your deployment. If upgrading the earlier combined module, disable and remove the old Admin Usability module to avoid duplicate mixins. Disable Quick Look and Bulk Edit before disabling Grids.
 
 ## Working with grids
 

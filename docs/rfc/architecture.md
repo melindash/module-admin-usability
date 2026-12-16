@@ -2,11 +2,11 @@
 
 ## One project, eight modules
 
-**Proposed dependency graph.** Arrows run from a prerequisite to the module that needs it. The teal dots identify three consumers of a shared PHP library. Core, Navigation, Forms, Drafts, Grids, Quick Look and Bulk Edit are separate modules. Admin Usability contains category tools and requires Core and the catalog library.
+**Dependency graph.** Arrows run from a prerequisite to the module that needs it. The teal dots identify three consumers of a shared PHP library. Each feature has its own module. The root Composer metapackage requires Categories and Bulk Edit and registers no Magento module.
 
 ![Core supports Navigation, Forms, Grids and Categories. Drafts needs Forms. Quick Look and Bulk Edit each need Grids. Categories, Quick Look and Bulk Edit share catalog services.](dependencies.svg)
 
-| Proposed Magento module | Owns | Requires within the suite |
+| Magento module | Owns | Requires within the suite |
 | --- | --- | --- |
 | `MageOS_AdminExperienceCore` | Admin context, UI helpers, preference keys and lifecycle notifications | None |
 | `MageOS_AdminNavigation` | Header, menu search, favorites and recent saves | Core |
@@ -30,7 +30,7 @@ The [reference tree](https://github.com/melindash/module-admin-usability/tree/f6
 | `RememberEdit.php` both records history and clears recovery copies. Product QuickEdit calls RecentEdits. | Navigation owns history. Core notifies history and recovery independently. Verify that failed saves preserve drafts and inline saves never clear them. Test each listener alone. |
 | `category-editor.js` cleans the finder button and signals draft discard. | The switcher now disposes registered toolbar contributors after validating the response. Check that a cancelled switch or failed fetch preserves the editor. |
 | `grid/columns/quick-look.js` owns pinning, bulk callbacks and keyboard movement. `return-position.js` looks for the eye button. | Grids owns the actions column, row identity and keyboard movement. Restore focus to the native link or menu when the preview button is absent. Quick Look supplies edit commands and an optional row template. The mass-action menu owns bulk callbacks. Test each workflow with the other removed. |
-| Category search and assignment code serves three workflows. | Admin Catalog owns shared rules. Quick Look, Bulk Edit and Admin Usability own their endpoints and access checks. Grids supplies the category picker search helper. Test Quick Look without Bulk Edit and bulk edits without Quick Look. |
+| Category search and assignment code serves three workflows. | Admin Catalog owns shared rules. Quick Look, Bulk Edit and Categories own their endpoints and access checks. Grids supplies the category picker search helper. Test Quick Look without Bulk Edit and bulk edits without Quick Look. |
 | `cms-content.js` imports Page Builder modules on demand. | Keep the adapter in Drafts and load it only when supported. Test CMS with Page Builder absent, active and configured for delayed initialization. |
 
 **Dependency rule.** Composer declares required packages. Magento module sequence orders configuration where needed. A missing optional module must never leave a required PHP constructor argument, layout reference, JavaScript import, CSS variable, route or action behind.

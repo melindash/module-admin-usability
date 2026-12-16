@@ -1,29 +1,13 @@
 {
     "name": "mage-os/module-admin-usability",
-    "description": "Category switching and deferred product loading for Mage-OS",
-    "type": "magento2-module",
+    "description": "Compatibility metapackage for Mage-OS admin category navigation and bulk product editing",
+    "type": "metapackage",
     "license": [
         "OSL-3.0",
         "AFL-3.0"
     ],
     "require": {
-        "php": "^8.3",
-        "mage-os/admin-catalog": "^1.0",
-        "mage-os/module-admin-experience-core": "^1.0",
-        "magento/framework": "*",
-        "magento/module-backend": "*",
-        "magento/module-catalog": "*",
-        "magento/module-cms": "*",
-        "magento/module-store": "*",
-        "magento/module-ui": "*",
-        "psr/log": "^2.0 || ^3.0"
-    },
-    "autoload": {
-        "files": [
-            "registration.php"
-        ],
-        "psr-4": {
-            "MageOS\\AdminUsability\\": ""
-        }
+        "mage-os/module-admin-bulk-edit": "^1.0",
+        "mage-os/module-admin-categories": "^1.0"
     }
 }

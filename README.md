@@ -1,6 +1,6 @@
 # Mage-OS Admin Experience
 
-Choose the admin tools you need. Navigation, Forms and Grids each work with Admin Experience Core alone. Add Drafts to Forms for recovery copies. With Grids installed, choose Quick Look for single-record edits, Bulk Edit for product batches, or both. Admin Usability provides category switching independently of Grids. All modules use the bundled backend theme and existing Magento permissions. They add no database tables or storefront components.
+Choose the admin tools you need. Navigation, Forms and Grids each work with Admin Experience Core alone. Add Drafts to Forms for recovery copies. With Grids installed, choose Quick Look for single-record edits, Bulk Edit for product batches, or both. Categories provides same-tab editing independently of Grids. All modules use the bundled backend theme and existing Magento permissions. They add no database tables or storefront components.
 
 | Module | Features | Directory |
 | --- | --- | --- |
@@ -11,19 +11,19 @@ Choose the admin tools you need. Navigation, Forms and Grids each work with Admi
 | [`MageOS_AdminGrids`](packages/module-admin-grids/README.md) | Pinning, filter shortcuts, keyboard movement and row restoration | `packages/module-admin-grids` |
 | [`MageOS_AdminQuickLook`](packages/module-admin-quick-look/README.md) | Record previews, single-record edits, product cells and Save and Next | `packages/module-admin-quick-look` |
 | [`MageOS_AdminBulkEdit`](packages/module-admin-bulk-edit/README.md) | Bulk product attribute and category updates with previews | `packages/module-admin-bulk-edit` |
-| `MageOS_AdminUsability` | Category switching and deferred product loading | Repository root |
+| [`MageOS_AdminCategories`](packages/module-admin-categories/README.md) | Category switching and deferred product loading | `packages/module-admin-categories` |
 
-Quick Look, Bulk Edit and Admin Usability require the [Admin Catalog PHP library](packages/admin-catalog/README.md). It provides category lookup, assignment validation and product pricing and status scope. It registers no Magento module.
+Quick Look, Bulk Edit and Categories require the [Admin Catalog PHP library](packages/admin-catalog/README.md). It provides category lookup, assignment validation and product pricing and status scope. It registers no Magento module.
 
-[Read the Admin Experience plan](docs/rfc/README.md) for the remaining extractions and rollout criteria.
+[Read the Admin Experience plan](docs/rfc/README.md) for rollout criteria and outstanding release checks.
 
 ## Install
 
-**Upgrading an existing installation?** Save work and resolve drafts before clearing caches. Install the Admin Catalog library and enable Grids, Quick Look and Bulk Edit to retain both single and bulk product editing. Existing preference and recovery keys stay the same. See [upgrade checks](#upgrade-checks).
+**Upgrading from the combined module?** Save work and resolve pending drafts first. Disable `MageOS_AdminUsability` while its files are still present, then remove the old module through the same installation method. Follow the [upgrade checks](#upgrade-checks) before enabling the new packages.
 
 The commands below install all eight modules and the library. For the navigation and forms pilot, select only Core, Navigation and Forms in each step. This keeps recovery storage and grid editing disabled. For smaller installations, see the [Forms guide](packages/module-admin-forms/README.md) or [Quick Look guide](packages/module-admin-quick-look/README.md).
 
-**Manual install.** Copy each directory into its own module root under `app/code/MageOS/`. Use the module name without the `MageOS_` prefix as the directory name, for example `app/code/MageOS/AdminForms`. For Quick Look, Bulk Edit or Admin Usability, also copy `packages/admin-catalog` to `app/code/MageOS/AdminCatalog`. Exclude `packages/` and `.git/` when copying the root module.
+**Manual install.** Copy each directory into its own module root under `app/code/MageOS/`. Use the module name without the `MageOS_` prefix as the directory name, for example `app/code/MageOS/AdminForms`. For Quick Look, Bulk Edit or Categories, copy `packages/admin-catalog` to `app/code/MageOS/AdminCatalog`. Copy only the selected package directories. The repository root no longer registers a Magento module.
 
 **Composer development install.** Until the packages are separately published, use path repositories pointing to the same checkout of `main`. A single root VCS entry cannot resolve the nested packages. For a checkout next to the application, run these commands from the application root.
 
@@ -36,12 +36,12 @@ composer config repositories.admin-grids path ../module-admin-usability/packages
 composer config repositories.admin-catalog path ../module-admin-usability/packages/admin-catalog
 composer config repositories.admin-quick-look path ../module-admin-usability/packages/module-admin-quick-look
 composer config repositories.admin-bulk-edit path ../module-admin-usability/packages/module-admin-bulk-edit
-composer config repositories.admin-usability path ../module-admin-usability
+composer config repositories.admin-categories path ../module-admin-usability/packages/module-admin-categories
 composer require 'mage-os/module-admin-experience-core:^1.0@dev' \
     'mage-os/module-admin-forms:^1.0@dev' 'mage-os/module-admin-drafts:dev-main' \
     'mage-os/module-admin-grids:^1.0@dev' 'mage-os/module-admin-navigation:dev-main' \
     'mage-os/admin-catalog:^1.0@dev' 'mage-os/module-admin-quick-look:dev-main' \
-    'mage-os/module-admin-bulk-edit:dev-main' 'mage-os/module-admin-usability:dev-main'
+    'mage-os/module-admin-bulk-edit:dev-main' 'mage-os/module-admin-categories:dev-main'
 ```
 
 For either method, enable the selected modules from the application root.
@@ -49,7 +49,7 @@ For either method, enable the selected modules from the application root.
 ```sh
 bin/magento module:enable MageOS_AdminExperienceCore MageOS_AdminNavigation \
     MageOS_AdminForms MageOS_AdminDrafts MageOS_AdminGrids MageOS_AdminQuickLook \
-    MageOS_AdminBulkEdit MageOS_AdminUsability
+    MageOS_AdminBulkEdit MageOS_AdminCategories
 bin/magento setup:upgrade
 bin/magento cache:clean
 ```
@@ -62,7 +62,7 @@ For production deployments, compile dependencies and deploy admin static content
 - With Forms enabled, press Alt+Shift+F or Option+Shift+F to find a field. Add Drafts to recover interrupted edits.
 - With Grids enabled, pin a column, search the filters and use **↑** or **↓** on Edit, View or Select to move between rows. See the [Grids guide](packages/module-admin-grids/README.md) for supported listings and shortcuts.
 - With Bulk Edit enabled, preview bulk product changes or update categories for a selection of products.
-- With Admin Usability enabled, search categories by name or ID, revisit recent categories, and navigate within the same tab. Products in Category loads when opened. The editor asks before discarding unsaved changes.
+- With Categories enabled, search by name or ID, revisit recent categories and switch editors in the same tab. Open **Products in Category** to load assignments. The editor asks before discarding unsaved changes.
 - With Quick Look enabled, click Name, Price, Visibility or Status in Products to edit a cell. You can also use the keyboard to move between and edit products on the current page.
 - Open Quick Look with the eye icon. Products, CMS pages and CMS blocks support focused edits and Save and Next on the current page. Customers, orders, invoices, shipments and credit memos are read-only in Quick Look.
 
@@ -291,9 +291,13 @@ Only changed fields are submitted. The server checks product access, locked attr
 
 ## Disable
 
-Save work before disabling modules or clearing the cache. Run `bin/magento module:disable MageOS_AdminDrafts` to stop backups and remove recovery while retaining the field tools. Disable Drafts before disabling Forms. Disable Quick Look and Bulk Edit before disabling Grids. To remove previews and cell editing while keeping bulk actions, run `bin/magento module:disable MageOS_AdminQuickLook`. Keep the Admin Catalog library installed while any consumer is present. Navigation can be disabled independently. Clear the application cache and rebuild generated assets as appropriate for the deployment. Reload open admin tabs. Disable `MageOS_AdminExperienceCore` last if no remaining modules need it. Disabling the modules leaves saved records intact. Grid preferences may remain in admin bookmarks, favorites and layouts in browser storage and recent records in the admin session.
+Save work before disabling modules or clearing the cache. Run `bin/magento module:disable MageOS_AdminDrafts` to stop backups and remove recovery while retaining the field tools. Disable Drafts before disabling Forms. Disable Quick Look and Bulk Edit before disabling Grids. To remove previews and cell editing while keeping bulk actions, run `bin/magento module:disable MageOS_AdminQuickLook`. Keep the Admin Catalog library installed while any consumer is present. Navigation and Categories can each be disabled independently. Clear the application cache and rebuild generated assets as appropriate for the deployment. Reload open admin tabs. Disable `MageOS_AdminExperienceCore` last if no remaining modules need it. Disabling the modules leaves saved records intact. Grid preferences may remain in admin bookmarks, favorites and layouts in browser storage and recent records in the admin session.
 
 ## Upgrade checks
+
+The repository root retains `mage-os/module-admin-usability` as a Composer metapackage for Bulk Edit and Categories. It installs those packages and their prerequisites and registers no module of its own. The other features remain separate. For individual installation, replace the old Composer requirement with the desired package names. With development path repositories, register all required paths and allow development versions of the selected packages and their prerequisites.
+
+Before switching revisions, run `bin/magento module:disable MageOS_AdminUsability` if the old module is enabled. For manual installs, remove the old `app/code/MageOS/AdminUsability` directory after disabling it. For Composer installs, update or remove the old requirement through Composer. Confirm the old registration is gone and enable only the desired modules. Core maps the legacy `MageOS_AdminUsability/js/personal-list` import to the current helper.
 
 Use matching revisions of Core and the selected features. Replace each module directory cleanly during manual upgrades. Copying over an older release can leave stale UI components, form scripts, layouts, controllers and observers in place. Remove any earlier direct Magento source edits before enabling these modules.
 
@@ -303,7 +307,7 @@ Navigation owns the header layout and the signed `adminnavigation/recent/index` 
 
 Grids owns the actions column, grid mixins, navigation helpers and shared Knockout templates. Update custom references to these assets to use `MageOS_AdminGrids`. Quick Look extends the Grids actions column. The product mass-action menu handles bulk callbacks independently. Compare the text header, column chooser, filters and chips templates with Magento_Ui when upgrading. Extensions replacing the same action columns, templates or category tree can affect these features.
 
-Category navigation uses the core editor layout and the existing TreeConfig and addNew hooks. The category editor plugin returns an editor fragment only for requests with the X-Category-Editor header. The category switcher uses `adminusability/category/search`.
+Category navigation uses the core editor layout and the existing TreeConfig and addNew hooks. The category editor plugin returns an editor fragment only for requests with the X-Category-Editor header. Categories owns `admincategories/category/search` and `admincategories/category/products`. Update custom URLs and asset references to use `MageOS_AdminCategories`.
 
 Bulk Edit owns the product mass-action menu additions and the signed `adminbulkedit/product/bulkEdit`, `adminbulkedit/product/bulkCategories` and `adminbulkedit/category/search` routes. Reload admin tabs and start fresh previews after an upgrade.
 
@@ -318,11 +322,13 @@ vendor/bin/phpunit -c dev/tests/unit/phpunit.xml.dist --no-extensions \
     app/code/MageOS/AdminExperienceCore/Test/Unit app/code/MageOS/AdminNavigation/Test/Unit \
     app/code/MageOS/AdminForms/Test/Unit app/code/MageOS/AdminDrafts/Test/Unit \
     app/code/MageOS/AdminCatalog/Test/Unit app/code/MageOS/AdminQuickLook/Test/Unit \
-    app/code/MageOS/AdminBulkEdit/Test/Unit app/code/MageOS/AdminUsability/Test/Unit
+    app/code/MageOS/AdminBulkEdit/Test/Unit app/code/MageOS/AdminCategories/Test/Unit
 ```
 
 For Composer installations, use the installed package paths. Run each module’s `Test/Js` Jasmine specs with the admin RequireJS configuration in an isolated document without a live menu or admin context. Verify that form preferences survive a reload with Navigation disabled. Check that another signed-in administrator sees only their own favorites.
 
 With only Core and Grids, switch the pinned column, apply and clear a filter, open a native Edit link and return to the same row. Install Admin Catalog. Check Quick Look and product cell shortcuts with Bulk Edit absent. Verify both bulk previews with Bulk Edit enabled and Quick Look disabled. Then test both modules together.
+
+With only Core, Admin Catalog and Categories, test name and ID search, the dirty-form warning, browser history, recent links and deferred product loading. Repeat with Forms and Drafts enabled and check for duplicate controls.
 
 With only Core and Forms, check all five editors for one toolbar, working field search and no draft requests. Enable Drafts and verify recovery after a refresh, a failed save and a concurrent edit. Test CMS rich text, HTML source and a nested Page Builder layout. Edit the restored layout again and confirm that a successful save clears the recovery copy. Test field search on new and existing products, inherited values and advanced pricing. Test favorite fields across in-place category switches, customer tab activation and Compare, and CMS editor focus after changing the layout. Test an invalid save with multiple fields, then correct them and check the count and focus. Check same-tab category switching, browser history, dirty forms, product assignment loading, store-specific product edits and concurrent edits. Verify Quick Look permissions and CMS design settings. Repeat with the module disabled to check the standard admin.

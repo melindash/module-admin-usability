@@ -12,7 +12,7 @@ bin/magento setup:upgrade
 bin/magento cache:clean
 ```
 
-Rebuild generated code and admin static assets as required by your deployment. Navigation and Admin Usability are optional. If upgrading from the combined module, resolve pending edits first and replace Admin Usability with the matching revision. Reload open tabs so they use the new signed `admindrafts/draft/index` route.
+Rebuild generated code and admin static assets as required by your deployment. If upgrading from the combined module, resolve pending edits first and disable the old module before removing it. Reload open tabs so they use the new signed `admindrafts/draft/index` route.
 
 ## Recover an edit
 

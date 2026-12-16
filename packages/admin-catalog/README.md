@@ -1,6 +1,6 @@
 # Admin Catalog
 
-`mage-os/admin-catalog` is a PHP library shared by Quick Look, Bulk Edit and Admin Usability. It has no module registration, routes, plugins, observers or user interface.
+`mage-os/admin-catalog` is a PHP library shared by Quick Look, Bulk Edit and Categories. It has no module registration, routes, plugins, observers or user interface.
 
 | Service | Purpose |
 | --- | --- |

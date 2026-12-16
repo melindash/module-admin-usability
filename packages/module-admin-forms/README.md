@@ -19,7 +19,7 @@ bin/magento setup:upgrade
 bin/magento cache:clean
 ```
 
-Rebuild generated code and admin static assets as required by your deployment. If upgrading from the combined module, replace the old Admin Usability directory with the matching revision to avoid duplicate toolbar buttons and outdated scripts.
+Rebuild generated code and admin static assets as required by your deployment. If upgrading from the combined module, disable and remove the old Admin Usability module to avoid duplicate toolbar buttons and outdated scripts.
 
 ## Preferences and recovery
 

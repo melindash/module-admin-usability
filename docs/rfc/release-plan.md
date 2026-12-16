@@ -7,9 +7,9 @@
 | Phase | Candidate scope | Evidence needed before promotion |
 | --- | --- | --- |
 | Alongside phase 1 · Transfer | Arrange the GitHub transfer with both owners. Preserve history and tags. Check team access, CI, release credentials, branch rules and Composer source URLs. | Verify the new repository, published package ownership, licensing, support contacts and installation from a clean checkout. |
-| 1 · Find | Extract Core, Navigation and the field discovery and validation parts of Forms. Keep changes to recent edits and favorites independently controllable. | Run T1–T2. Verify access restrictions, keyboard shortcuts and focus, including with Navigation disabled. |
-| 2 · Move | Extract Categories using the shared catalog library. Test the standalone Grids package with and without editing commands. | Run T3–T4. Verify tree moves, dirty forms, history, lazy loading, custom grids and native fallback. |
-| 3 · Edit | Extract Bulk Edit and test it independently of Quick Look and cell editing. Enable optional layout and undo capabilities within Forms. | Run T5–T6. Verify native actions, store and website scopes, indexing, stale previews, concurrency, exclusions and failures partway through a batch. |
+| 1 · Find | Pilot Core, Navigation and the field discovery and validation parts of Forms. Keep changes to recent edits and favorites independently controllable. | Run T1–T2. Verify access restrictions, keyboard shortcuts and focus, including with Navigation disabled. |
+| 2 · Move | Verify Categories with Core and the shared catalog library. Test the standalone Grids package with and without editing commands. | Run T3–T4. Verify tree moves, dirty forms, history, lazy loading, custom grids and native fallback. |
+| 3 · Edit | Test Bulk Edit independently of Quick Look and cell editing. Enable optional layout and undo capabilities within Forms. | Run T5–T6. Verify native actions, store and website scopes, indexing, stale previews, concurrency, exclusions and failures partway through a batch. |
 | 4 · Recover | Add Drafts under explicit opt-in. Require a separate decision on customer name and email retention. | Run T7 and the fault cases. Require privacy and security sign-off, recovery documentation and a tested deletion procedure. |
 
 ### Suggested defaults after acceptance
@@ -41,7 +41,7 @@
 
 Capture module state, lockfile, generated configuration, feature choices, grid bookmarks and representative preferences in staging. Save active work and resolve drafts before disabling the reference module or clearing cache. Plan a maintenance window. Existing recovery copies are temporary and cannot be promised across a package migration.
 
-Declare a Composer conflict with incompatible versions of `mage-os/module-admin-usability`. Detect legacy copies installed under `app/code` too. Disable and remove the old registration through the original installation method before activating replacements. Prevent duplicate observers, mixins, toolbar buttons and shortcuts. Preserve preference identifiers where safe. Document any reset explicitly.
+Distinguish the legacy Magento module from the current `mage-os/module-admin-usability` metapackage. When release versions are assigned, declare conflicts with incompatible legacy versions. Detect legacy copies installed under `app/code` too. Disable and remove the old registration through the original installation method before activating replacements. Prevent duplicate observers, mixins, toolbar buttons and shortcuts. Preserve preference identifiers where safe. Document any reset explicitly.
 
 ### Minimum release checks
 

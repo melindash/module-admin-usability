@@ -2,7 +2,10 @@
  * Copyright © Mage-OS. All rights reserved.
  * See COPYING.txt for license details.
  */
-define(['MageOS_AdminExperienceCore/js/personal-list'], function (preferences) {
+define([
+    'MageOS_AdminExperienceCore/js/personal-list',
+    'MageOS_AdminUsability/js/personal-list'
+], function (preferences, legacyPreferences) {
     'use strict';
 
     describe('Shared admin preference lists', function () {
@@ -18,6 +21,10 @@ define(['MageOS_AdminExperienceCore/js/personal-list'], function (preferences) {
         afterEach(function () {
             context.remove();
             localStorage.removeItem(key);
+        });
+
+        it('resolves the former combined module path to the same helper', function () {
+            expect(legacyPreferences).toBe(preferences);
         });
 
         it('reads existing favorites without a menu and keeps an open list bound to its owner', function () {

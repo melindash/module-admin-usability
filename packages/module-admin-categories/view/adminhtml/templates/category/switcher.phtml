@@ -1,0 +1,47 @@
+<?php
+/**
+ * Copyright © Mage-OS. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+declare(strict_types=1);
+
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Magento\Catalog\Block\Adminhtml\Category\Tree $tree */
+$tree = $block->getLayout()->getBlock('category.tree');
+?>
+<?php if ($tree && $tree->getRoot()): ?>
+    <?php $recent = $block->getViewModel()->getRecentCategories($tree); ?>
+    <div class="category-switcher"
+         data-mage-init='{"MageOS_AdminCategories/js/category-navigation": {}}'
+         data-search-url="<?= $escaper->escapeUrl($tree->getUrl('admincategories/category/search')) ?>"
+         data-edit-url="<?= $escaper->escapeUrl($tree->getEditUrl()) ?>"
+         data-store="<?= (int)$tree->getStore()->getId() ?>"
+         data-current="<?= (int)$tree->getCategoryId() ?>"
+         hidden>
+        <label class="category-search-label" for="category-search">
+            <?= $escaper->escapeHtml(__('Find a category')) ?>
+        </label>
+        <input type="search" id="category-search" class="admin__control-text" autocomplete="off"
+               placeholder="<?= $escaper->escapeHtmlAttr(__('Name or ID')) ?>"
+               aria-controls="category-results" />
+        <div role="status"></div>
+        <ul id="category-results" class="category-results" hidden></ul>
+        <div class="category-recent" <?= $recent ? '' : 'hidden' ?>>
+            <strong><?= $escaper->escapeHtml(__('Recently viewed')) ?></strong>
+            <ul>
+                <?php foreach ($recent as $id => $name): ?>
+                    <li>
+                        <a data-category-id="<?= (int)$id ?>"
+                           href="<?= $escaper->escapeUrl($tree->getUrl('catalog/category/edit', [
+                               'id' => $id,
+                               'store' => $tree->getStore()->getId()
+                           ])) ?>">
+                            <?= $escaper->escapeHtml($name) ?> <small>#<?= (int)$id ?></small>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+    </div>
+<?php endif; ?>
