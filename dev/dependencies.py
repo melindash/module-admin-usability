@@ -102,6 +102,17 @@ def install(repository, requested, version):
         expected = set(requested).union(*(REQUIRES[name] for name in requested))
         if installed != {"mage-os/" + name for name in expected}:
             raise ValueError(f"Unexpected install for {requested}: {installed}")
+        if repository["type"] == "composer":
+            for name in expected:
+                target = project / "vendor/mage-os" / name
+                manifest = json.loads((target / "composer.json").read_text())
+                if manifest["version"] != version or (target / "Test").exists():
+                    raise ValueError(f"Unexpected archive contents for {name}")
+                if (target / "registration.php").exists() != (name != CATALOG):
+                    raise ValueError(f"Incorrect registration in {name}")
+                for file in ("COPYING.txt", "LICENSE.txt", "LICENSE_AFL.txt", "README.md"):
+                    if not (target / file).is_file():
+                        raise ValueError(f"Missing {file} in {name}")
         print("Installed", ", ".join(sorted(requested)), "with prerequisites")
 
 

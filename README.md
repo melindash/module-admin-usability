@@ -23,6 +23,8 @@ The commands below install all eight modules and the library. For the navigation
 
 **Manual install.** Copy each directory into its own module root under `app/code/MageOS/`. Use the module name without the `MageOS_` prefix as the directory name, for example `app/code/MageOS/AdminForms`. For Quick Look, Bulk Edit or Categories, copy `packages/admin-catalog` to `app/code/MageOS/AdminCatalog`. Copy only the selected package directories.
 
+**Composer archive install.** For a clean staging trial, [build a local Composer repository](docs/packaging.md) and install the pilot from its ZIP files.
+
 **Composer development install.** Until the packages are separately published, use path repositories pointing to the same checkout of `main`. A single root VCS entry cannot resolve the nested packages. For a checkout next to the application, run these commands from the application root.
 
 ```sh

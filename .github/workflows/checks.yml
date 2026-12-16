@@ -35,3 +35,19 @@ jobs:
       - run: npm ci --prefix dev --ignore-scripts
       - run: dev/node_modules/.bin/playwright install --with-deps chromium
       - run: MAGENTO_ROOT=platform bash dev/check.sh
+      - name: Verify distribution archives
+        run: |
+          python3 dev/build.py 1.0.0 dist/preview
+          cd dist/preview
+          sha256sum --check SHA256SUMS
+      - name: Install and compile the pilot in the disposable source checkout
+        working-directory: platform
+        env:
+          COMPOSER_DISABLE_NETWORK: '1'
+        run: |
+          composer config repositories.packagist.org false
+          composer config repositories.admin-preview composer "file://$GITHUB_WORKSPACE/dist/preview"
+          composer require --no-plugins --no-scripts --no-audit --no-interaction \
+            mage-os/module-admin-experience-core:1.0.0 mage-os/module-admin-navigation:1.0.0 mage-os/module-admin-forms:1.0.0
+          php bin/magento module:enable --all
+          php -d memory_limit=2G bin/magento setup:di:compile
