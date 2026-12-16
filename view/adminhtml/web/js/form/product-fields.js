@@ -2,7 +2,7 @@
  * Copyright © Mage-OS. All rights reserved.
  * See COPYING.txt for license details.
  */
-define(['ko', 'mage/translate'], function (ko, $t) {
+define(['ko', 'mage/translate', './context'], function (ko, $t, context) {
     'use strict';
 
     function normalize(text) {
@@ -16,7 +16,8 @@ define(['ko', 'mage/translate'], function (ko, $t) {
 
     /** Read the active form, including fields whose fieldsets have never rendered. */
     function collect(form) {
-        var fields = [],
+        var editor = context(form),
+            fields = [],
             launchers = new Map(),
             panels = [],
             seen = new Set();
@@ -28,7 +29,7 @@ define(['ko', 'mage/translate'], function (ko, $t) {
                 path, title, keywords;
 
             if (seen.has(element) || ko.unwrap(element.visible) === false || element.formElement === 'hidden' ||
-                element.template === 'ui/dynamic-rows/templates/default') {
+                element.template === 'ui/form/insert' || element.template === 'ui/dynamic-rows/templates/default') {
                 return;
             }
             seen.add(element);
@@ -41,18 +42,22 @@ define(['ko', 'mage/translate'], function (ko, $t) {
                 !ko.unwrap(element.disabled)) {
                 launchers.set(code.replace(/_button$/, '_modal'), element);
             }
-            if (typeof element.open === 'function' && element.collapsible) {
+            if (element.template === 'ui/area' && typeof element.activate === 'function' ||
+                typeof element.open === 'function' && element.collapsible) {
                 parents = parents.concat(element);
                 if (name) {
                     sections = sections.concat(name);
                 }
+            }
+            if (!name && code === 'content' && ['cms_page', 'cms_block'].includes(editor.key)) {
+                name = $t('Content');
             }
             if (/^product\[website_ids\]/.test(element.inputName)) {
                 name = String(ko.unwrap(element.description) || name);
                 code = 'website_ids';
             }
             if (element.uid && element.inputName && name && code) {
-                path = sections.join(' › ') || $t('Product details');
+                path = sections.join(' › ') || editor.details;
                 title = normalize(name);
                 keywords = normalize([name, code, path].join(' '));
                 fields.push({

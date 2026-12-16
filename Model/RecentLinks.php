@@ -12,6 +12,7 @@ use Magento\Catalog\Api\CategoryRepositoryInterface;
 use Magento\Catalog\Api\ProductRepositoryInterface;
 use Magento\Cms\Api\BlockRepositoryInterface;
 use Magento\Cms\Api\PageRepositoryInterface;
+use Magento\Customer\Api\CustomerRepositoryInterface;
 use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Store\Model\StoreManagerInterface;
@@ -22,6 +23,7 @@ class RecentLinks
     private const EDITORS = [
         'catalog_product' => ['Magento_Catalog::products', 'catalog/product/edit', 'id'],
         'catalog_category' => ['Magento_Catalog::categories', 'catalog/category/edit', 'id'],
+        'customer' => ['Magento_Customer::manage', 'customer/index/edit', 'id'],
         'cms_page' => ['Magento_Cms::save', 'cms/page/edit', 'page_id'],
         'cms_block' => ['Magento_Cms::block', 'cms/block/edit', 'block_id']
     ];
@@ -35,6 +37,7 @@ class RecentLinks
      * @param CategoryRepositoryInterface $categories
      * @param PageRepositoryInterface $pages
      * @param BlockRepositoryInterface $blocks
+     * @param CustomerRepositoryInterface $customers
      */
     public function __construct(
         private readonly RecentEdits $history,
@@ -44,7 +47,8 @@ class RecentLinks
         private readonly ProductRepositoryInterface $products,
         private readonly CategoryRepositoryInterface $categories,
         private readonly PageRepositoryInterface $pages,
-        private readonly BlockRepositoryInterface $blocks
+        private readonly BlockRepositoryInterface $blocks,
+        private readonly CustomerRepositoryInterface $customers
     ) {
     }
 
@@ -107,6 +111,11 @@ class RecentLinks
                 }
                 $label = $item->getName();
                 $detail = __('Category · %1', $scope);
+                break;
+            case 'customer':
+                $item = $this->customers->getById($id);
+                $label = trim($item->getFirstname() . ' ' . $item->getLastname());
+                $detail = __('Customer');
                 break;
             case 'cms_page':
                 $item = $this->pages->getById($id);

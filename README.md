@@ -1,6 +1,6 @@
 # MageOS_AdminUsability
 
-An optional admin module for Mage-OS. The module uses the bundled backend theme and the existing Magento permissions for categories, products, CMS pages, and CMS blocks. It adds no database tables or storefront components.
+An optional admin module for Mage-OS. The module uses the bundled backend theme and the existing Magento permissions for categories, products, customers, CMS pages and CMS blocks. It adds no database tables or storefront components.
 
 ## Install
 
@@ -26,19 +26,33 @@ For production deployments, compile dependencies and deploy admin static content
 
 ### Return to a recent edit
 
-Open **Go to** (Ctrl+K or Command+K) and choose **Recently edited**. Search by title, ID, SKU, identifier or store view and press Enter to reopen the first match in this tab. **Admin pages** returns to menu search.
+Open **Go to** (Ctrl+K or Command+K) and choose **Recently edited**. Search by name, title, ID, SKU, identifier or store view and press Enter to reopen the first match in this tab. **Admin pages** returns to menu search.
 
 ![Recently edited in Go to lists a product, a CMS block and a CMS page with their identifiers.](docs/screenshots/recently-edited.png)
 
-The list remembers up to ten distinct saved products, categories, CMS pages and CMS blocks during this admin session, including product cell edits and Quick Look saves. Opening a record or running a bulk product update does not add it. Repeated saves move a record to the top with its latest store view. Titles, permissions and edit links are resolved when you request the list.
+The list remembers up to ten distinct saved products, categories, customers, CMS pages and CMS blocks during this admin session, including product cell edits and Quick Look saves. Opening a record or running a bulk product update does not add it. Repeated saves move a record to the top with its latest store view. Titles, permissions and edit links are resolved when you request the list. For customers, the list shows the current name and ID only if you have permission to manage customers. It omits email addresses.
 
-### Find a field on a product
+### Form tools
 
-On a new or existing product, choose **Find a field** in the toolbar or press **Alt+Shift+F** (**Option+Shift+F** on Mac). Magento's **/** shortcut still opens global search.
+The following editors support **Find a field**, **★** favorites, **Layout**, unsaved changes with per-field undo, and validation navigation. Preferences are separate for each type of form.
+
+| Editor | Try this | Layout options |
+| --- | --- | --- |
+| Products | Find Special Price inside Advanced Pricing. | Reorder sections and choose which ones open. |
+| Categories | Find Meta Title, then switch categories and jump to the same favorite. | Reorder sections and choose which ones open. |
+| Customers | Find Email from Customer View to open Account Information. | Reorder the sidebar tabs and choose a starting tab. |
+| CMS pages | Search for Content to focus the editor, or URL Key to open SEO. | Reorder sections and choose which ones open. |
+| CMS blocks | Jump to Identifier or Content. | Reorder the standard fields above the content editor. |
+
+The customer tools sit below the account actions. Separate address dialogs, embedded grids and tabs supplied as HTML keep their native controls. On CMS forms, rich text is searchable through the Content field. Use the editor's own undo for changes inside the content.
+
+### Find a field
+
+Choose **Find a field** in the toolbar or press **Alt+Shift+F** (**Option+Shift+F** on Mac). Magento's **/** shortcut still opens global search.
 
 Search by field label, attribute code or section. For example, try `meta_title`, `SEO title` or `special price`. The section and code beside each result help distinguish similar labels. Click a result or use **↑** and **↓** followed by **Enter**. **Escape** closes the finder.
 
-The finder opens the relevant section, scrolls to the field and briefly highlights it. It can also open Advanced Pricing and Advanced Inventory when those controls are available. Read-only fields keep their current settings. For an inherited value, review the override control before deciding whether to change it.
+The finder opens the relevant section or tab, scrolls to the field and briefly highlights it. It can also open Advanced Pricing and Advanced Inventory when those controls are available. Read-only fields keep their current settings. For an inherited value, review the override control before deciding whether to change it.
 
 <details>
 <summary>See how to find and open Meta Title</summary>
@@ -49,37 +63,62 @@ The finder opens the relevant section, scrolls to the field and briefly highligh
 
 </details>
 
-Search runs locally against the current product form each time you open the finder. It covers labeled Magento UI fields, including collapsed sections. Hidden fields, dynamic table rows and unrelated dialogs are excluded. Custom editors that render their own controls may need an integration.
+Search runs locally against the current form each time you open the finder. It covers labeled Magento UI fields, including collapsed sections. Hidden fields, dynamic table rows and unrelated dialogs are excluded. Custom editors that render their own controls may need an integration.
 
-### Favorite product fields
+<details>
+<summary>See field search in Categories and CMS pages</summary>
+
+![Find a field shows Meta Title inside the current category’s Search Engine Optimization section.](docs/screenshots/category-field-search.png)
+
+![Meta Title in the CMS page field finder with the section name and attribute code.](docs/screenshots/cms-page-field-search.png)
+
+</details>
+
+### Favorite fields
 
 Hover over a field label or press Tab to focus its star. On touch devices, the stars stay visible. Select the star to add or remove a favorite. You can also star the selected result in **Find a field**, including fields without a standard label.
 
-Open **★** on the product toolbar to jump to a favorite, move it up or down, or remove it. Unavailable fields stay in your saved order until they appear on the form again.
+Open **★** on the form toolbar to jump to a favorite, move it up or down, or remove it. Unavailable fields stay in your saved order until they appear on the form again.
 
 ![The Favorite fields menu lists Meta Title and Product Name with arrows to reorder them and stars to remove them.](docs/screenshots/product-favorite-fields.png)
 
 Favorites are saved per admin in this browser. Only field identifiers are stored. If browser storage is blocked, changes last until reload.
 
-### Personalize the product form
+### Personalize the form
 
-Open **Layout** to move sections up or down and check which ones should open by default. The top product details and secondary dialogs keep their normal positions. **Compact spacing** reduces whitespace between fields. Layout choices apply immediately and persist for your admin account in this browser. Only available, labeled top-level collapsible sections are listed.
+Open **Layout** and use the arrows to change the order. Check sections to open by default, or select a starting tab for customers. **Compact spacing** reduces whitespace between fields. Layout choices apply immediately and persist for your admin account in this browser.
 
 ![Layout shows Search Engine Optimization first, checked to open by default, with Compact spacing enabled.](docs/screenshots/product-form-layout.png)
 
-Opening or closing a section outside Layout affects the current form only. **Reset layout** clears your product layout preferences, restores the original section order and spacing, and leaves favorite fields and draft values alone. Sections with validation errors stay open.
+Opening or closing a section outside Layout affects the current form only. **Reset layout** clears the preferences for this type of form, restores the original order and spacing, and leaves favorite fields and draft values alone. Sections with validation errors stay open.
 
-### Review and undo unsaved product changes
+<details>
+<summary>See customer tab and CMS block layout options</summary>
 
-After editing a tracked field, select the **changes** count in the product toolbar. Compare the original and current values. Choose a field to jump to it, or **Undo** to restore its value when the form opened. Magento still applies its normal field dependencies and validation. Nothing is saved until you choose Save. Draft values stay on the page.
+![The customer layout menu sets Account Information as the starting tab and moves it above Customer View.](docs/screenshots/customer-tab-layout.png)
+
+![The CMS block layout menu moves Block Title above Enable Block while the content editor stays below the fields.](docs/screenshots/cms-block-layout.png)
+
+</details>
+
+### Review and undo unsaved changes
+
+After editing a tracked field, select the **changes** count in the form toolbar. For customer accounts, the summary omits values until you choose **Compare** beside a field. Choose **Hide** to conceal them again. Choose a field to jump to it, or **Undo** to restore its value when the form opened. Magento still applies its normal field dependencies and validation. Nothing is saved until you choose Save. Draft values stay on the page.
 
 ![Unsaved field changes compares the original and draft values for Product Name, Price and Meta Title, with Undo beside each field.](docs/screenshots/product-field-undo.png)
 
-The count covers visible, editable standard text, number, textarea, select, date and switch controls with scalar values. Inherited or disabled fields, rich text, category pickers, media, multi-value controls, dynamic rows and custom widgets can have changes outside this count. A shared value, such as Quantity, appears once.
+The count covers visible, editable standard text, email, number, textarea, select, date and switch controls with scalar values. Inherited or disabled fields, rich text, category pickers, media, multi-value controls, dynamic rows and custom widgets can have changes outside this count. A shared value, such as Quantity, appears once.
 
-### Review product validation errors
+<details>
+<summary>See the customer changes summary before selecting Compare</summary>
 
-When Magento reports field errors on a new or existing product, a count appears beside **Find a field** in the toolbar. Select the count to review the field names, sections and messages. Choose a field to open its section, or use the up and down arrows in the toolbar to move between errors in form order. Press **Escape** to close the list.
+![The customer changes panel shows the Email field with Compare and Undo controls, without repeating the values in the panel.](docs/screenshots/customer-compare.png)
+
+</details>
+
+### Review validation errors
+
+When Magento reports field errors, a count appears beside **Find a field** in the toolbar. Select the count to review the field names, sections and messages. Choose a field to open its section, or use the up and down arrows in the toolbar to move between errors in form order. Press **Escape** to close the list.
 
 A failed validation on Save takes you to the first available field with an error. As Magento rechecks each edit, corrected fields drop out of the list. Once you finish an edit inside Advanced Pricing or Advanced Inventory, choose **Done** to return to the product form. Save again when ready.
 
@@ -187,7 +226,7 @@ Only changed fields are submitted. The server checks product access, locked attr
 
 ## Disable
 
-Run `bin/magento module:disable MageOS_AdminUsability`, clear the application cache and rebuild generated assets as appropriate for the deployment. Reload open admin tabs. Disabling the module leaves product and CMS changes intact. Grid preferences may remain in admin bookmarks, menu favorites in browser storage and category history in the admin session.
+Run `bin/magento module:disable MageOS_AdminUsability`, clear the application cache and rebuild generated assets as appropriate for the deployment. Reload open admin tabs. Disabling the module leaves product and CMS changes intact. Grid preferences may remain in admin bookmarks, favorites and layouts in browser storage and recent records in the admin session.
 
 ## Upgrade checks
 
@@ -205,4 +244,4 @@ vendor/bin/phpunit -c dev/tests/unit/phpunit.xml.dist --no-extensions app/code/M
 
 If installed through Composer, substitute the package directory in the test path. The AMD Jasmine specs in `Test/Js` use the admin RequireJS configuration. Run them in an isolated test document without a live admin menu.
 
-When upgrading, test field search on new and existing products, inherited values and advanced pricing. Test an invalid save with multiple fields, then correct them and check the count and focus. Check same-tab category switching, browser history, dirty forms, product assignment loading, store-specific product edits and concurrent edits. Verify Quick Look permissions and CMS design settings. Repeat with the module disabled to check the standard admin.
+When upgrading, test field search on new and existing products, inherited values and advanced pricing. Test favorite fields across in-place category switches, customer tab activation and Compare, and CMS editor focus after changing the layout. Test an invalid save with multiple fields, then correct them and check the count and focus. Check same-tab category switching, browser history, dirty forms, product assignment loading, store-specific product edits and concurrent edits. Verify Quick Look permissions and CMS design settings. Repeat with the module disabled to check the standard admin.

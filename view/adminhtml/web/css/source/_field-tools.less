@@ -172,6 +172,14 @@
         white-space: pre-wrap;
     }
 
+    .field-comparison[hidden] {
+        display: none;
+    }
+
+    .compare-field {
+        font-size: 1.4rem;
+    }
+
     del {
         color: @color-mageos-gray;
     }
@@ -202,6 +210,11 @@
         color: @color-mageos-gray;
         font-size: 1.3rem;
         margin: 1.3rem 1.8rem .5rem;
+    }
+
+    .layout-field {
+        flex: 1;
+        padding: .5rem;
     }
 
     label,
@@ -237,7 +250,8 @@
     }
 }
 
-.mageos-compact-product .entry-edit.form-inline > .fieldset-wrapper {
+.mageos-compact-form .entry-edit.form-inline > .fieldset-wrapper,
+.mageos-compact-form .entry-edit.form-inline > [data-area-active] > .fieldset-wrapper {
     > .fieldset-wrapper-title {
         padding-bottom: 1.2rem;
         padding-top: 1.2rem;
@@ -249,6 +263,35 @@
 
         > .admin__field {
             margin-bottom: 1.2rem;
+        }
+    }
+}
+
+.page-actions .mageos-customer-tools {
+    align-items: center;
+    clear: both;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    justify-content: flex-end;
+    padding-top: .8rem;
+
+    > button,
+    .mageos-product-errors {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
+    .mageos-find-field {
+        background: transparent;
+        border: none;
+        color: @color-mageos-dark;
+        font-size: 1.4rem;
+        padding: .9rem;
+
+        &:hover,
+        &:focus-visible {
+            background: fade(@color-mageos-purple, 9%);
         }
     }
 }

@@ -10,10 +10,17 @@ namespace MageOS\AdminUsability\ViewModel;
 use Magento\Framework\View\Element\UiComponent\Control\ButtonProviderInterface;
 
 /**
- * Register the finder in the existing sticky product form toolbar.
+ * Register the finder in the active editor toolbar.
  */
 class FindFieldButton implements ButtonProviderInterface
 {
+    /**
+     * @param string $form
+     */
+    public function __construct(private readonly string $form = 'product_form.product_form')
+    {
+    }
+
     /**
      * @inheritdoc
      */
@@ -26,10 +33,7 @@ class FindFieldButton implements ButtonProviderInterface
             'sort_order' => 15,
             'data_attribute' => [
                 'mage-init' => [
-                    'MageOS_AdminUsability/js/form/find-field' => ['form' => 'product_form.product_form'],
-                    'MageOS_AdminUsability/js/form/changes' => ['form' => 'product_form.product_form'],
-                    'MageOS_AdminUsability/js/form/layout' => ['form' => 'product_form.product_form'],
-                    'MageOS_AdminUsability/js/form/validation' => ['form' => 'product_form.product_form']
+                    'MageOS_AdminUsability/js/form/editor' => ['form' => $this->form]
                 ]
             ]
         ];

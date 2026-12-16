@@ -3,22 +3,15 @@
  * See COPYING.txt for license details.
  */
 define([
-    'ko', 'uiRegistry', 'mage/translate', 'MageOS_AdminUsability/js/personal-list', './field-tools'
-], function (ko, registry, $t, preferences, ui) {
+    'ko', 'uiRegistry', 'mage/translate', 'MageOS_AdminUsability/js/personal-list', './field-tools', './context'
+], function (ko, registry, $t, preferences, ui, context) {
     'use strict';
-
-    function sections(form) {
-        return form.elems().filter(function (item) {
-            return item.collapsible && item.index && ko.unwrap(item.label) && ko.unwrap(item.visible) !== false &&
-                typeof item.open === 'function' && typeof item.close === 'function' && ko.isObservable(item.opened);
-        });
-    }
 
     function key(section) {
         return section.index;
     }
 
-    // Preserve the slots occupied by hidden sections, product details and modal components.
+    // Preserve the slots occupied by hidden items, fixed details and modal components.
     // Magento's collection positions are sparse, so use relative insertion anchors.
     function reorder(form, visible, order) {
         var current = form.elems().slice(),
@@ -45,10 +38,12 @@ define([
         }
     }
 
-    function bind(form, trigger) {
-        var order = preferences.create('product.order'),
-            defaults = preferences.create('product.layout'),
-            panel = ui.panel(trigger, 'mageos-layout', $t('Layout'), $t('Product form layout'), render),
+    function bind(form, trigger, editor) {
+        var tabs = editor.key === 'customer',
+            block = editor.key === 'cms_block',
+            order = preferences.create(editor.key + '.order'),
+            defaults = preferences.create(editor.key + '.layout'),
+            panel = ui.panel(trigger, 'mageos-layout', $t('Layout'), editor.layout, render),
             compact = ui.node('input'),
             density = ui.node('label', '', 'layout-density'),
             reset = ui.button($t('Reset layout'), $t('Reset layout'), restore),
@@ -57,9 +52,24 @@ define([
             initialized = new WeakSet(),
             originalOrder = [],
             rendered = [],
-            visible = ko.pureComputed(function () {
-                return sections(form);
-            }).extend({deferred: true});
+            visible = ko.pureComputed(sections).extend({deferred: true});
+
+        function sections() {
+            return form.elems().filter(function (item) {
+                if (!item.index || !ko.unwrap(item.label) || ko.unwrap(item.visible) === false) {
+                    return false;
+                }
+                if (tabs) {
+                    return item.template === 'ui/area' && typeof item.activate === 'function';
+                }
+                if (block) {
+                    return ['is_active', 'title', 'identifier', 'storeviews'].includes(item.index);
+                }
+
+                return item.collapsible && typeof item.open === 'function' &&
+                    typeof item.close === 'function' && ko.isObservable(item.opened);
+            });
+        }
 
         function persist(list, values) {
             if (!list.write(values)) {
@@ -69,10 +79,17 @@ define([
 
         function setDensity() {
             compact.checked = defaults.read().includes('compact');
-            document.body.classList.toggle('mageos-compact-product', compact.checked);
+            document.body.classList.toggle('mageos-compact-form', compact.checked);
         }
 
         function setOpen(section, open) {
+            if (tabs) {
+                if (open) {
+                    section.activate();
+                }
+
+                return;
+            }
             if (open) {
                 section.open();
             } else if (!ko.unwrap(section.error)) {
@@ -83,6 +100,9 @@ define([
         function expanded(section) {
             var settings = defaults.read();
 
+            if (tabs) {
+                return settings.includes('open:' + key(section));
+            }
             if (settings.includes('open:' + key(section))) {
                 return true;
             }
@@ -98,9 +118,9 @@ define([
                     originals.set(id, !!ko.unwrap(item.opened));
                     originalOrder.splice(index, 0, id);
                 }
-                if (!initialized.has(item)) {
+                if (!block && !initialized.has(item)) {
                     initialized.add(item);
-                    if (expanded(item) !== originals.get(id)) {
+                    if (expanded(item) !== originals.get(id) && !(tabs && window.location.hash)) {
                         setOpen(item, expanded(item));
                     }
                 }
@@ -119,10 +139,12 @@ define([
             persist(defaults, []);
             persist(order, []);
             setDensity();
-            reorder(form, sections(form), originalOrder);
-            sections(form).forEach(function (section) {
-                setOpen(section, originals.get(key(section)));
-            });
+            reorder(form, sections(), originalOrder);
+            if (!block && !tabs) {
+                sections().forEach(function (section) {
+                    setOpen(section, originals.get(key(section)));
+                });
+            }
             render();
         }
 
@@ -141,7 +163,7 @@ define([
         }
 
         function render() {
-            var items = sections(form);
+            var items = sections();
 
             rendered = items.slice();
             panel.list.replaceChildren();
@@ -153,20 +175,27 @@ define([
                     open = 'open:' + key(item),
                     closed = 'closed:' + key(item);
 
-                checkbox.type = 'checkbox';
+                checkbox.type = tabs ? 'radio' : 'checkbox';
+                if (tabs) {
+                    checkbox.name = 'mageos-start-tab';
+                }
                 checkbox.setAttribute('aria-label', $t('Open %1 by default').replace('%1', name));
                 checkbox.checked = expanded(item);
                 checkbox.addEventListener('change', function () {
                     var values = defaults.read().filter(function (value) {
-                        return value !== open && value !== closed;
+                        return tabs ? !value.startsWith('open:') : value !== open && value !== closed;
                     });
 
                     values.push(checkbox.checked ? open : closed);
                     persist(defaults, values);
                     setOpen(item, checkbox.checked);
                 });
-                label.prepend(checkbox);
-                row.append(label);
+                if (block) {
+                    row.append(ui.node('span', name, 'layout-field'));
+                } else {
+                    label.prepend(checkbox);
+                    row.append(label);
+                }
                 ui.arrows(panel.list, row, index, items.length, name, move.bind(null, items, index));
                 panel.list.append(row);
             });
@@ -183,21 +212,37 @@ define([
         });
         density.append(compact, document.createTextNode($t('Compact spacing')));
         footer.append(density, reset);
-        panel.list.before(ui.node('p', $t('Check sections to open by default. Use the arrows to change the order.')));
+        panel.list.before(ui.node('p', tabs ?
+            $t('Choose the starting tab. Use the arrows to reorder the sidebar.') : block ?
+                $t('Use the arrows to reorder block fields. The content editor stays in place.') :
+                $t('Check sections to open by default. Use the arrows to change the order.')));
         panel.dialog.append(footer);
         setDensity();
         apply(visible());
         visible.subscribe(apply);
         ko.utils.domNodeDisposal.addDisposeCallback(trigger, function () {
             visible.dispose();
-            document.body.classList.remove('mageos-compact-product');
+            document.body.classList.remove('mageos-compact-form');
         });
     }
 
     return function (config, trigger) {
         registry.get(config.form, function (form) {
-            if (trigger.isConnected && window.HTMLDialogElement && typeof form.insertChild === 'function') {
-                bind(form, trigger);
+            var editor = context(form);
+
+            function attach(container) {
+                if (trigger.isConnected && window.HTMLDialogElement && typeof container.insertChild === 'function') {
+                    bind(container, trigger, editor);
+                }
+            }
+
+            // Tabs render their navigation separately. Blocks have a single fixed fieldset.
+            if (editor.key === 'customer') {
+                registry.get('customer_form.sections', attach);
+            } else if (editor.key === 'cms_block') {
+                registry.get(form.name + '.general', attach);
+            } else {
+                attach(form);
             }
         });
     };

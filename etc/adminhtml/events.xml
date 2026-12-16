@@ -19,4 +19,10 @@
     <event name="cms_block_save_commit_after">
         <observer name="mageos_remember_block" instance="MageOS\AdminUsability\Model\RememberEdit"/>
     </event>
+    <event name="adminhtml_customer_save_after">
+        <observer name="mageos_remember_customer" instance="MageOS\AdminUsability\Model\RememberEdit"/>
+    </event>
+    <event name="customer_save_commit_after">
+        <observer name="mageos_remember_inline_customer" instance="MageOS\AdminUsability\Model\RememberEdit"/>
+    </event>
 </config>

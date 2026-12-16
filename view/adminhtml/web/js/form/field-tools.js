@@ -39,6 +39,9 @@ define(['ko', 'mage/translate'], function (ko, $t) {
         function open() {
             var rect = toggle.getBoundingClientRect();
 
+            if (!toggle.isConnected) {
+                return;
+            }
             status.textContent = '';
             render();
             dialog.style.top = Math.max(8, Math.min(rect.bottom + 6, window.innerHeight * 0.25)) + 'px';

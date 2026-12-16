@@ -4,8 +4,8 @@
  */
 define([
     'ko', 'mage/translate', 'MageOS_AdminUsability/js/personal-list',
-    './product-fields', './reveal-field', './field-tools'
-], function (ko, $t, preferences, fields, reveal, ui) {
+    './product-fields', './reveal-field', './field-tools', './context'
+], function (ko, $t, preferences, fields, reveal, ui, context) {
     'use strict';
 
     function id(field) {
@@ -13,7 +13,7 @@ define([
     }
 
     function bind(form, trigger, finder) {
-        var saved = preferences.create('product.fields'),
+        var saved = preferences.create(context(form).key + '.fields'),
             panel = ui.panel(trigger, 'mageos-favorites', '★', $t('Favorite fields'), render),
             selected = ui.button('', '', function () {
                 toggle(current);

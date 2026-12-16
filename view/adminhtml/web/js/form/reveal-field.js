@@ -21,7 +21,7 @@ define(['ko'], function (ko) {
 
         if (!control) {
             control = Array.from(document.getElementsByName(component.inputName)).find(function (node) {
-                var parent = node.closest('.admin__field');
+                var parent = node.closest('.admin__field, .admin__field-wide');
 
                 return parent && ko.dataFor(parent) === component;
             });
@@ -29,7 +29,7 @@ define(['ko'], function (ko) {
         if (available(control) && component.elementTmpl !== 'ui/content/content') {
             return control;
         }
-        wrapper = control && control.closest('.admin__field');
+        wrapper = control && control.closest('.admin__field, .admin__field-wide');
         if (!wrapper) {
             wrapper = Array.from(document.querySelectorAll('.admin__field[data-index]')).find(function (node) {
                 return node.dataset.index === field.code && ko.dataFor(node) === component;
@@ -113,7 +113,11 @@ define(['ko'], function (ko) {
             panel.openModal();
         }
         field.parents.forEach(function (parent) {
-            parent.open();
+            if (parent.template === 'ui/area') {
+                parent.activate();
+            } else {
+                parent.open();
+            }
         });
         document.addEventListener('pointerdown', cancel, true);
         document.addEventListener('keydown', cancel, true);

@@ -28,4 +28,24 @@
     <type name="Magento\Catalog\Ui\Component\Product\MassAction">
         <plugin name="mageos_admin_usability_ProductMassAction" type="MageOS\AdminUsability\Plugin\ProductMassAction"/>
     </type>
+    <virtualType name="MageOS\AdminUsability\ViewModel\CategoryFieldButton" type="MageOS\AdminUsability\ViewModel\FindFieldButton">
+        <arguments>
+            <argument name="form" xsi:type="string">category_form.category_form</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="MageOS\AdminUsability\ViewModel\CustomerFieldButton" type="MageOS\AdminUsability\ViewModel\FindFieldButton">
+        <arguments>
+            <argument name="form" xsi:type="string">customer_form.areas</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="MageOS\AdminUsability\ViewModel\PageFieldButton" type="MageOS\AdminUsability\ViewModel\FindFieldButton">
+        <arguments>
+            <argument name="form" xsi:type="string">cms_page_form.cms_page_form</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="MageOS\AdminUsability\ViewModel\BlockFieldButton" type="MageOS\AdminUsability\ViewModel\FindFieldButton">
+        <arguments>
+            <argument name="form" xsi:type="string">cms_block_form.cms_block_form</argument>
+        </arguments>
+    </virtualType>
 </config>

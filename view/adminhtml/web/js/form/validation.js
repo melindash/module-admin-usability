@@ -88,7 +88,7 @@ define([
         }
 
         function review() {
-            if (!errors().length || dialog.open) {
+            if (!trigger.isConnected || !errors().length || dialog.open) {
                 return;
             }
             failure('');
@@ -102,7 +102,7 @@ define([
             announcement(issue.field.label + '. ' + issue.message);
             reveal(issue.field, function () {
                 review();
-                failure($t('Could not display %1. Check the current product settings.')
+                failure($t('Could not display %1. Check the current form settings.')
                     .replace('%1', issue.field.label));
             });
         }

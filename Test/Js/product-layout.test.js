@@ -82,10 +82,10 @@ define([
             localStorage.setItem(defaults, JSON.stringify(['open:SEO', 'compact']));
             start();
             expect(form.elems()[1]).toBe(second);
-            expect(document.body.classList.contains('mageos-compact-product')).toBeTrue();
+            expect(document.body.classList.contains('mageos-compact-form')).toBeTrue();
             expect(second.opened()).toBeTrue();
             panel.querySelector('footer button').click();
-            expect(document.body.classList.contains('mageos-compact-product')).toBeFalse();
+            expect(document.body.classList.contains('mageos-compact-form')).toBeFalse();
             expect(form.elems()).toEqual([details, first, modal, hidden, second]);
             expect(second.opened()).toBeFalse();
             expect(details.value()).toBe('draft');

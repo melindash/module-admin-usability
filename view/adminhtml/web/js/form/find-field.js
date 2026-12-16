@@ -84,7 +84,7 @@ define([
             render();
             input.focus();
             if (!entries.length) {
-                status.textContent = $t('The product form is loading. Try again in a moment.');
+                status.textContent = $t('The form is loading. Try again in a moment.');
             }
         }
 
@@ -94,8 +94,11 @@ define([
             if (match) {
                 dialog.close();
                 reveal(match, function () {
+                    if (!trigger.isConnected) {
+                        return;
+                    }
                     open();
-                    status.textContent = $t('Could not display %1. Check the current product settings.')
+                    status.textContent = $t('Could not display %1. Check the current form settings.')
                         .replace('%1', match.label);
                 });
             }
@@ -124,6 +127,11 @@ define([
         });
         trigger.addEventListener('click', open);
         document.addEventListener('keydown', shortcut);
+        ko.utils.domNodeDisposal.addDisposeCallback(trigger, function () {
+            document.removeEventListener('keydown', shortcut);
+            dialog.close();
+            ko.removeNode(dialog);
+        });
         dialog.querySelector('button').addEventListener('click', function () {
             dialog.close();
         });

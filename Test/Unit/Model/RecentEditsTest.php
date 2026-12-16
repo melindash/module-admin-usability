@@ -17,6 +17,8 @@ use Magento\Catalog\Api\ProductRepositoryInterface;
 use Magento\Cms\Api\BlockRepositoryInterface;
 use Magento\Cms\Api\Data\PageInterface;
 use Magento\Cms\Api\PageRepositoryInterface;
+use Magento\Customer\Api\CustomerRepositoryInterface;
+use Magento\Customer\Api\Data\CustomerInterface;
 use Magento\Framework\App\Request\Http;
 use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\Event;
@@ -64,6 +66,57 @@ class RecentEditsTest extends TestCase
         }
     }
 
+    public function testCustomerFormAndInlineEditsRecordOnlyTheSavedId(): void
+    {
+        $request = $this->createStub(Http::class);
+        $request->method('getFullActionName')->willReturn(
+            'customer_index_save',
+            'customer_index_save',
+            'customer_index_inlineEdit',
+            'customer_index_edit'
+        );
+        $history = $this->createMock(RecentEdits::class);
+        $history->expects(self::exactly(2))->method('remember')->with('customer', 42);
+        $customer = $this->createStub(CustomerInterface::class);
+        $customer->method('getId')->willReturn(42);
+        $observer = new RememberEdit($request, $history);
+        $commit = new Event(['name' => 'customer_save_commit_after', 'data_object' => $customer]);
+        $success = new Event(['name' => 'adminhtml_customer_save_after', 'customer' => $customer]);
+        foreach ([$commit, $success, $commit, $success] as $event) {
+            $observer->execute(new Observer(['event' => $event]));
+        }
+    }
+
+    public function testOnlyPermittedAdminsCanResolveCustomerNamesAndLinks(): void
+    {
+        $history = $this->createStub(RecentEdits::class);
+        $history->method('items')->willReturn([['type' => 'customer', 'id' => 42, 'store' => 0]]);
+        $auth = $this->createMock(AuthorizationInterface::class);
+        $auth->expects(self::exactly(2))->method('isAllowed')->with('Magento_Customer::manage')
+            ->willReturn(false, true);
+        $customer = $this->createMock(CustomerInterface::class);
+        $customer->method('getFirstname')->willReturn('Lee');
+        $customer->method('getLastname')->willReturn('Example');
+        $customer->expects(self::never())->method('getEmail');
+        $customers = $this->createMock(CustomerRepositoryInterface::class);
+        $customers->expects(self::once())->method('getById')->with(42)->willReturn($customer);
+        $url = $this->createMock(UrlInterface::class);
+        $url->expects(self::once())->method('getUrl')->with('customer/index/edit', ['id' => 42])->willReturn('/edit');
+        $links = new RecentLinks(
+            $history,
+            $auth,
+            $url,
+            $this->createStub(StoreManagerInterface::class),
+            $this->createStub(ProductRepositoryInterface::class),
+            $this->createStub(CategoryRepositoryInterface::class),
+            $this->createStub(PageRepositoryInterface::class),
+            $this->createStub(BlockRepositoryInterface::class),
+            $customers
+        );
+        self::assertSame([], $links->getLinks());
+        self::assertSame([['title' => 'Lee Example', 'path' => 'Customer · #42', 'url' => '/edit']], $links->getLinks());
+    }
+
     public function testSkipsRevokedAndDeletedRecordsBeforeGeneratingSignedLinks(): void
     {
         $history = $this->createStub(RecentEdits::class);
@@ -93,7 +146,8 @@ class RecentEditsTest extends TestCase
             $products,
             $this->createStub(CategoryRepositoryInterface::class),
             $pages,
-            $blocks
+            $blocks,
+            $this->createStub(CustomerRepositoryInterface::class)
         );
         self::assertSame([['title' => 'Offers', 'path' => 'Page · deals · #9', 'url' => '/edit']], $links->getLinks());
     }

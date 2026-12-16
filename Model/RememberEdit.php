@@ -17,6 +17,7 @@ class RememberEdit implements ObserverInterface
     private const ACTIONS = [
         'catalog_product_save' => 'catalog_product',
         'catalog_category_save' => 'catalog_category',
+        'customer_index_inlineedit' => 'customer',
         'cms_page_save' => 'cms_page',
         'cms_page_inlineedit' => 'cms_page',
         'cms_block_save' => 'cms_block',
@@ -39,7 +40,12 @@ class RememberEdit implements ObserverInterface
     public function execute(Observer $observer): void
     {
         $event = $observer->getEvent();
-        $type = self::ACTIONS[strtolower($this->request->getFullActionName())] ?? null;
+        $action = strtolower($this->request->getFullActionName());
+        if ($action === 'customer_index_save' && $event->getName() === 'adminhtml_customer_save_after') {
+            $this->history->remember('customer', (int)$event->getData('customer')->getId());
+            return;
+        }
+        $type = self::ACTIONS[$action] ?? null;
         if (!$type || $event->getName() !== $type . '_save_commit_after') {
             return;
         }

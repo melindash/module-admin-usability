@@ -3,8 +3,8 @@
  * See COPYING.txt for license details.
  */
 define([
-    'ko', 'uiRegistry', 'mage/translate', './product-fields', './reveal-field', './field-tools'
-], function (ko, registry, $t, fields, reveal, ui) {
+    'ko', 'uiRegistry', 'mage/translate', './product-fields', './reveal-field', './field-tools', './context'
+], function (ko, registry, $t, fields, reveal, ui, context) {
     'use strict';
 
     function text(value) {
@@ -41,7 +41,7 @@ define([
             !ko.unwrap(component.readonly) && !ko.unwrap(component.isUseDefault) &&
             !['password', 'file', 'hidden'].includes(component.formElement) &&
             component.inputType !== 'password' &&
-            /^(ui\/form\/element\/(input|select|textarea|date)|ui\/form\/components\/single\/switcher)$/
+            /^(ui\/form\/element\/(input|select|textarea|date|email)|ui\/form\/components\/single\/switcher)$/
                 .test(component.elementTmpl);
     }
 
@@ -70,7 +70,8 @@ define([
     }
 
     function bind(form, trigger) {
-        var panel = ui.panel(trigger, 'mageos-changes', '', $t('Unsaved field changes'), render),
+        var customer = context(form).key === 'customer',
+            panel = ui.panel(trigger, 'mageos-changes', '', $t('Unsaved field changes'), render),
             entries = ko.pureComputed(function () {
                 return fields.collect(form);
             }),
@@ -123,11 +124,37 @@ define([
                     }, 'tool-link'),
                     comparison = ui.node('span', '', 'field-comparison');
 
-                comparison.append(ui.node('del', describe(component, change.before)), ui.node('span', ' → '),
-                    ui.node('ins', describe(component, change.after)));
-                link.append(ui.node('strong', field.label), ui.node('small', field.path), comparison);
+                function compare() {
+                    comparison.replaceChildren(ui.node('del', describe(component, change.before)),
+                        ui.node('span', ' → '), ui.node('ins', describe(component, change.after)));
+                }
+
+                link.append(ui.node('strong', field.label), ui.node('small', field.path));
                 link.removeAttribute('aria-label');
-                row.append(link, ui.button($t('Undo'), $t('Undo changes to %1').replace('%1', field.label),
+                row.append(link);
+                if (customer) {
+                    // Avoid duplicating personal data on screen unless requested for this field.
+                    comparison.hidden = true;
+                    row.append(ui.button($t('Compare'), $t('Compare %1').replace('%1', field.label), function (event) {
+                        var button = event.currentTarget;
+
+                        comparison.hidden = !comparison.hidden;
+                        if (comparison.hidden) {
+                            comparison.replaceChildren();
+                        } else {
+                            compare();
+                        }
+                        button.textContent = comparison.hidden ? $t('Compare') : $t('Hide');
+                        button.setAttribute('aria-label', (comparison.hidden ? $t('Compare %1') : $t('Hide %1'))
+                            .replace('%1', field.label));
+                        button.setAttribute('aria-expanded', String(!comparison.hidden));
+                    }, 'compare-field'));
+                    row.lastChild.setAttribute('aria-expanded', 'false');
+                } else {
+                    compare();
+                }
+                link.append(comparison);
+                row.append(ui.button($t('Undo'), $t('Undo changes to %1').replace('%1', field.label),
                     undo.bind(null, change, index), 'undo-field'));
                 panel.list.append(row);
             });

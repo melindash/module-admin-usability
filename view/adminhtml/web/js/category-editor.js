@@ -32,6 +32,11 @@ define([
     async function replaceForm(form, editor, actions, data) {
         var timeout;
 
+        // The sticky toolbar lives outside the editor. Release its subscriptions,
+        // shortcuts and detached dialogs while the original provider is still alive.
+        actions.querySelectorAll('.mageos-find-field').forEach(function (button) {
+            ko.cleanNode(button);
+        });
         form.destroyAdapter();
         ko.cleanNode(editor);
         form.destroy();

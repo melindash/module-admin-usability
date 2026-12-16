@@ -58,8 +58,7 @@ define([
             registry.remove('test.finder');
             if (trigger) {
                 ko.removeNode(trigger);
-                dialog.close();
-                ko.removeNode(dialog);
+                expect(dialog.isConnected).toBeFalse();
                 trigger = null;
             }
         });
