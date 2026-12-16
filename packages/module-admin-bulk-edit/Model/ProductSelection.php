@@ -5,7 +5,7 @@
  */
 declare(strict_types=1);
 
-namespace MageOS\AdminUsability\Model;
+namespace MageOS\AdminBulkEdit\Model;
 
 use Magento\Catalog\Ui\DataProvider\Product\ProductDataProvider;
 use Magento\Framework\App\RequestInterface;

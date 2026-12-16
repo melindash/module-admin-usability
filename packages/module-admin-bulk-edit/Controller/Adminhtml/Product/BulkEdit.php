@@ -5,7 +5,7 @@
  */
 declare(strict_types=1);
 
-namespace MageOS\AdminUsability\Controller\Adminhtml\Product;
+namespace MageOS\AdminBulkEdit\Controller\Adminhtml\Product;
 
 use Magento\Backend\App\Action;
 use Magento\Backend\App\Action\Context;
@@ -13,8 +13,8 @@ use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\Controller\Result\Json;
 use Magento\Framework\Controller\Result\JsonFactory;
 use Magento\Framework\Exception\LocalizedException;
-use MageOS\AdminUsability\Model\ProductBulkEdit;
-use MageOS\AdminUsability\Model\ProductSelection;
+use MageOS\AdminBulkEdit\Model\ProductBulkEdit;
+use MageOS\AdminBulkEdit\Model\ProductSelection;
 use Psr\Log\LoggerInterface;
 
 /**

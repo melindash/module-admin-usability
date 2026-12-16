@@ -8,10 +8,10 @@
 <listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
     <listingToolbar name="listing_top">
-        <massaction name="listing_massaction" component="MageOS_AdminUsability/js/grid/bulk-actions">
+        <massaction name="listing_massaction" component="MageOS_AdminBulkEdit/js/grid/bulk-actions">
             <argument name="data" xsi:type="array">
                 <item name="config" xsi:type="array">
-                    <item name="categorySearchUrl" xsi:type="url" path="adminusability/category/search"/>
+                    <item name="categorySearchUrl" xsi:type="url" path="adminbulkedit/category/search"/>
                 </item>
             </argument>
             <action name="mageos_bulk_edit">
@@ -20,7 +20,7 @@
                         <target>openBulkEdit</target>
                         <provider>product_listing.product_listing.listing_top.listing_massaction</provider>
                     </callback>
-                    <url path="adminusability/product/bulkEdit"/>
+                    <url path="adminbulkedit/product/bulkEdit"/>
                     <type>mageos_bulk_edit</type>
                     <label translate="true">Bulk edit with preview</label>
                 </settings>
@@ -31,7 +31,7 @@
                         <target>openBulkEdit</target>
                         <provider>product_listing.product_listing.listing_top.listing_massaction</provider>
                     </callback>
-                    <url path="adminusability/product/bulkCategories"/>
+                    <url path="adminbulkedit/product/bulkCategories"/>
                     <type>mageos_bulk_categories</type>
                     <label translate="true">Edit categories</label>
                 </settings>

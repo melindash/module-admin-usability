@@ -19,7 +19,4 @@
     <type name="Magento\Catalog\Controller\Adminhtml\Category\Edit">
         <plugin name="mageos_admin_usability_CategoryEditor" type="MageOS\AdminUsability\Plugin\CategoryEditor"/>
     </type>
-    <type name="Magento\Catalog\Ui\Component\Product\MassAction">
-        <plugin name="mageos_admin_usability_ProductMassAction" type="MageOS\AdminUsability\Plugin\ProductMassAction"/>
-    </type>
 </config>

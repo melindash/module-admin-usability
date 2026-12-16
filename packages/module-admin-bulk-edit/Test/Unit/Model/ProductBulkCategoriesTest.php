@@ -5,7 +5,7 @@
  */
 declare(strict_types=1);
 
-namespace MageOS\AdminUsability\Test\Unit\Model;
+namespace MageOS\AdminBulkEdit\Test\Unit\Model;
 
 use Magento\Backend\Model\Auth\Session;
 use Magento\Catalog\Api\CategoryRepositoryInterface;
@@ -18,7 +18,7 @@ use Magento\Framework\DataObject;
 use Magento\Framework\Exception\LocalizedException;
 use MageOS\AdminCatalog\Model\Category\AssignmentChanges;
 use MageOS\AdminCatalog\Model\Category\NavigationSearch;
-use MageOS\AdminUsability\Model\ProductBulkCategories;
+use MageOS\AdminBulkEdit\Model\ProductBulkCategories;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

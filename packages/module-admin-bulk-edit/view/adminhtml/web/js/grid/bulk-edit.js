@@ -7,8 +7,8 @@ define([
     'ko',
     'mage/translate',
     'uiRegistry',
-    'MageOS_AdminUsability/js/grid/bulk-categories',
-    'text!MageOS_AdminUsability/template/grid/bulk-edit.html'
+    'MageOS_AdminBulkEdit/js/grid/bulk-categories',
+    'text!MageOS_AdminBulkEdit/template/grid/bulk-edit.html'
 ], function ($, ko, $t, registry, bulkCategories, template) {
     'use strict';
 

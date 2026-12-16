@@ -5,7 +5,7 @@
  */
 declare(strict_types=1);
 
-namespace MageOS\AdminUsability\Model;
+namespace MageOS\AdminBulkEdit\Model;
 
 use Magento\Backend\Model\Auth\Session;
 use Magento\Catalog\Model\Indexer\Product\Price\Processor;

@@ -5,7 +5,7 @@
  */
 declare(strict_types=1);
 
-namespace MageOS\AdminUsability\Test\Unit\Model;
+namespace MageOS\AdminBulkEdit\Test\Unit\Model;
 
 use Magento\Backend\Model\Auth\Session;
 use Magento\Catalog\Model\Indexer\Product\Price\Processor;
@@ -16,7 +16,7 @@ use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory;
 use Magento\Framework\DataObject;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Store\Model\StoreManagerInterface;
-use MageOS\AdminUsability\Model\ProductBulkEdit;
+use MageOS\AdminBulkEdit\Model\ProductBulkEdit;
 use MageOS\AdminCatalog\Model\ProductEditContext;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

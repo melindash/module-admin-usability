@@ -5,7 +5,7 @@
 define([
     'jquery',
     'uiRegistry',
-    'MageOS_AdminUsability/js/grid/bulk-edit'
+    'MageOS_AdminBulkEdit/js/grid/bulk-edit'
 ], function ($, registry, open) {
     'use strict';
 

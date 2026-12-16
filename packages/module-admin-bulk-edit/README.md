@@ -1,0 +1,30 @@
+# MageOS_AdminBulkEdit
+
+In **Catalog → Products**, select up to 200 products across pages. Choose **Actions → Bulk edit with preview** to change status, visibility or a fixed base price. Choose **Actions → Edit categories** to add or remove direct assignments. Review the scope and proposed changes, uncheck any rows you want to skip and choose **Apply**. Cancel keeps the grid selection.
+
+The server resolves active filters and exclusions, checks permissions and rechecks the selection before writing. Previews expire after 15 minutes and are single use. Review each row in the result before retrying a partial update. Product and mass attribute update permissions are required. Category editing and the category picker also require category access.
+
+## Install independently
+
+Copy these directories from one revision. Admin Catalog is a PHP library with no enable step.
+
+| Source | Destination |
+| --- | --- |
+| `packages/admin-catalog` | `app/code/MageOS/AdminCatalog` |
+| `packages/module-admin-experience-core` | `app/code/MageOS/AdminExperienceCore` |
+| `packages/module-admin-grids` | `app/code/MageOS/AdminGrids` |
+| `packages/module-admin-bulk-edit` | `app/code/MageOS/AdminBulkEdit` |
+
+From the application root, run
+
+```sh
+bin/magento module:enable MageOS_AdminExperienceCore MageOS_AdminGrids MageOS_AdminBulkEdit
+bin/magento setup:upgrade
+bin/magento cache:clean
+```
+
+Refresh generated code and admin static content for your deployment. Reload open admin tabs and create new previews after upgrading. The signed routes are `adminbulkedit/product/bulkEdit`, `adminbulkedit/product/bulkCategories` and `adminbulkedit/category/search`.
+
+## Verify and disable
+
+Test both previews with Quick Look and the category switcher absent. Check a selection with exclusions and verify that a changed value blocks stale updates. Run `bin/magento module:disable MageOS_AdminBulkEdit` and refresh caches and assets. The two extra actions disappear. Native mass actions and any separately installed Quick Look tools remain available.

@@ -23,7 +23,7 @@ Start with **Go to**, menu favorites, recently edited records, **Find a field**,
 | 3. Editing | Can people safely make and verify single and bulk changes? |
 | 4. Recovery | Is temporary storage acceptable under an explicit merchant policy? |
 
-**Available today.** [Reference implementation at f6f3cf8](https://github.com/melindash/module-admin-usability/tree/f6f3cf8fec689906bdfc0a172136451e6d9dc95a) is one optional module. It includes all four groups. The [current checkout](../../README.md) separates Core, Navigation, Forms, optional Drafts, Grids, Quick Look and the shared Admin Catalog library. The remaining extractions, feature switches, distribution inclusion and performance targets remain proposals. No release or official sponsorship is assumed.
+**Available today.** [Reference implementation at f6f3cf8](https://github.com/melindash/module-admin-usability/tree/f6f3cf8fec689906bdfc0a172136451e6d9dc95a) is one optional module. It includes all four groups. The [current checkout](../../README.md) separates Core, Navigation, Forms, optional Drafts, Grids, Quick Look, Bulk Edit and the shared Admin Catalog library. The remaining extractions, feature switches, distribution inclusion and performance targets remain proposals. No release or official sponsorship is assumed.
 
 ## How Mage-OS could ship it
 
@@ -53,4 +53,4 @@ The intended home is `mage-os/module-admin-usability` on GitHub. Transfer the ex
 - [Benchmark plan](benchmark-plan.md) — study protocol, thresholds and recording sheet.
 - [Integration and release plan](release-plan.md) — acceptance, migration and rollback.
 
-**Extraction progress.** Core now supplies the admin preference scope, editor lifecycle and successful-save notifications. Navigation, Forms and Grids each run with Core alone. Drafts extends Forms. Quick Look and Admin Usability can be installed independently with Core, Grids and Admin Catalog. See the [contribution guidelines](https://github.com/mage-os/mageos-magento2/blob/f1456382a38d222e91c43778f71b2fe5a26fbc81/.github/CONTRIBUTING.md).
+**Extraction progress.** Core now supplies the admin preference scope, editor lifecycle and successful-save notifications. Navigation, Forms and Grids each run with Core alone. Drafts extends Forms. Quick Look and Bulk Edit can be installed independently with Core, Grids and Admin Catalog. Admin Usability now contains only the category tools. See the [contribution guidelines](https://github.com/mage-os/mageos-magento2/blob/f1456382a38d222e91c43778f71b2fe5a26fbc81/.github/CONTRIBUTING.md).

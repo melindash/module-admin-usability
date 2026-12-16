@@ -26,7 +26,7 @@ Refresh generated code and admin static content for your deployment. To remove t
 - Menu search uses accessible links in the rendered admin menu. Favorites store only menu identifiers in this browser under the existing per-admin key. Blocked storage limits changes to the current page.
 - Core sends successful single-record saves to the Navigation listener. The admin session keeps the ten most recent distinct record identifiers with their type and store view. Reopening a record or running a bulk update leaves this list unchanged.
 - The dialog requests `adminnavigation/recent/index` on demand. The controller checks the admin session. Link generation checks current permissions before loading each record and skips missing records and unavailable store views. The response contains current titles and signed edit URLs. Customer results omit email addresses.
-- Product cell and CMS Quick Look saves appear when Quick Look is enabled. Admin Usability provides category switching and bulk edits. Forms owns field favorites and Drafts adds recovery.
+- Product cell and CMS Quick Look saves appear when Quick Look is enabled. Bulk edits do not create recent entries. Forms owns field favorites and Drafts adds recovery.
 
 ## Verify
 

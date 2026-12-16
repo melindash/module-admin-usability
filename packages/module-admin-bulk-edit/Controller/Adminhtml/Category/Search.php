@@ -1,0 +1,58 @@
+<?php
+/**
+ * Copyright © Mage-OS. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+declare(strict_types=1);
+
+namespace MageOS\AdminBulkEdit\Controller\Adminhtml\Category;
+
+use Magento\Backend\App\Action;
+use Magento\Backend\App\Action\Context;
+use MageOS\AdminCatalog\Model\Category\NavigationSearch;
+use Magento\Framework\App\Action\HttpGetActionInterface;
+use Magento\Framework\Controller\Result\Json;
+use Magento\Framework\Controller\Result\JsonFactory;
+
+/**
+ * Search the current store tree for the bulk category picker.
+ */
+class Search extends Action implements HttpGetActionInterface
+{
+    public const ADMIN_RESOURCE = 'Magento_Catalog::categories';
+
+    /**
+     * @param Context $context
+     * @param JsonFactory $jsonFactory
+     * @param NavigationSearch $search
+     */
+    public function __construct(
+        Context $context,
+        private readonly JsonFactory $jsonFactory,
+        private readonly NavigationSearch $search
+    ) {
+        parent::__construct($context);
+    }
+
+    /**
+     * @inheritdoc
+     */
+    protected function _isAllowed(): bool
+    {
+        return parent::_isAllowed()
+            && $this->_authorization->isAllowed('Magento_Catalog::products')
+            && $this->_authorization->isAllowed('Magento_Catalog::update_attributes');
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function execute(): Json
+    {
+        $query = $this->getRequest()->getParam('q');
+        return $this->jsonFactory->create()->setData($this->search->search(
+            is_string($query) ? $query : '',
+            (int)$this->getRequest()->getParam('store')
+        ));
+    }
+}

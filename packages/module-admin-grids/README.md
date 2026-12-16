@@ -19,7 +19,7 @@ bin/magento setup:upgrade
 bin/magento cache:clean
 ```
 
-Rebuild generated code and admin static content as needed for your deployment. If upgrading the earlier combined module, replace the old Admin Usability directory with the matching revision to avoid duplicate mixins. Disable Quick Look and Admin Usability before disabling Grids.
+Rebuild generated code and admin static content as needed for your deployment. If upgrading the earlier combined module, replace the old Bulk Edit directory with the matching revision to avoid duplicate mixins. Disable Quick Look and Bulk Edit before disabling Grids.
 
 ## Working with grids
 
@@ -33,8 +33,8 @@ Standard Magento UI filter panels with more than five visible fields also offer 
 
 ## Editing integrations
 
-Quick Look supplies product cell editing. Admin Usability supplies bulk actions. Grids works independently of both packages. The Grids actions column renders Magento’s native actions template and accepts an optional `extraActionsTmpl` for an additional control. Quick Look supplies the preview button and edit commands. Bulk editing uses the product mass-action menu and its selection provider.
+Quick Look supplies product cell editing. Bulk Edit supplies bulk actions. Grids works independently of both packages. The Grids actions column renders Magento’s native actions template and accepts an optional `extraActionsTmpl` for an additional control. Quick Look supplies the preview button and edit commands. Bulk editing uses the product mass-action menu and its selection provider.
 
 ## Verify
 
-With only Core and Grids, test pinning after a reload, filter search and clearing, arrow keys and a round trip through a native Edit link. Confirm the browser requests no Quick Look or bulk assets. With Quick Look enabled, test returning from a preview and moving between product cells. Enable Admin Usability to check both bulk previews. Check extensions that customize action columns, the product mass-action component or Magento UI templates during upgrades.
+With only Core and Grids, test pinning after a reload, filter search and clearing, arrow keys and a round trip through a native Edit link. Confirm the browser requests no Quick Look or bulk assets. With Quick Look enabled, test returning from a preview and moving between product cells. Enable Bulk Edit to check both bulk previews. Check extensions that customize action columns, the product mass-action component or Magento UI templates during upgrades.

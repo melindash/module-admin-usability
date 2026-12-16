@@ -5,7 +5,7 @@
  */
 declare(strict_types=1);
 
-namespace MageOS\AdminUsability\Test\Unit\Model;
+namespace MageOS\AdminBulkEdit\Test\Unit\Model;
 
 use Magento\Catalog\Model\ResourceModel\Product\Collection;
 use Magento\Catalog\Ui\Component\Product\MassAction;
@@ -16,8 +16,8 @@ use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\View\Element\UiComponent\ContextInterface;
 use Magento\Framework\View\Element\UiComponentInterface;
 use Magento\Ui\Component\MassAction\Filter;
-use MageOS\AdminUsability\Model\ProductSelection;
-use MageOS\AdminUsability\Plugin\ProductMassAction;
+use MageOS\AdminBulkEdit\Model\ProductSelection;
+use MageOS\AdminBulkEdit\Plugin\ProductMassAction;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

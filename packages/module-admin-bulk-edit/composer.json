@@ -1,0 +1,34 @@
+{
+    "name": "mage-os/module-admin-bulk-edit",
+    "description": "Preview and apply bulk product attribute and category changes in the Mage-OS admin",
+    "type": "magento2-module",
+    "license": [
+        "OSL-3.0",
+        "AFL-3.0"
+    ],
+    "require": {
+        "php": "^8.3",
+        "mage-os/admin-catalog": "^1.0",
+        "mage-os/module-admin-experience-core": "^1.0",
+        "mage-os/module-admin-grids": "^1.0",
+        "magento/framework": "^103.0",
+        "magento/module-backend": "^102.0",
+        "magento/module-catalog": "^104.0",
+        "magento/module-store": "^101.0",
+        "magento/module-ui": "^101.0",
+        "psr/log": "^2.0 || ^3.0"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "MageOS\\AdminBulkEdit\\": ""
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}
