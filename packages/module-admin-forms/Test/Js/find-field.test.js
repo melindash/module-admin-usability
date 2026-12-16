@@ -166,8 +166,46 @@ define([
             input.dispatchEvent(new Event('input'));
             expect(input.hasAttribute('aria-activedescendant')).toBeFalse();
             key(input, 'Enter');
+            input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
             expect(dialog.open).toBeTrue();
             expect(section.open).not.toHaveBeenCalled();
+        });
+
+        it('keeps Enter inside the finder when launched from a collapsible heading', function () {
+            var heading = document.createElement('button'),
+                toggle = jasmine.createSpy('toggle');
+
+            heading.addEventListener('keyup', toggle);
+            document.body.appendChild(heading);
+            start();
+            heading.focus();
+            key(heading, 'F', true);
+            expect(key(document.activeElement, 'Enter')).toBeTrue();
+            expect(dialog.open).toBeTrue();
+            expect(section.open).not.toHaveBeenCalled();
+            document.activeElement.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter', bubbles: true}));
+            expect(toggle).not.toHaveBeenCalled();
+            expect(section.open).toHaveBeenCalledTimes(1);
+            expect(dialog.open).toBeFalse();
+            document.dispatchEvent(new Event('pointerdown'));
+            heading.remove();
+        });
+
+        it('ignores Enter released after composition or focus changes', function () {
+            var input;
+
+            start();
+            trigger.click();
+            input = dialog.querySelector('input');
+            input.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', isComposing: true}));
+            input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
+            expect(section.open).not.toHaveBeenCalled();
+            key(input, 'Enter');
+            dialog.querySelector('button').focus();
+            input.focus();
+            input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
+            expect(section.open).not.toHaveBeenCalled();
+            expect(dialog.open).toBeTrue();
         });
 
         it('opens only the target section and waits for a lazily rendered input', function (done) {
@@ -184,6 +222,7 @@ define([
             trigger.click();
             input = dialog.querySelector('input');
             key(input, 'Enter');
+            input.dispatchEvent(new KeyboardEvent('keyup', {key: 'Enter'}));
             expect(dialog.open).toBeFalse();
             expect(section.open).toHaveBeenCalledTimes(1);
             window.requestAnimationFrame(function () {

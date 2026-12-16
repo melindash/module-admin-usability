@@ -16,7 +16,7 @@ define([
     return function (config, trigger) {
         var dialog = document.createElement('dialog'),
             key = document.createElement('kbd'),
-            input, status, list, option, entries, matches, active, favorite;
+            input, status, list, option, entries, matches, active, favorite, pendingSelection;
 
         if (!dialog.showModal) {
             trigger.hidden = true;
@@ -147,8 +147,21 @@ define([
                 select((active + (event.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length);
             } else if (event.key === 'Enter') {
                 event.preventDefault();
-                go(active);
+                pendingSelection = matches[active];
             }
+        });
+        // Closing on keydown sends Enter's keyup to the previous focus target.
+        // Magento uses that event to toggle collapsible sections.
+        input.addEventListener('keyup', function (event) {
+            if (event.key === 'Enter') {
+                if (pendingSelection && pendingSelection === matches[active] && !event.isComposing) {
+                    go(active);
+                }
+                pendingSelection = null;
+            }
+        });
+        input.addEventListener('blur', function () {
+            pendingSelection = null;
         });
         list.addEventListener('click', function (event) {
             var row = event.target.closest('li');
