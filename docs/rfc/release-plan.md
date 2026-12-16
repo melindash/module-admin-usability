@@ -39,15 +39,13 @@
 
 ### Before enabling any package
 
-Capture module state, lockfile, generated configuration, feature choices, grid bookmarks and representative preferences in staging. Save active work and resolve drafts before disabling the reference module or clearing cache. Plan a maintenance window. Existing recovery copies are temporary and cannot be promised across a package migration.
-
-Distinguish the legacy Magento module from the current `mage-os/module-admin-usability` metapackage. When release versions are assigned, declare conflicts with incompatible legacy versions. Detect legacy copies installed under `app/code` too. Disable and remove the old registration through the original installation method before activating replacements. Prevent duplicate observers, mixins, toolbar buttons and shortcuts. Preserve preference identifiers where safe. Document any reset explicitly.
+Capture module state, lockfile, generated configuration, feature choices, grid bookmarks and representative preferences in staging. Save active work before changing the deployment. Plan a maintenance window and check for duplicate observers, mixins, toolbar buttons and shortcuts.
 
 ### Minimum release checks
 
 | Test group | Pass condition |
 | --- | --- |
-| Package combinations | Test each feature with prerequisites alone, the full set, the full set minus one optional capability and the legacy migration. Verify dependency resolution, DI compilation, static deployment, cache refresh and translations. |
+| Package combinations | Test each feature with prerequisites alone, the full set and the full set minus one optional capability. Verify dependency resolution, DI compilation, static deployment, cache refresh and translations. |
 | Compatibility and access | Check supported PHP and Mage-OS versions, backend and M137 themes, Page Builder on/off, custom attributes and grid replacements. Test full, limited and revoked roles, direct requests, form keys and expired sessions. |
 | User experience | Exercise mouse, keyboard, assistive technology, smaller screens and multiple locales. Verify shortcuts do not intercept normal text entry. Preserve native links, validation and focus. |
 | Release evidence | Run PHP unit and integration tests, JavaScript and browser suites, coding standards, benchmark tasks and failure cases. Attach results to the release decision. |

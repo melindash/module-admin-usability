@@ -34,7 +34,7 @@ define([
 
     function editField(column, row, type) {
         var initial = String(type === 'text' ? column.getLabel(row) : row[column.index]),
-            context = row.admin_usability && row.admin_usability[column.index],
+            context = row.admin_quick_look && row.admin_quick_look[column.index],
             options = [];
 
         if ((type === 'price' || column.index === 'status') && !context) {
@@ -114,7 +114,7 @@ define([
             url: action.href,
             fields: fields,
             categories: editable && action.index === 'edit' && actions.categoryUrl && actions.categorySearchUrl &&
-                row.admin_usability && row.admin_usability.categories && row.store_id != null ?
+                row.admin_quick_look && row.admin_quick_look.categories && row.store_id != null ?
                 productCategories(actions, row, expanded) : null,
             details: details
         };

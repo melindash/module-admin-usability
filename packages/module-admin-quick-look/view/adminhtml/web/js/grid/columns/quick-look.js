@@ -41,7 +41,7 @@ define([
 
             return !!(action && action.index === 'edit' && this.quickSaveUrl &&
                 this.quickEditFields[column.index] && row[column.index] != null && row.store_id != null &&
-                (!['price', 'status'].includes(column.index) || row.admin_usability && row.admin_usability[column.index]));
+                (!['price', 'status'].includes(column.index) || row.admin_quick_look && row.admin_quick_look[column.index]));
         },
 
         moveCell: function (column, row, data, event) {

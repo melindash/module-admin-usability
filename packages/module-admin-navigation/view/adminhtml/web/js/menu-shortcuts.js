@@ -55,9 +55,7 @@ define(['mage/translate', 'MageOS_AdminExperienceCore/js/personal-list'], functi
             list = dialog.querySelector('ul'),
             status = dialog.querySelector('[role="status"]'),
             template = dialog.querySelector('template'),
-            saved = preferences.create(function (scope) {
-                return 'admin.menu.favorites.' + scope;
-            }),
+            saved = preferences.create('menu.favorites'),
             favorites = new Set(saved.read()),
             pageButton = dialog.querySelector('.shortcuts-pages'),
             recentButton = dialog.querySelector('.shortcuts-recent'),

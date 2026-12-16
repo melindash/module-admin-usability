@@ -54,7 +54,7 @@ class ProductGrid
             } else {
                 $fields['price']['value'] = $price;
             }
-            $result['items'][$index]['admin_usability'] = $fields;
+            $result['items'][$index]['admin_quick_look'] = $fields;
         }
         return $result;
     }

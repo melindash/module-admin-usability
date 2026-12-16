@@ -124,12 +124,12 @@ define([
         function enableCategories() {
             actions.categoryUrl = '/categories/';
             actions.categorySearchUrl = '/find/';
-            listing.rows[0].admin_usability = {categories: true};
+            listing.rows[0].admin_quick_look = {categories: true};
         }
 
         it('omits the picker when the admin lacks category access', function () {
             enableCategories();
-            listing.rows[0].admin_usability.categories = false;
+            listing.rows[0].admin_quick_look.categories = false;
             open();
             expect(dialog.querySelector('.category-picker')).toBeNull();
             expect($.ajax).not.toHaveBeenCalled();
@@ -295,7 +295,7 @@ define([
             var row = listing.rows[0];
 
             row.price = '€49,12';
-            row.admin_usability = {
+            row.admin_quick_look = {
                 price: {value: '49.123456', decimal: ',', id: 'website:1:EUR', scope: 'EUR · Website: Europe'}
             };
             actions.quickEditFields.price = 'price';
@@ -325,7 +325,7 @@ define([
 
             row.price = '$29.00';
             row.status = '1';
-            row.admin_usability = {status: {id: 'default', scope: 'Default for websites without overrides'}};
+            row.admin_quick_look = {status: {id: 'default', scope: 'Default for websites without overrides'}};
             actions.quickEditFields.price = 'price';
             actions.quickEditFields.status = 'select';
             listing.visibleColumns.push({

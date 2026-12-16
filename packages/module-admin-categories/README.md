@@ -20,7 +20,7 @@ bin/magento setup:upgrade
 bin/magento cache:clean
 ```
 
-Refresh generated code and admin static content for your deployment. When upgrading, disable the original `MageOS_AdminUsability` module before removing its files. Reload admin tabs so they use the new signed routes.
+Refresh generated code and admin static content for your deployment. Reload admin tabs so they use the signed routes.
 
 ## Integration and verification
 

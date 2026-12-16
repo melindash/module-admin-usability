@@ -29,7 +29,7 @@ bin/magento setup:upgrade
 bin/magento cache:clean
 ```
 
-Rebuild generated code and admin static content for your deployment. If upgrading from a combined release, disable and remove the old Admin Usability module before enabling Quick Look. Reload open admin tabs to refresh signed URLs.
+Rebuild generated code and admin static content for your deployment. Reload open admin tabs to refresh signed URLs.
 
 ## Integration and removal
 

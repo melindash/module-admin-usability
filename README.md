@@ -19,11 +19,9 @@ Quick Look, Bulk Edit and Categories require the [Admin Catalog PHP library](pac
 
 ## Install
 
-**Upgrading from the combined module?** Save work and resolve pending drafts first. Disable `MageOS_AdminUsability` while its files are still present, then remove the old module through the same installation method. Follow the [upgrade checks](#upgrade-checks) before enabling the new packages.
-
 The commands below install all eight modules and the library. For the navigation and forms pilot, select only Core, Navigation and Forms in each step. This keeps recovery storage and grid editing disabled. For smaller installations, see the [Forms guide](packages/module-admin-forms/README.md) or [Quick Look guide](packages/module-admin-quick-look/README.md).
 
-**Manual install.** Copy each directory into its own module root under `app/code/MageOS/`. Use the module name without the `MageOS_` prefix as the directory name, for example `app/code/MageOS/AdminForms`. For Quick Look, Bulk Edit or Categories, copy `packages/admin-catalog` to `app/code/MageOS/AdminCatalog`. Copy only the selected package directories. The repository root no longer registers a Magento module.
+**Manual install.** Copy each directory into its own module root under `app/code/MageOS/`. Use the module name without the `MageOS_` prefix as the directory name, for example `app/code/MageOS/AdminForms`. For Quick Look, Bulk Edit or Categories, copy `packages/admin-catalog` to `app/code/MageOS/AdminCatalog`. Copy only the selected package directories.
 
 **Composer development install.** Until the packages are separately published, use path repositories pointing to the same checkout of `main`. A single root VCS entry cannot resolve the nested packages. For a checkout next to the application, run these commands from the application root.
 
@@ -293,25 +291,9 @@ Only changed fields are submitted. The server checks product access, locked attr
 
 Save work before disabling modules or clearing the cache. Run `bin/magento module:disable MageOS_AdminDrafts` to stop backups and remove recovery while retaining the field tools. Disable Drafts before disabling Forms. Disable Quick Look and Bulk Edit before disabling Grids. To remove previews and cell editing while keeping bulk actions, run `bin/magento module:disable MageOS_AdminQuickLook`. Keep the Admin Catalog library installed while any consumer is present. Navigation and Categories can each be disabled independently. Clear the application cache and rebuild generated assets as appropriate for the deployment. Reload open admin tabs. Disable `MageOS_AdminExperienceCore` last if no remaining modules need it. Disabling the modules leaves saved records intact. Grid preferences may remain in admin bookmarks, favorites and layouts in browser storage and recent records in the admin session.
 
-## Upgrade checks
+## Integrating with other extensions
 
-The repository root retains `mage-os/module-admin-usability` as a Composer metapackage for Bulk Edit and Categories. It installs those packages and their prerequisites and registers no module of its own. The other features remain separate. For individual installation, replace the old Composer requirement with the desired package names. With development path repositories, register all required paths and allow development versions of the selected packages and their prerequisites.
-
-Before switching revisions, run `bin/magento module:disable MageOS_AdminUsability` if the old module is enabled. For manual installs, remove the old `app/code/MageOS/AdminUsability` directory after disabling it. For Composer installs, update or remove the old requirement through Composer. Confirm the old registration is gone and enable only the desired modules. Core maps the legacy `MageOS_AdminUsability/js/personal-list` import to the current helper.
-
-Use matching revisions of Core and the selected features. Replace each module directory cleanly during manual upgrades. Copying over an older release can leave stale UI components, form scripts, layouts, controllers and observers in place. Remove any earlier direct Magento source edits before enabling these modules.
-
-Forms owns the five form toolbar buttons and `MageOS_AdminForms/js/form/editor`. Drafts owns the second initializer, CMS adapter, save listener and `admindrafts/draft/index` endpoint. Update custom references to the old `MageOS_AdminUsability/js/form/` assets and `adminusability/draft/index` URL. Obtain the new signed URL from the server.
-
-Navigation owns the header layout and the signed `adminnavigation/recent/index` route. Update any customizations that reference `adminusability/recent/index` or the old menu template and JavaScript paths. Recompile dependency injection, redeploy admin static assets and reload open admin tabs.
-
-Grids owns the actions column, grid mixins, navigation helpers and shared Knockout templates. Update custom references to these assets to use `MageOS_AdminGrids`. Quick Look extends the Grids actions column. The product mass-action menu handles bulk callbacks independently. Compare the text header, column chooser, filters and chips templates with Magento_Ui when upgrading. Extensions replacing the same action columns, templates or category tree can affect these features.
-
-Category navigation uses the core editor layout and the existing TreeConfig and addNew hooks. The category editor plugin returns an editor fragment only for requests with the X-Category-Editor header. Categories owns `admincategories/category/search` and `admincategories/category/products`. Update custom URLs and asset references to use `MageOS_AdminCategories`.
-
-Bulk Edit owns the product mass-action menu additions and the signed `adminbulkedit/product/bulkEdit`, `adminbulkedit/product/bulkCategories` and `adminbulkedit/category/search` routes. Reload admin tabs and start fresh previews after an upgrade.
-
-Quick Look now generates signed URLs for `adminquicklook/category/search`, `adminquicklook/product/categories` and `adminquicklook/product/quickEdit`. Update integrations that refer to the old product routes, Quick Look templates or scripts. The shared category picker script is now `MageOS_AdminGrids/js/grid/category-search`. Quick Look preserves omitted page design settings through the existing CMS inline edit controller.
+Use the signed URLs generated by each module. Forms owns the editor toolbar. Drafts adds a separate initializer and a save listener. Quick Look extends the Grids actions column, while Bulk Edit uses the product mass-action menu. Check extensions that replace the same columns, templates or category tree. The category editor returns a fragment only for requests with the `X-Category-Editor` header.
 
 ## Tests
 

@@ -51,6 +51,6 @@ The intended home is `mage-os/module-admin-usability` on GitHub. Transfer the ex
 - [Feature inventory and screenshots](feature-inventory.md) — current scope and limitations.
 - [Architecture and dependency diagram](architecture.md) — responsibilities and extraction work.
 - [Benchmark plan](benchmark-plan.md) — study protocol, thresholds and recording sheet.
-- [Integration and release plan](release-plan.md) — acceptance, migration and rollback.
+- [Integration and release plan](release-plan.md) — acceptance, installation and rollback.
 
-**Extraction progress.** Core now supplies the admin preference scope, editor lifecycle and successful-save notifications. Navigation, Forms and Grids each run with Core alone. Drafts extends Forms. Quick Look and Bulk Edit can be installed independently with Core, Grids and Admin Catalog. Categories runs with Core and Admin Catalog. The root package is a compatibility metapackage for Categories and Bulk Edit. See the [contribution guidelines](https://github.com/mage-os/mageos-magento2/blob/f1456382a38d222e91c43778f71b2fe5a26fbc81/.github/CONTRIBUTING.md).
+**Extraction progress.** Core now supplies the admin preference scope, editor lifecycle and successful-save notifications. Navigation, Forms and Grids each run with Core alone. Drafts extends Forms. Quick Look and Bulk Edit can be installed independently with Core, Grids and Admin Catalog. Categories runs with Core and Admin Catalog. See the [contribution guidelines](https://github.com/mage-os/mageos-magento2/blob/f1456382a38d222e91c43778f71b2fe5a26fbc81/.github/CONTRIBUTING.md).

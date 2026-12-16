@@ -49,16 +49,16 @@ class ProductGridTest extends TestCase
         ]];
 
         $rows = $plugin->afterGetData($provider, $data)['items'];
-        self::assertFalse($rows[0]['admin_usability']['categories']);
-        self::assertArrayNotHasKey('price', $rows[0]['admin_usability']);
-        self::assertSame('website:3', $rows[0]['admin_usability']['status']['id']);
-        self::assertSame('website:3:EUR', $rows[1]['admin_usability']['price']['id']);
-        self::assertSame(',', $rows[1]['admin_usability']['price']['decimal']);
-        self::assertSame('1.2034', $rows[1]['admin_usability']['price']['value']);
+        self::assertFalse($rows[0]['admin_quick_look']['categories']);
+        self::assertArrayNotHasKey('price', $rows[0]['admin_quick_look']);
+        self::assertSame('website:3', $rows[0]['admin_quick_look']['status']['id']);
+        self::assertSame('website:3:EUR', $rows[1]['admin_quick_look']['price']['id']);
+        self::assertSame(',', $rows[1]['admin_quick_look']['price']['decimal']);
+        self::assertSame('1.2034', $rows[1]['admin_quick_look']['price']['value']);
         self::assertSame('1.203400', $rows[1]['price']);
-        self::assertSame('0', $rows[2]['admin_usability']['price']['value']);
-        self::assertArrayNotHasKey('price', $rows[3]['admin_usability']);
-        self::assertArrayNotHasKey('admin_usability', $rows[4]);
+        self::assertSame('0', $rows[2]['admin_quick_look']['price']['value']);
+        self::assertArrayNotHasKey('price', $rows[3]['admin_quick_look']);
+        self::assertArrayNotHasKey('admin_quick_look', $rows[4]);
     }
 
     public function testUnrelatedListingsAreUnchanged(): void

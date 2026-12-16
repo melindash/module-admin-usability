@@ -7,7 +7,7 @@ define(['MageOS_AdminNavigation/js/menu-shortcuts'], function (init) {
 
     describe('MageOS_AdminNavigation/js/menu-shortcuts', function () {
         var fixture, control, trigger, dialog, input, list, shortcut,
-            key = 'admin.menu.favorites.test';
+            key = 'mageos.admin.test.menu.favorites';
 
         function start() {
             init({}, control);

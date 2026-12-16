@@ -13,9 +13,8 @@ define([], function () {
         return scope && scope !== '0' ? scope : null;
     }
 
-    /** A key builder lets consumers preserve their existing per-admin storage format. */
     function create(name, user = currentScope()) {
-        var key = user && (typeof name === 'function' ? name(user) : 'mageos.admin.' + user + '.' + name),
+        var key = user && 'mageos.admin.' + user + '.' + name,
             items = [];
 
         try {

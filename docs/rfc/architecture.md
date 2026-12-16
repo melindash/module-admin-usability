@@ -2,7 +2,7 @@
 
 ## One project, eight modules
 
-**Dependency graph.** Arrows run from a prerequisite to the module that needs it. The teal dots identify three consumers of a shared PHP library. Each feature has its own module. The root Composer metapackage requires Categories and Bulk Edit and registers no Magento module.
+**Dependency graph.** Arrows run from a prerequisite to the module that needs it. The teal dots identify three consumers of a shared PHP library. Each feature has its own module.
 
 ![Core supports Navigation, Forms, Grids and Categories. Drafts needs Forms. Quick Look and Bulk Edit each need Grids. Categories, Quick Look and Bulk Edit share catalog services.](dependencies.svg)
 

@@ -24,7 +24,7 @@ Create the list when the feature mounts. Each instance captures its owner at cre
 
 Use stable identifiers only. Keep customer data, record values, signed URLs and session keys out of preferences. Browser storage is local to the origin and accessible to scripts on that origin. Enforce authorization on the server.
 
-The standard key is `mageos.admin.<scope>.<name>`. Consumers with an existing key format may supply a function of the scope instead of a name. Menu favorites retain `admin.menu.favorites.<scope>`. Core maps the original `MageOS_AdminUsability/js/personal-list` path to this helper for existing consumers.
+Preference lists use `mageos.admin.<scope>.<name>`, including `mageos.admin.<scope>.menu.favorites`.
 
 ## Editor lifecycle
 
