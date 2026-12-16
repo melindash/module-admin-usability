@@ -2,7 +2,7 @@
 
 ## Start with a reviewable pilot
 
-**Work in parallel.** Begin the pilot in the existing repository while arranging transfer to Mage-OS. Keep the reference build available for comparison. Collect feedback through issues and pull requests as work progresses. The checks below apply to shipping each phase.
+**Work in parallel.** Begin the pilot in the existing repository while arranging transfer to Mage-OS. Keep the reference build available for comparison. Collect feedback through issues and pull requests as work progresses. The checks below apply to shipping each phase. The current Forms package already includes layout and undo. Drafts is available separately for testing and can stay out of the pilot.
 
 | Phase | Candidate scope | Evidence needed before promotion |
 | --- | --- | --- |

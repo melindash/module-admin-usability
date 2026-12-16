@@ -1,0 +1,297 @@
+// /**
+//  * Copyright © Mage-OS. All rights reserved.
+//  * See COPYING.txt for license details.
+//  */
+
+.page-actions .mageos-tool-button,
+.admin__field .product-field-star,
+.mageos-field-finder .finder-star,
+.mageos-field-tools button {
+    background: transparent;
+    border: 0;
+    border-radius: .4rem;
+    box-shadow: none;
+    color: @color-mageos-dark;
+    font-size: 1.6rem;
+    font-weight: @font-weight__regular;
+    margin: 0;
+    min-width: 3.2rem;
+    padding: .65rem;
+
+    &:enabled:hover,
+    &:focus-visible {
+        background: fade(@color-mageos-purple, 9%);
+        color: @color-mageos-purple;
+    }
+
+    &:focus-visible {
+        outline: 2px solid @color-mageos-purple;
+    }
+}
+
+.page-actions .mageos-tool-button {
+    font-size: 1.9rem;
+    margin-inline-end: .5rem;
+    min-width: 3.8rem;
+    vertical-align: middle;
+}
+
+.admin__field .product-field-star {
+    color: @color-mageos-gray;
+    font-size: 1.8rem;
+    line-height: 1;
+    margin: -.5rem .3rem;
+    min-width: 2.6rem;
+    padding: .4rem;
+}
+
+// Keep label positions stable and leave the button in the keyboard tab order.
+@media (hover: hover) and (pointer: fine) {
+    .admin__field-label:not(:hover) > .product-field-star:not(:focus-visible) {
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
+.admin__field .product-field-star[aria-pressed='true'],
+.mageos-field-finder .finder-star[aria-pressed='true'],
+.mageos-field-tools .remove-star,
+.page-actions .mageos-favorites-toggle {
+    color: @color-mageos-purple;
+}
+
+.mageos-field-finder .finder-star {
+    align-self: flex-start;
+    font-size: 1.4rem;
+    margin: -1rem 1.3rem .5rem;
+    overflow-wrap: anywhere;
+    text-align: start;
+}
+
+.mageos-field-tools {
+    background: @color-white;
+    border: 1px solid @color-mageos-stroke;
+    border-radius: .8rem;
+    box-shadow: 0 1rem 4rem fade(@color-mageos-dark, 20%);
+    box-sizing: border-box;
+    color: @color-mageos-dark;
+    margin: 0;
+    max-height: 70vh;
+    max-width: calc(~'100vw - 16px');
+    padding: 0;
+    width: 500px;
+
+    &::backdrop {
+        background: fade(@color-mageos-dark, 12%);
+    }
+
+    header,
+    li {
+        align-items: center;
+        display: flex;
+        gap: .6rem;
+        justify-content: space-between;
+        margin: 0;
+        padding: .5rem 1.2rem;
+    }
+
+    header {
+        background: @color-mageos-offwhite;
+        border-bottom: 1px solid @color-mageos-stroke;
+
+        h2 {
+            font-size: 1.7rem;
+            font-weight: @font-weight__semibold;
+            margin: 0;
+        }
+
+        button {
+            font-size: 2.2rem;
+        }
+    }
+
+    ul {
+        list-style: none;
+        margin: 0;
+        max-height: 49vh;
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: .5rem 0;
+    }
+
+    li + li {
+        border-top: 1px solid @color-mageos-offwhite;
+    }
+
+    button {
+        flex-shrink: 0;
+
+        &:disabled {
+            opacity: .3;
+        }
+    }
+
+    .tool-link {
+        flex: 1;
+        font-size: 1.4rem;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        text-align: start;
+    }
+
+    small {
+        color: @color-mageos-gray;
+        display: block;
+        font-size: 1.2rem;
+        margin-top: .4rem;
+    }
+
+    .field-tools-status:not(:empty) {
+        padding: 1rem 1.8rem;
+    }
+}
+
+.page-actions .mageos-tool-button.mageos-changes-toggle {
+    background: fade(@color-mageos-purple, 8%);
+    color: @color-mageos-purple;
+    font-size: 1.4rem;
+    font-weight: @font-weight__semibold;
+    padding: .9rem;
+}
+
+.page-actions .mageos-tool-button[hidden] {
+    display: none;
+}
+
+.mageos-field-tools {
+    .field-comparison {
+        display: block;
+        margin-top: .6rem;
+        max-height: 12rem;
+        overflow: auto;
+        white-space: pre-wrap;
+    }
+
+    .field-comparison[hidden] {
+        display: none;
+    }
+
+    .compare-field {
+        font-size: 1.4rem;
+    }
+
+    del {
+        color: @color-mageos-gray;
+    }
+
+    ins,
+    .undo-field {
+        color: @color-mageos-purple;
+        font-weight: @font-weight__semibold;
+        text-decoration: none;
+    }
+
+    footer {
+        background: @color-mageos-offwhite;
+        color: @color-mageos-gray;
+        font-size: 1.3rem;
+        padding: 1.2rem 1.8rem;
+    }
+}
+
+.page-actions .mageos-tool-button.mageos-layout-toggle {
+    font-size: 1.4rem;
+    font-weight: @font-weight__semibold;
+    padding: .9rem;
+}
+
+.mageos-field-tools.mageos-layout {
+    p {
+        color: @color-mageos-gray;
+        font-size: 1.3rem;
+        margin: 1.3rem 1.8rem .5rem;
+    }
+
+    .layout-field {
+        flex: 1;
+        padding: .5rem;
+    }
+
+    label,
+    footer {
+        align-items: center;
+        display: flex;
+        gap: 1rem;
+    }
+
+    label {
+        cursor: pointer;
+        flex: 1;
+        font-size: 1.4rem;
+        padding: .5rem;
+
+        input {
+            accent-color: @color-mageos-purple;
+            height: 1.6rem;
+            margin: 0;
+            min-width: 1.6rem;
+        }
+    }
+
+    footer {
+        justify-content: space-between;
+        padding: .8rem 1.2rem;
+
+        button {
+            color: @color-mageos-purple;
+            font-size: 1.4rem;
+            font-weight: @font-weight__semibold;
+        }
+    }
+}
+
+.mageos-compact-form .entry-edit.form-inline > .fieldset-wrapper,
+.mageos-compact-form .entry-edit.form-inline > [data-area-active] > .fieldset-wrapper {
+    > .fieldset-wrapper-title {
+        padding-bottom: 1.2rem;
+        padding-top: 1.2rem;
+    }
+
+    > .admin__fieldset-wrapper-content > .admin__fieldset {
+        padding-bottom: 1.4rem;
+        padding-top: 1.4rem;
+
+        > .admin__field {
+            margin-bottom: 1.2rem;
+        }
+    }
+}
+
+.page-actions .mageos-customer-tools {
+    align-items: center;
+    clear: both;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    justify-content: flex-end;
+    padding-top: .8rem;
+
+    > button,
+    .mageos-product-errors {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
+    .mageos-find-field {
+        background: transparent;
+        border: none;
+        color: @color-mageos-dark;
+        font-size: 1.4rem;
+        padding: .9rem;
+
+        &:hover,
+        &:focus-visible {
+            background: fade(@color-mageos-purple, 9%);
+        }
+    }
+}

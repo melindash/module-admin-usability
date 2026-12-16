@@ -14,7 +14,7 @@ The proposed workflow keeps the person in one tab. They search by name, check th
 
 ### The first deliverable
 
-Start with **Go to**, menu favorites, recently edited records, **Find a field**, favorite fields and validation navigation. Extract these tools so reviewers can try the pilot without enabling shortcut writes or storing recovery copies. Verify that form favorites still work when menu search is absent.
+Start with **Go to**, menu favorites, recently edited records, **Find a field**, favorite fields and validation navigation. Install Core, Navigation and Forms to try the pilot without enabling shortcut writes or storing recovery copies. Verify that form favorites still work when menu search is absent.
 
 | Proposed step | What to verify |
 | --- | --- |
@@ -23,7 +23,7 @@ Start with **Go to**, menu favorites, recently edited records, **Find a field**,
 | 3. Editing | Can people safely make and verify single and bulk changes? |
 | 4. Recovery | Is temporary storage acceptable under an explicit merchant policy? |
 
-**Available today.** [Reference implementation at f6f3cf8](https://github.com/melindash/module-admin-usability/tree/f6f3cf8fec689906bdfc0a172136451e6d9dc95a) is one optional module. It includes all four groups. Independent packages, feature switches, distribution inclusion and performance targets remain proposals. No release or official sponsorship is assumed.
+**Available today.** [Reference implementation at f6f3cf8](https://github.com/melindash/module-admin-usability/tree/f6f3cf8fec689906bdfc0a172136451e6d9dc95a) is one optional module. It includes all four groups. The [current checkout](../../README.md) separates Core, Navigation, Forms and optional Drafts. The remaining extractions, feature switches, distribution inclusion and performance targets remain proposals. No release or official sponsorship is assumed.
 
 ## How Mage-OS could ship it
 

@@ -1,6 +1,6 @@
 {
     "name": "mage-os/module-admin-usability",
-    "description": "Category switching, form tools, grid review and focused editing for Mage-OS",
+    "description": "Category switching, grid review and focused editing for Mage-OS",
     "type": "magento2-module",
     "license": [
         "OSL-3.0",

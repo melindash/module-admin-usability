@@ -26,8 +26,8 @@ Refresh generated code and admin static content for your deployment. To remove t
 - Menu search uses accessible links in the rendered admin menu. Favorites store only menu identifiers in this browser under the existing per-admin key. Blocked storage limits changes to the current page.
 - Core sends successful single-record saves to the Navigation listener. The admin session keeps the ten most recent distinct record identifiers with their type and store view. Reopening a record or running a bulk update leaves this list unchanged.
 - The dialog requests `adminnavigation/recent/index` on demand. The controller checks the admin session. Link generation checks current permissions before loading each record and skips missing records and unavailable store views. The response contains current titles and signed edit URLs. Customer results omit email addresses.
-- Product grid and CMS Quick Look saves appear when Admin Usability is enabled. Field favorites, category search and draft recovery belong to that separate module.
+- Product grid and CMS Quick Look saves appear when Admin Usability is enabled. Admin Usability also provides category search. Forms owns field favorites and Drafts adds recovery.
 
 ## Verify
 
-Test a full customer save with only Core and Navigation enabled. Confirm that the entry reopens the saved customer and that an admin without customer access cannot resolve it. Enable Admin Usability to test grid edits, then disable Navigation and verify that field favorites and recovery still work.
+Test a full customer save with only Core and Navigation enabled. Confirm that the entry reopens the saved customer and that an admin without customer access cannot resolve it. Enable Admin Usability to test grid edits, then enable Forms and Drafts. Disable Navigation and verify that field favorites and recovery still work.

@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Mage-OS. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="MageOS\AdminExperienceCore\Model\EditorSaves">
+        <arguments>
+            <argument name="listeners" xsi:type="array">
+                <item name="editor_drafts" xsi:type="object">MageOS\AdminDrafts\Model\EditorDrafts\Proxy</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="MageOS\AdminForms\ViewModel\FindFieldButton">
+        <plugin name="mageos_admin_drafts_settings" type="MageOS\AdminDrafts\Plugin\DraftSettings"/>
+    </type>
+</config>

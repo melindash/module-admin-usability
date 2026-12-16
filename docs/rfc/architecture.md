@@ -2,7 +2,7 @@
 
 ## One project, eight modules
 
-**Proposed dependency graph.** Arrows run from a prerequisite to the module that needs it. The teal dots identify three consumers of a shared PHP library. Core and Navigation are separate modules. The remaining package names are provisional.
+**Proposed dependency graph.** Arrows run from a prerequisite to the module that needs it. The teal dots identify three consumers of a shared PHP library. Core, Navigation, Forms and Drafts are separate modules. The remaining package names are provisional.
 
 ![Core supports Navigation, Forms, Grids and Categories. Drafts needs Forms. Quick Look and Bulk Edit each need Grids. Categories, Quick Look and Bulk Edit share catalog services.](dependencies.svg)
 
@@ -15,7 +15,7 @@
 | `MageOS_AdminCategories` | Editor fragments, search UI, history and deferred product list | Core + catalog library |
 | `MageOS_AdminQuickLook` | Record preview, single edits, product cells and Save and Next | Grids + catalog library |
 | `MageOS_AdminBulkEdit` | Selection, permission checks, previews and apply endpoints | Grids + catalog library |
-| `MageOS_AdminDrafts` | Leave warnings, recovery, expiry notice and CMS adapters | Forms |
+| `MageOS_AdminDrafts` | Leave warnings, recovery, expiry notice and CMS adapters | Core + Forms |
 
 The shared catalog library would hold PHP services for category lookup, assignment rules and product scope. It would register no Magento module, routes, UI or observers. This keeps the category switcher optional for merchants who use product editing. Measure the cost of maintaining a separate package during extraction.
 
@@ -26,7 +26,7 @@ The [reference tree](https://github.com/melindash/module-admin-usability/tree/f6
 | Reference coupling | Boundary and acceptance test |
 | --- | --- |
 | `personal-list.js` reads the user ID from the menu shortcuts element. | Extracted into Core. Keep existing per-admin keys. Remove the menu block and verify favorites survive reload without crossing accounts. |
-| `FindFieldButton.php` loads draft metadata. `form/editor.js` imports the draft code. | Core provides a shared lifecycle. A separate plugin contributes draft settings and an initializer. Without that plugin, field search needs no draft read or import. |
+| `FindFieldButton.php` loads draft metadata. `form/editor.js` imports the draft code. | Forms owns the toolbar and uses the Core lifecycle. A Drafts plugin adds recovery settings and a second initializer. With Drafts absent, check all five editors for field search and zero draft requests or imports. |
 | `RememberEdit.php` both records history and clears recovery copies. Product QuickEdit calls RecentEdits. | Navigation owns history. Core notifies history and recovery independently. Verify that failed saves preserve drafts and inline saves never clear them. Test each listener alone. |
 | `category-editor.js` cleans the finder button and signals draft discard. | The switcher now disposes registered toolbar contributors after validating the response. Check that a cancelled switch or failed fetch preserves the editor. |
 | `grid/columns/quick-look.js` owns pinning, bulk callbacks and keyboard movement. `return-position.js` looks for the eye button. | Move row identity, focus and action registration to Grids. Use an ordinary row link as the fallback. Test Bulk Edit with Quick Look removed and the reverse. |

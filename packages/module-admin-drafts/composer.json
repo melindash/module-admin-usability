@@ -1,0 +1,34 @@
+{
+    "name": "mage-os/module-admin-drafts",
+    "description": "Optional encrypted draft recovery for Mage-OS admin forms",
+    "type": "magento2-module",
+    "license": [
+        "OSL-3.0",
+        "AFL-3.0"
+    ],
+    "require": {
+        "php": "^8.3",
+        "mage-os/module-admin-experience-core": "^1.0",
+        "mage-os/module-admin-forms": "^1.0",
+        "magento/framework": "^103.0",
+        "magento/module-backend": "^102.0",
+        "magento/module-catalog": "^104.0",
+        "magento/module-cms": "^104.0",
+        "magento/module-customer": "^103.0",
+        "magento/module-store": "^101.0",
+        "magento/module-ui": "^101.0"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "MageOS\\AdminDrafts\\": ""
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}

@@ -7,13 +7,6 @@
 -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
-    <type name="MageOS\AdminExperienceCore\Model\EditorSaves">
-        <arguments>
-            <argument name="listeners" xsi:type="array">
-                <item name="editor_drafts" xsi:type="object">MageOS\AdminUsability\Model\EditorDrafts\Proxy</item>
-            </argument>
-        </arguments>
-    </type>
     <type name="Magento\Catalog\Block\Adminhtml\Category\AbstractCategory">
         <plugin name="mageos_admin_usability_StoreRoot" type="MageOS\AdminUsability\Plugin\StoreRoot"/>
     </type>
@@ -35,27 +28,4 @@
     <type name="Magento\Catalog\Ui\Component\Product\MassAction">
         <plugin name="mageos_admin_usability_ProductMassAction" type="MageOS\AdminUsability\Plugin\ProductMassAction"/>
     </type>
-    <type name="MageOS\AdminUsability\ViewModel\FindFieldButton">
-        <plugin name="mageos_admin_usability_draft_settings" type="MageOS\AdminUsability\Plugin\DraftSettings"/>
-    </type>
-    <virtualType name="MageOS\AdminUsability\ViewModel\CategoryFieldButton" type="MageOS\AdminUsability\ViewModel\FindFieldButton">
-        <arguments>
-            <argument name="form" xsi:type="string">category_form.category_form</argument>
-        </arguments>
-    </virtualType>
-    <virtualType name="MageOS\AdminUsability\ViewModel\CustomerFieldButton" type="MageOS\AdminUsability\ViewModel\FindFieldButton">
-        <arguments>
-            <argument name="form" xsi:type="string">customer_form.areas</argument>
-        </arguments>
-    </virtualType>
-    <virtualType name="MageOS\AdminUsability\ViewModel\PageFieldButton" type="MageOS\AdminUsability\ViewModel\FindFieldButton">
-        <arguments>
-            <argument name="form" xsi:type="string">cms_page_form.cms_page_form</argument>
-        </arguments>
-    </virtualType>
-    <virtualType name="MageOS\AdminUsability\ViewModel\BlockFieldButton" type="MageOS\AdminUsability\ViewModel\FindFieldButton">
-        <arguments>
-            <argument name="form" xsi:type="string">cms_block_form.cms_block_form</argument>
-        </arguments>
-    </virtualType>
 </config>

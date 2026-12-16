@@ -1,37 +1,43 @@
 # Mage-OS Admin Experience
 
-Choose the admin tools you need. Both feature modules use Admin Experience Core and can run independently of each other. They use the bundled backend theme and existing Magento permissions. They add no database tables or storefront components.
+Choose the admin tools you need. Navigation, Forms and Admin Usability each work with Admin Experience Core alone. Add Drafts to Forms if you want recovery copies. All modules use the bundled backend theme and existing Magento permissions. They add no database tables or storefront components.
 
 | Module | Features | Directory |
 | --- | --- | --- |
 | [`MageOS_AdminExperienceCore`](packages/module-admin-experience-core/README.md) | Shared preferences, editor lifecycle and save notifications | `packages/module-admin-experience-core` |
 | [`MageOS_AdminNavigation`](packages/module-admin-navigation/README.md) | Go to, menu favorites and recently edited records | `packages/module-admin-navigation` |
-| `MageOS_AdminUsability` | Category switching, form tools, grid editing and draft recovery | Repository root |
+| [`MageOS_AdminForms`](packages/module-admin-forms/README.md) | Find a field, field favorites, layout, undo and validation navigation | `packages/module-admin-forms` |
+| [`MageOS_AdminDrafts`](packages/module-admin-drafts/README.md) | Optional encrypted recovery for Forms, including CMS content | `packages/module-admin-drafts` |
+| `MageOS_AdminUsability` | Category switching, grid tools, Quick Look and bulk editing | Repository root |
 
 [Read the Admin Experience plan](docs/rfc/README.md) for the remaining extractions and rollout criteria.
 
 ## Install
 
-**Upgrading an existing installation?** Add and enable `MageOS_AdminNavigation` to retain Go to and Recently edited. Existing menu favorites and session history use the same keys. Save work and resolve drafts before clearing caches. See [upgrade checks](#upgrade-checks).
+**Upgrading an existing installation?** Save work and resolve drafts before clearing caches. To keep all previous features, enable Forms and Drafts alongside Core, Navigation and Admin Usability. Existing preference and recovery keys stay the same. See [upgrade checks](#upgrade-checks).
 
-The commands below install all three modules. For a smaller installation, omit the unwanted feature module from the copy, Composer and enable steps. Keep Core in either configuration.
+The commands below install all five modules. For the navigation and forms pilot, select only Core, Navigation and Forms in each step. This keeps recovery storage and grid editing disabled. To try just the field tools, follow the [Forms installation guide](packages/module-admin-forms/README.md).
 
-**Manual install.** Copy each directory into its own module root under `app/code/MageOS/`. Use `AdminExperienceCore`, `AdminNavigation` and `AdminUsability` as the directory names. Exclude `packages/` and `.git/` when copying the root module.
+**Manual install.** Copy each directory into its own module root under `app/code/MageOS/`. Use the module name without the `MageOS_` prefix as the directory name, for example `app/code/MageOS/AdminForms`. Exclude `packages/` and `.git/` when copying the root module.
 
 **Composer development install.** Until the packages are separately published, use path repositories pointing to the same checkout of `main`. A single root VCS entry cannot resolve the nested packages. For a checkout next to the application, run these commands from the application root.
 
 ```sh
 composer config repositories.admin-core path ../module-admin-usability/packages/module-admin-experience-core
 composer config repositories.admin-navigation path ../module-admin-usability/packages/module-admin-navigation
+composer config repositories.admin-forms path ../module-admin-usability/packages/module-admin-forms
+composer config repositories.admin-drafts path ../module-admin-usability/packages/module-admin-drafts
 composer config repositories.admin-usability path ../module-admin-usability
 composer require 'mage-os/module-admin-experience-core:^1.0@dev' \
+    'mage-os/module-admin-forms:^1.0@dev' 'mage-os/module-admin-drafts:dev-main' \
     'mage-os/module-admin-navigation:dev-main' 'mage-os/module-admin-usability:dev-main'
 ```
 
 For either method, enable the selected modules from the application root.
 
 ```sh
-bin/magento module:enable MageOS_AdminExperienceCore MageOS_AdminNavigation MageOS_AdminUsability
+bin/magento module:enable MageOS_AdminExperienceCore MageOS_AdminNavigation \
+    MageOS_AdminForms MageOS_AdminDrafts MageOS_AdminUsability
 bin/magento setup:upgrade
 bin/magento cache:clean
 ```
@@ -41,7 +47,8 @@ For production deployments, compile dependencies and deploy admin static content
 ## Use
 
 - With Navigation enabled, press Ctrl+K or Command+K to search accessible menu entries and mark favorites.
-- In Categories, search by name or ID, revisit recent categories, and navigate within the same tab. Products in Category loads when opened. The editor asks before discarding a draft.
+- With Forms enabled, press Alt+Shift+F or Option+Shift+F to find a field. Add Drafts to recover interrupted edits.
+- In Categories, search by name or ID, revisit recent categories, and navigate within the same tab. Products in Category loads when opened. The editor asks before discarding unsaved changes.
 - In Products, click Name, Price, Visibility or Status to edit a cell. You can also use the keyboard to move between and edit products on the current page.
 - Open Quick Look with the eye icon. Products, CMS pages and CMS blocks support focused edits and Save and Next on the current page. Customers, orders, invoices, shipments and credit memos are read-only in Quick Look.
 - Use Columns to choose a pinned column or None. The filters panel offers field search and shortcuts on larger grids. Full record links restore grid position when the same row is still present in the saved view.
@@ -56,7 +63,7 @@ The list remembers up to ten distinct saved products, categories, customers, CMS
 
 ### Form tools
 
-The following editors support **Find a field**, **★** favorites, **Layout**, unsaved changes with per-field undo, draft recovery and validation navigation. Preferences are separate for each type of form.
+`MageOS_AdminForms` adds **Find a field**, **★** favorites, **Layout**, unsaved changes with per-field undo and validation navigation to the following editors. Preferences are separate for each type of form. Undo works within the current form even when recovery is disabled.
 
 | Editor | Try this | Layout options |
 | --- | --- | --- |
@@ -66,7 +73,7 @@ The following editors support **Find a field**, **★** favorites, **Layout**, u
 | CMS pages | Search for Content to focus the editor, or URL Key to open SEO. | Reorder sections and choose which ones open. |
 | CMS blocks | Jump to Identifier or Content. | Reorder the standard fields above the content editor. |
 
-The customer tools sit below the account actions. Separate address dialogs, embedded grids and tabs supplied as HTML keep their native controls. On CMS forms, use **Find a field** to open Content. Its editor handles undo, and [draft recovery](#recover-cms-content) includes the content itself.
+The customer tools sit below the account actions. Separate address dialogs, embedded grids and tabs supplied as HTML keep their native controls. On CMS forms, use **Find a field** to open Content. Its editor handles undo, and the optional [Drafts module](#recover-cms-content) can back up the content itself.
 
 ### Find a field
 
@@ -140,7 +147,7 @@ The count covers visible, editable standard text, email, number, textarea, selec
 
 ### Recover an interrupted edit
 
-The editor backs up supported changes after a short pause in typing. If you refresh the page, close the tab or lose your session, sign in with the same admin account and reopen the record in the same store view. For a new record, reopen the same creation form with the same parent category or product type and attribute set.
+With `MageOS_AdminDrafts` enabled, the editor backs up supported changes after a short pause in typing. If you refresh the page, close the tab or lose your session, sign in with the same admin account and reopen the record in the same store view. For a new record, reopen the same creation form with the same parent category or product type and attribute set.
 
 1. Choose **Review draft** below the toolbar. Backups pause while a previous draft is waiting for review.
 2. Compare the values on the form with the draft. On a customer account, choose **Compare** to reveal a value. Fields that changed since the draft, already match it or are no longer editable are skipped.
@@ -271,11 +278,13 @@ Only changed fields are submitted. The server checks product access, locked attr
 
 ## Disable
 
-Save work before disabling modules or clearing the cache. Run `bin/magento module:disable MageOS_AdminNavigation` to remove menu tools, or `bin/magento module:disable MageOS_AdminUsability` to remove the other tools. Clear the application cache and rebuild generated assets as appropriate for the deployment. Reload open admin tabs. Disable `MageOS_AdminExperienceCore` last if no remaining modules need it. Disabling the modules leaves saved records intact. Grid preferences may remain in admin bookmarks, favorites and layouts in browser storage and recent records in the admin session.
+Save work before disabling modules or clearing the cache. Run `bin/magento module:disable MageOS_AdminDrafts` to stop backups and remove recovery while retaining the field tools. Disable Drafts before disabling Forms. Navigation and Admin Usability can each be disabled independently. Clear the application cache and rebuild generated assets as appropriate for the deployment. Reload open admin tabs. Disable `MageOS_AdminExperienceCore` last if no remaining modules need it. Disabling the modules leaves saved records intact. Grid preferences may remain in admin bookmarks, favorites and layouts in browser storage and recent records in the admin session.
 
 ## Upgrade checks
 
-Use matching revisions of Core and the selected features. Replace each module directory cleanly during manual upgrades. Copying over an older release can leave the old header layout, recent edits controller, models, templates and save observer in place. Remove any earlier direct Magento source edits before enabling these modules.
+Use matching revisions of Core and the selected features. Replace each module directory cleanly during manual upgrades. Copying over an older release can leave stale UI components, form scripts, layouts, controllers and observers in place. Remove any earlier direct Magento source edits before enabling these modules.
+
+Forms owns the five form toolbar buttons and `MageOS_AdminForms/js/form/editor`. Drafts owns the second initializer, CMS adapter, save listener and `admindrafts/draft/index` endpoint. Update custom references to the old `MageOS_AdminUsability/js/form/` assets and `adminusability/draft/index` URL. Obtain the new signed URL from the server.
 
 Navigation owns the header layout and the signed `adminnavigation/recent/index` route. Update any customizations that reference `adminusability/recent/index` or the old menu template and JavaScript paths. Recompile dependency injection, redeploy admin static assets and reload open admin tabs.
 
@@ -290,9 +299,10 @@ Run the unit suites from a development checkout where the selected modules are a
 ```sh
 vendor/bin/phpunit -c dev/tests/unit/phpunit.xml.dist --no-extensions \
     app/code/MageOS/AdminExperienceCore/Test/Unit app/code/MageOS/AdminNavigation/Test/Unit \
+    app/code/MageOS/AdminForms/Test/Unit app/code/MageOS/AdminDrafts/Test/Unit \
     app/code/MageOS/AdminUsability/Test/Unit
 ```
 
 For Composer installations, use the installed package paths. Run each module’s `Test/Js` Jasmine specs with the admin RequireJS configuration in an isolated document without a live menu or admin context. Verify that form preferences survive a reload with Navigation disabled. Check that another signed-in administrator sees only their own favorites.
 
-When upgrading, verify draft recovery after a refresh, a failed save and a concurrent edit. Test CMS rich text, HTML source and a nested Page Builder layout. Edit the restored layout again and confirm that a successful save clears the recovery copy. Test field search on new and existing products, inherited values and advanced pricing. Test favorite fields across in-place category switches, customer tab activation and Compare, and CMS editor focus after changing the layout. Test an invalid save with multiple fields, then correct them and check the count and focus. Check same-tab category switching, browser history, dirty forms, product assignment loading, store-specific product edits and concurrent edits. Verify Quick Look permissions and CMS design settings. Repeat with the module disabled to check the standard admin.
+With only Core and Forms, check all five editors for one toolbar, working field search and no draft requests. Enable Drafts and verify recovery after a refresh, a failed save and a concurrent edit. Test CMS rich text, HTML source and a nested Page Builder layout. Edit the restored layout again and confirm that a successful save clears the recovery copy. Test field search on new and existing products, inherited values and advanced pricing. Test favorite fields across in-place category switches, customer tab activation and Compare, and CMS editor focus after changing the layout. Test an invalid save with multiple fields, then correct them and check the count and focus. Check same-tab category switching, browser history, dirty forms, product assignment loading, store-specific product edits and concurrent edits. Verify Quick Look permissions and CMS design settings. Repeat with the module disabled to check the standard admin.
