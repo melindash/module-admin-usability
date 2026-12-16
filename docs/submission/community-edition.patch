@@ -1,0 +1,12 @@
+--- a/resource/composer-templates/mage-os/product-community-edition/dependencies-template.json
++++ b/resource/composer-templates/mage-os/product-community-edition/dependencies-template.json
+@@ -7,6 +7,9 @@
+     "elgentos/magento2-varnish-extended": "2.0.7",
+     "mage-os/inventory-metapackage": "https://github.com/mage-os/mageos-inventory.git",
+     "mage-os/module-admin-activity-log": "https://github.com/mage-os/module-admin-activity-log.git",
++    "mage-os/module-admin-experience-core": "https://github.com/mage-os/module-admin-usability.git",
++    "mage-os/module-admin-forms": "https://github.com/mage-os/module-admin-usability.git",
++    "mage-os/module-admin-navigation": "https://github.com/mage-os/module-admin-usability.git",
+     "mage-os/module-aeo": "https://github.com/mage-os/module-aeo.git",
+     "mage-os/module-automatic-translation": "https://github.com/mage-os/module-automatic-translation.git",
+     "mage-os/module-extension-directory": "https://github.com/mage-os/directory.git",

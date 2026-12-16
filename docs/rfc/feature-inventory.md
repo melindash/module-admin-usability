@@ -2,7 +2,7 @@
 
 ## 1 · Reach the right field
 
-**Status key.** Every capability below exists in the [single reference module](https://github.com/melindash/module-admin-usability/tree/f6f3cf8fec689906bdfc0a172136451e6d9dc95a). The numbers indicate proposed rollout order. The limits describe the current implementation. The current checkout supports independent installation. Acceptance for distribution is still pending.
+**Status key.** The [current packages](../../README.md) implement these capabilities. The numbers indicate proposed rollout order. Acceptance for distribution is pending.
 
 ![Find a field lists matching product fields, their attribute codes and their sections.](../screenshots/find-a-field.png)
 
@@ -58,7 +58,7 @@
 | CMS body recovery | Compare inert HTML and restore the whole main Content field in rich text, HTML source or Page Builder. Apply open settings and wait for rendering and backup. Uploads are excluded. |
 | Private copies | Encrypted server cache, up to 24 hours. Eviction can end recovery earlier. Customer drafts cover names and email only. Review retention and access before any rollout. |
 
-**Evidence at the reference revision.** Local runs passed 123 PHP unit tests and 96 JavaScript specs. Browser checks included recovery in all five editors, failed validation, fresh login, rich text, an 81 KB HTML draft, and restoring, editing and saving a nested Page Builder layout.
+**Verification.** See the [pilot test results](../submission/pilot.md#verification) for automated coverage and release checks still needed.
 
 **Still unverified.** The full release matrix, merchant productivity gains, M137 compatibility, independent accessibility review and production-scale performance remain open. The screenshots use test data. They illustrate workflows rather than performance results.
 

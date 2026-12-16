@@ -2,12 +2,12 @@
 
 ## What would count as an improvement?
 
-**Study proposal.** The reference build has passed functional checks. We have no controlled evidence yet of task-time savings or a reduction in errors. Agree on the following thresholds before collecting comparative data.
+**Study proposal.** We have no controlled evidence yet of task-time savings or a reduction in errors. Agree on the following thresholds before collecting comparative data.
 
 ### Compare two configurations
 
 - **A · Baseline.** A clean, supported Mage-OS Community Edition installation with the suite absent. Use the best native workflow available, including existing mass actions and browser shortcuts.
-- **B · Candidate.** The same release, data snapshot, roles, theme, browser, host and cache conditions with only the proposed phase and its dependencies enabled. Record the exact Git SHA, package versions, feature flags and patches for both. The current single module can support a rehearsal only.
+- **B · Candidate.** The same release, data snapshot, roles, theme, browser, host and cache conditions with only the proposed phase and its dependencies enabled. Record the exact Git SHA, package versions, feature flags and patches for both.
 - **C · Disabled check.** Install the candidate and disable the feature. Compare with A for missing native actions, UI errors, unexpected requests, residual writes and load regressions.
 
 ### Proposed decision criteria

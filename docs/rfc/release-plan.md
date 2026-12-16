@@ -2,7 +2,7 @@
 
 ## Start with a reviewable pilot
 
-**Work in parallel.** Begin the pilot in the existing repository while arranging transfer to Mage-OS. Keep the reference build available for comparison. Collect feedback through issues and pull requests as work progresses. The checks below apply to shipping each phase. The current Forms package already includes layout and undo. Drafts is available separately for testing and can stay out of the pilot.
+**Work in parallel.** Begin the pilot in the existing repository while arranging transfer to Mage-OS. Use the same Mage-OS build without the suite as a baseline. Collect feedback through issues and pull requests as work progresses. The checks below apply to shipping each phase. The current Forms package already includes layout and undo. Drafts is available separately for testing and can stay out of the pilot.
 
 | Phase | Candidate scope | Evidence needed before promotion |
 | --- | --- | --- |
@@ -21,7 +21,7 @@
 ## From source to a distribution build
 
 1. **Develop in one repository.** Give each component tests, Composer metadata and a changelog. Each Magento module owns its registration and configuration. Declare versioned dependencies explicitly. Confirm publishing rights under `mage-os` before releasing packages.
-2. **Prove publication works.** Generate separately installable packages with reproducible tags and distribution archives. Test them in a clean Composer project without path repositories. If the project needs one Git URL per package, publish split repositories or adopt the maintainers' preferred workflow. Do not point multiple package definitions at a single manifest.
+2. **Prove publication works.** Follow the [archive build guide](../packaging.md) for the selected tag. Test them in a clean Composer project without path repositories. If the project needs one Git URL per package, publish split repositories or adopt the maintainers' preferred workflow. Do not point multiple package definitions at a single manifest.
 3. **Submit focused changes.** Link related issues and include a compatibility matrix. Provide one focused change per pull request, with tests, screenshots, release notes and applicable DevDocs changes. Propose an upstream-derived code change only if a necessary extension point is missing. Keep core naming and target `main` for any such change.
 4. **Request distribution inclusion.** After independent package acceptance, propose the approved package entries in the [Community Edition product dependency template](https://github.com/mage-os/generate-mirror-repo-js/blob/c648016eb58d72d2ae3b222ca473aaccbb18d289/resource/composer-templates/mage-os/product-community-edition/dependencies-template.json). Coordinate [tag resolution and pins](https://github.com/mage-os/generate-mirror-repo-js/blob/c648016eb58d72d2ae3b222ca473aaccbb18d289/src/build-config/mage-os-release-refs/README.md) with the release team. Test an actual generated build. Leave the merchant's project template and minimal edition unchanged.
 5. **Pilot the release candidate.** Have a second team run fresh install, upgrade, disable and rollback rehearsals. Publish measured outcomes, known conflicts and support contacts. Defer a failing package and its dependents without delaying unrelated packages.

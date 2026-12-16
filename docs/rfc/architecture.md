@@ -19,17 +19,15 @@
 
 The [Admin Catalog library](../../packages/admin-catalog/README.md) provides PHP services for category lookup, assignment validation and product scope. It registers no Magento module, routes, UI or observers. This keeps the category switcher optional for merchants who use product editing.
 
-## Where the current code needs to change
+## How to verify module independence
 
-The [reference tree](https://github.com/melindash/module-admin-usability/tree/f6f3cf8fec689906bdfc0a172136451e6d9dc95a) registers one module. Folder moves alone would leave runtime dependencies on disabled features. These checks track the extraction of each dependency from that revision.
-
-| Reference coupling | Boundary and acceptance test |
+| Workflow | Boundary and acceptance test |
 | --- | --- |
-| `personal-list.js` reads the user ID from the menu shortcuts element. | Extracted into Core. Keep existing per-admin keys. Remove the menu block and verify favorites survive reload without crossing accounts. |
-| `FindFieldButton.php` loads draft metadata. `form/editor.js` imports the draft code. | Forms owns the toolbar and uses the Core lifecycle. A Drafts plugin adds recovery settings and a second initializer. With Drafts absent, check all five editors for field search and zero draft requests or imports. |
-| `RememberEdit.php` both records history and clears recovery copies. Product QuickEdit calls RecentEdits. | Navigation owns history. Core notifies history and recovery independently. Verify that failed saves preserve drafts and inline saves never clear them. Test each listener alone. |
-| `category-editor.js` cleans the finder button and signals draft discard. | The switcher now disposes registered toolbar contributors after validating the response. Check that a cancelled switch or failed fetch preserves the editor. |
-| `grid/columns/quick-look.js` owns pinning, bulk callbacks and keyboard movement. `return-position.js` looks for the eye button. | Grids owns the actions column, row identity and keyboard movement. Restore focus to the native link or menu when the preview button is absent. Quick Look supplies edit commands and an optional row template. The mass-action menu owns bulk callbacks. Test each workflow with the other removed. |
+| Browser preferences | Core supplies the per-admin scope. Remove the menu block and verify field favorites survive reload without crossing accounts. |
+| Field search | Forms owns the toolbar. Drafts adds recovery settings and an initializer. With Drafts absent, check all five editors for field search and zero draft requests or imports. |
+| Save notifications | Navigation owns history. Core notifies history and recovery independently. Verify that failed saves preserve drafts and inline saves never clear them. Test each listener alone. |
+| Category editor lifecycle | The switcher disposes registered toolbar contributors after validating the response. Check that a cancelled switch or failed fetch preserves the editor. |
+| Grid actions | Grids owns the actions column, row identity and keyboard movement. Restore focus to the native link or menu when Quick Look is absent. Check that Bulk Edit remains available independently. |
 | Category search and assignment code serves three workflows. | Admin Catalog owns shared rules. Quick Look, Bulk Edit and Categories own their endpoints and access checks. Grids supplies the category picker search helper. Test Quick Look without Bulk Edit and bulk edits without Quick Look. |
 | `cms-content.js` imports Page Builder modules on demand. | Keep the adapter in Drafts and load it only when supported. Test CMS with Page Builder absent, active and configured for delayed initialization. |
 

@@ -2,7 +2,7 @@
 
 ## A pilot for everyday admin work
 
-**Implementation plan · 16 December 2026 · Revision 0.2**
+**Implementation plan · 16 December 2026 · Revision 0.3**
 
 **Start with navigation and forms.** Prepare the existing repository for transfer to the Mage-OS organization and test the pilot in parallel. Submit working changes as they become ready. Feedback can inform each phase as development proceeds. There is no RFC waiting period.
 
@@ -23,7 +23,7 @@ Start with **Go to**, menu favorites, recently edited records, **Find a field**,
 | 3. Editing | Can people safely make and verify single and bulk changes? |
 | 4. Recovery | Is temporary storage acceptable under an explicit merchant policy? |
 
-**Available today.** [Reference implementation at f6f3cf8](https://github.com/melindash/module-admin-usability/tree/f6f3cf8fec689906bdfc0a172136451e6d9dc95a) is one optional module. It includes all four groups. The [current checkout](../../README.md) separates Core, Navigation, Forms, optional Drafts, Grids, Quick Look, Bulk Edit, Categories and the shared Admin Catalog library. Feature switches, distribution inclusion and performance targets remain proposals. No release or official sponsorship is assumed.
+**Available today.** The [current checkout](../../README.md) separates Core, Navigation, Forms, optional Drafts, Grids, Quick Look, Bulk Edit, Categories and the shared Admin Catalog library. Feature switches, distribution inclusion and performance targets remain proposals. No release or official sponsorship is assumed.
 
 ## How Mage-OS could ship it
 
@@ -48,9 +48,11 @@ The intended home is `mage-os/module-admin-usability` on GitHub. Transfer the ex
 
 ### Review material
 
+[Community Edition submission and transfer checklist](../submission/README.md)
+
 - [Feature inventory and screenshots](feature-inventory.md) — current scope and limitations.
-- [Architecture and dependency diagram](architecture.md) — responsibilities and extraction work.
+- [Architecture and dependency diagram](architecture.md) — responsibilities and isolation tests.
 - [Benchmark plan](benchmark-plan.md) — study protocol, thresholds and recording sheet.
 - [Integration and release plan](release-plan.md) — acceptance, installation and rollback.
 
-**Extraction progress.** Core now supplies the admin preference scope, editor lifecycle and successful-save notifications. Navigation, Forms and Grids each run with Core alone. Drafts extends Forms. Quick Look and Bulk Edit can be installed independently with Core, Grids and Admin Catalog. Categories runs with Core and Admin Catalog. See the [contribution guidelines](https://github.com/mage-os/mageos-magento2/blob/f1456382a38d222e91c43778f71b2fe5a26fbc81/.github/CONTRIBUTING.md).
+**Package boundaries.** Core supplies the admin preference scope, editor lifecycle and successful-save notifications. Navigation, Forms and Grids each run with Core alone. Drafts extends Forms. Quick Look and Bulk Edit can be installed independently with Core, Grids and Admin Catalog. Categories runs with Core and Admin Catalog. See the [contribution guidelines](https://github.com/mage-os/mageos-magento2/blob/f1456382a38d222e91c43778f71b2fe5a26fbc81/.github/CONTRIBUTING.md).
