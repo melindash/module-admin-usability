@@ -3,12 +3,13 @@
  * See COPYING.txt for license details.
  */
 define([
+    'ko',
     'Magento_Ui/js/grid/columns/actions',
     'mage/translate',
     'uiRegistry',
     '../cell-navigation',
     '../return-position'
-], function (Actions, $t, registry, navigation, position) {
+], function (ko, Actions, $t, registry, navigation, position) {
     'use strict';
 
     return Actions.extend({
@@ -87,10 +88,17 @@ define([
             }.bind(this);
         },
 
+        /** Magento reuses the same action cell when the record at a row index changes. */
         initRow: function (row, element) {
             element.dataset.gridName = this.ns;
-            element.dataset.recordId = row[this.indexField];
-            position.restore(this.ns, element);
+            ko.computed(function () {
+                var record = ko.unwrap(row);
+
+                if (record) {
+                    element.dataset.recordId = record[this.indexField];
+                    position.restore(this.ns, element);
+                }
+            }, this, {disposeWhenNodeIsRemoved: element});
         },
 
         moveRow: function (data, event) {

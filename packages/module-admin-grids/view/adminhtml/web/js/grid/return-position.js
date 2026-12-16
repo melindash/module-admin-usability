@@ -11,17 +11,20 @@ define(['rjsResolver'], function (resolver) {
         var rows = document.querySelectorAll('.grid-record-actions[data-grid-name]'),
             element = Array.from(rows).find(function (element) {
                 return element.dataset.gridName === grid && element.dataset.recordId === String(id);
-            });
+            }),
+            container;
 
         if (!element) {
             return;
         }
+        container = element.closest('[data-role="grid-wrapper"]');
         try {
             window.sessionStorage.setItem(key, JSON.stringify({
                 grid: grid,
                 id: String(id),
                 top: element.getBoundingClientRect().top,
                 left: window.scrollX,
+                gridLeft: container && container.scrollLeft,
                 time: Date.now()
             }));
         } catch (error) {
@@ -48,15 +51,19 @@ define(['rjsResolver'], function (resolver) {
         resolver(function () {
             window.requestAnimationFrame(function () {
                 var row = element.closest('tr'),
+                    container = element.closest('[data-role="grid-wrapper"]'),
                     target = element.querySelector('[data-grid-action]:enabled, .action-select:enabled, ' +
                         'a.action-menu-item[href]'),
                     top = state.top;
 
-                if (!element.isConnected || !row || !target) {
+                if (!element.isConnected || element.dataset.recordId !== state.id || !row || !target) {
                     return;
                 }
                 if (top < 0 || top > window.innerHeight) {
                     top = window.innerHeight / 2;
+                }
+                if (container && typeof state.gridLeft === 'number') {
+                    container.scrollLeft = state.gridLeft;
                 }
                 window.scrollTo(state.left, window.scrollY + element.getBoundingClientRect().top - top);
                 target.focus({preventScroll: true});

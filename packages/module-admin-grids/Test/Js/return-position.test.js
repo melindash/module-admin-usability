@@ -3,13 +3,15 @@
  * See COPYING.txt for license details.
  */
 define([
+    'ko',
+    'rjsResolver',
     'MageOS_AdminGrids/js/grid/return-position',
     'MageOS_AdminGrids/js/grid/columns/actions'
-], function (position, Actions) {
+], function (ko, resolver, position, Actions) {
     'use strict';
 
     describe('Grid row restoration', function () {
-        var key = 'admin-grid-return', table, cell, link, column, previous;
+        var key = 'admin-grid-return', table, cell, link, column, row, previous;
 
         beforeEach(function () {
             previous = sessionStorage.getItem(key);
@@ -21,12 +23,13 @@ define([
             link = cell.querySelector('a');
             document.body.appendChild(table);
             column = {ns: 'product_listing', indexField: 'entity_id'};
-            Actions.prototype.initRow.call(column, {entity_id: 42}, cell);
+            row = ko.observable({entity_id: 42});
+            Actions.prototype.initRow.call(column, row, cell);
             spyOn(window, 'scrollTo');
         });
 
         afterEach(function () {
-            table.remove();
+            ko.removeNode(table);
             if (previous === null) {
                 sessionStorage.removeItem(key);
             } else {
@@ -43,6 +46,51 @@ define([
             });
             position.remember(column.ns, 42);
             position.restore(column.ns, cell);
+        });
+
+        it('restores horizontal scrolling within a wide grid independently of window scrolling', function (done) {
+            var wrapper = document.createElement('div');
+
+            wrapper.dataset.role = 'grid-wrapper';
+            wrapper.style.cssText = 'width: 160px; overflow-x: auto';
+            table.style.width = '640px';
+            table.before(wrapper);
+            wrapper.appendChild(table);
+            wrapper.scrollLeft = 120;
+            position.remember(column.ns, 42);
+            wrapper.scrollLeft = 0;
+            link.addEventListener('focus', function () {
+                expect(wrapper.scrollLeft).toBe(120);
+                wrapper.replaceWith(table);
+                done();
+            });
+            position.restore(column.ns, cell);
+        });
+
+        it('tracks the current record when a filter or page change reuses the action cell', function () {
+            row({entity_id: 11});
+            expect(cell.dataset.recordId).toBe('11');
+            row({entity_id: 34});
+            expect(cell.dataset.recordId).toBe('34');
+            position.remember(column.ns, 11);
+            expect(sessionStorage.getItem(key)).toBeNull();
+            position.remember(column.ns, 34);
+            expect(JSON.parse(sessionStorage.getItem(key)).id).toBe('34');
+            ko.removeNode(cell);
+            expect(row.getSubscriptionsCount()).toBe(0);
+        });
+
+        it('skips deferred focus if the grid replaces the record before the next frame', function (done) {
+            position.remember(column.ns, 42);
+            position.restore(column.ns, cell);
+            row({entity_id: 65});
+            resolver(function () {
+                window.requestAnimationFrame(function () {
+                    expect(document.activeElement).not.toBe(link);
+                    expect(window.scrollTo).not.toHaveBeenCalled();
+                    done();
+                });
+            });
         });
 
         it('ignores unrelated grids and records, then expires stale positions', function () {
