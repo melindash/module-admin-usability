@@ -12,7 +12,7 @@ use Magento\Catalog\Api\ProductRepositoryInterface;
 use MageOS\AdminUsability\Controller\Adminhtml\Product\QuickEdit;
 use MageOS\AdminUsability\Model\ProductCategories;
 use MageOS\AdminUsability\Model\ProductEditContext;
-use MageOS\AdminUsability\Model\RecentEdits;
+use MageOS\AdminExperienceCore\Model\EditorSaves;
 use Magento\Catalog\Model\Indexer\Product\Price\Processor;
 use Magento\Catalog\Model\Product;
 use Magento\Catalog\Model\Product\Action;
@@ -97,8 +97,8 @@ class QuickEditTest extends TestCase
         } else {
             $categories->expects(self::never())->method('save');
         }
-        $history = $this->createMock(RecentEdits::class);
-        $history->expects($allowed ? self::once() : self::never())->method('remember')
+        $saves = $this->createMock(EditorSaves::class);
+        $saves->expects($allowed ? self::once() : self::never())->method('notify')
             ->with('catalog_product', 8, (int)$params['store']);
         $controller = new QuickEdit(
             $context,
@@ -109,7 +109,7 @@ class QuickEditTest extends TestCase
             $indexer,
             $categories,
             $logger,
-            $history
+            $saves
         );
 
         self::assertSame($json, $controller->execute());

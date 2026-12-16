@@ -2,7 +2,7 @@
 
 An optional admin module for Mage-OS. The module uses the bundled backend theme and the existing Magento permissions for categories, products, customers, CMS pages and CMS blocks. It adds no database tables or storefront components.
 
-[Read the Mage-OS Admin Experience plan](docs/rfc/README.md) for the proposed first-party modules, rollout and evaluation criteria. The first extraction is [Admin Experience Core](packages/module-admin-experience-core/README.md). It provides the per-admin storage used by menu favorites, favorite fields and form layouts. The other features still ship in `MageOS_AdminUsability`.
+[Read the Mage-OS Admin Experience plan](docs/rfc/README.md) for the proposed first-party modules, rollout and evaluation criteria. [Admin Experience Core](packages/module-admin-experience-core/README.md) provides shared preference storage, editor lifecycle hooks and successful-save notifications. The other features still ship in `MageOS_AdminUsability`.
 
 ## Install
 
@@ -268,6 +268,8 @@ Save work in progress before disabling the module or clearing the cache. Run `bi
 
 ## Upgrade checks
 
+Update both modules together. Remove obsolete files when copying releases manually. The old Admin Usability observer in `etc/adminhtml/events.xml` and `Model/RememberEdit.php` have moved to Core. Recompile dependency injection and redeploy admin static assets so that the new observer and JavaScript hooks load together.
+
 The grid extensions use merged UI component XML, admin RequireJS mixins and module-owned Knockout templates. Compare the text header, column chooser, filters and chips templates with Magento_Ui when upgrading. Extensions replacing the same action columns, templates or category tree can affect these features.
 
 Category navigation uses the core editor layout and the existing TreeConfig and addNew hooks. The category editor plugin returns an editor fragment only for requests with the X-Category-Editor header. Category search, product assignment loading and product quick edits use the module's admin route. Partial page edits preserve omitted design settings through the existing CMS inline edit controller.
@@ -277,9 +279,10 @@ Category navigation uses the core editor layout and the existing TreeConfig and 
 Run the unit suite from a development checkout where this module is autoloaded.
 
 ```sh
-vendor/bin/phpunit -c dev/tests/unit/phpunit.xml.dist --no-extensions app/code/MageOS/AdminUsability/Test/Unit
+vendor/bin/phpunit -c dev/tests/unit/phpunit.xml.dist --no-extensions \
+    app/code/MageOS/AdminUsability/Test/Unit app/code/MageOS/AdminExperienceCore/Test/Unit
 ```
 
-If installed through Composer, substitute the package directory in the test path. Run the AMD Jasmine specs in both `Test/Js` and `packages/module-admin-experience-core/Test/Js` with the admin RequireJS configuration. Use an isolated document without a live menu or admin context. Verify that form preferences survive a reload with the `mageos.menu.shortcuts` block removed. Check that another signed-in administrator sees only their own favorites.
+If installed through Composer, substitute the two package directories in the test paths. Run the AMD Jasmine specs in both `Test/Js` and `packages/module-admin-experience-core/Test/Js` with the admin RequireJS configuration. Use an isolated document without a live menu or admin context. Verify that form preferences survive a reload with the `mageos.menu.shortcuts` block removed. Check that another signed-in administrator sees only their own favorites.
 
 When upgrading, verify draft recovery after a refresh, a failed save and a concurrent edit. Test CMS rich text, HTML source and a nested Page Builder layout. Edit the restored layout again and confirm that a successful save clears the recovery copy. Test field search on new and existing products, inherited values and advanced pricing. Test favorite fields across in-place category switches, customer tab activation and Compare, and CMS editor focus after changing the layout. Test an invalid save with multiple fields, then correct them and check the count and focus. Check same-tab category switching, browser history, dirty forms, product assignment loading, store-specific product edits and concurrent edits. Verify Quick Look permissions and CMS design settings. Repeat with the module disabled to check the standard admin.

@@ -7,8 +7,9 @@ define([
     'ko',
     'uiRegistry',
     'mage/apply/main',
-    'mage/translate'
-], function ($, ko, registry, mage, $t) {
+    'mage/translate',
+    'MageOS_AdminExperienceCore/js/editor-lifecycle'
+], function ($, ko, registry, mage, $t, lifecycle) {
     'use strict';
 
     var formName = 'category_form.category_form',
@@ -34,10 +35,7 @@ define([
 
         // The sticky toolbar lives outside the editor. Release its subscriptions,
         // shortcuts and detached dialogs while the original provider is still alive.
-        actions.querySelectorAll('.mageos-find-field').forEach(function (button) {
-            button.dispatchEvent(new Event('mageos-category-discard'));
-            ko.cleanNode(button);
-        });
+        lifecycle.disposeWithin(actions, true);
         form.destroyAdapter();
         ko.cleanNode(editor);
         form.destroy();

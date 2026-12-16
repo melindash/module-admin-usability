@@ -7,8 +7,9 @@ define([
     'uiRegistry',
     'MageOS_AdminUsability/js/category-editor',
     'MageOS_AdminUsability/js/category-switcher',
-    'MageOS_AdminUsability/js/category-products-loader'
-], function ($, registry, initEditor, initSwitcher, loadProducts) {
+    'MageOS_AdminUsability/js/category-products-loader',
+    'MageOS_AdminExperienceCore/js/editor-lifecycle'
+], function ($, registry, initEditor, initSwitcher, loadProducts, lifecycle) {
     'use strict';
 
     describe('Category editor navigation', function () {
@@ -102,6 +103,7 @@ define([
             spyOn(window.history, 'replaceState');
             spyOn(window.history, 'go');
             spyOn(window, 'confirm').and.returnValue(false);
+            spyOn(lifecycle, 'disposeWithin').and.callThrough();
             navigate = initEditor(switcher, function (id) {
                 return '/edit/store/2/id/' + id + '/';
             }, select);
@@ -116,6 +118,7 @@ define([
             await navigate(9);
             expect(window.confirm).toHaveBeenCalled();
             expect(window.fetch).not.toHaveBeenCalled();
+            expect(lifecycle.disposeWithin).not.toHaveBeenCalled();
             expect(select).toHaveBeenCalledWith(7, []);
         });
 
@@ -141,6 +144,7 @@ define([
             expect(select).toHaveBeenCalledWith(7, []);
             expect(editor.querySelector('input').value).toBe('Draft');
             expect(editor.inert).toBeFalse();
+            expect(lifecycle.disposeWithin).not.toHaveBeenCalled();
             expect(fixture.querySelector('.page-actions-buttons').textContent).toBe('');
             expect(switcher.textContent).toContain('Could not load');
         });

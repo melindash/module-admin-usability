@@ -3,14 +3,15 @@
  * See COPYING.txt for license details.
  */
 define([
-    'mage/translate', './find-field', './changes', './layout', './validation', './draft'
-], function ($t, finder, changes, layout, validation, draft) {
+    'mage/translate', './find-field', './changes', './layout', './validation',
+    'MageOS_AdminExperienceCore/js/editor-lifecycle'
+], function ($t, finder, changes, layout, validation, lifecycle) {
     'use strict';
 
-    return function (config, trigger) {
+    return lifecycle.hook(function (config, trigger, editor) {
         var actions = trigger.closest('.page-actions-buttons'), group;
 
-        if (!trigger.isConnected || !window.HTMLDialogElement) {
+        if (!window.HTMLDialogElement) {
             trigger.hidden = true;
 
             return;
@@ -24,11 +25,13 @@ define([
             group.setAttribute('aria-label', $t('Customer form tools'));
             actions.after(group);
             group.append(trigger);
+            editor.onDispose(function () {
+                group.remove();
+            });
         }
         finder(config, trigger);
         changes(config, trigger);
         layout(config, trigger);
         validation(config, trigger);
-        draft(config, trigger);
-    };
+    });
 });

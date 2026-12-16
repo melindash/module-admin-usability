@@ -83,6 +83,17 @@ class EditorDraftsTest extends TestCase
         self::assertFalse($this->drafts->write('product', $this->scope, $base, $other, 3, self::CHANGES));
     }
 
+    public function testOnlyTheFullSaveWithItsOwnReceiptFinishesAProductDraft(): void
+    {
+        $this->drafts->write('product', $this->scope, '', $this->writer, 1, self::CHANGES);
+        $receipt = $this->scope . '.' . $this->writer . '.';
+        $this->drafts->afterSave('catalog_product', 8, 1, null);
+        $this->drafts->afterSave('catalog_category', 8, 1, $receipt);
+        self::assertNotEmpty($this->drafts->read('product', $this->scope)['fields']);
+        $this->drafts->afterSave('catalog_product', 8, 1, $receipt);
+        self::assertSame([], $this->drafts->read('product', $this->scope)['fields']);
+    }
+
     public function testNoDraftSurvivesItsLifetimeEvenIfTheCacheReturnsIt(): void
     {
         $this->drafts->write('product', $this->scope, '', $this->writer, 1, self::CHANGES);

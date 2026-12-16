@@ -4,11 +4,11 @@
  */
 define([
     'ko', 'uiRegistry', 'mage/translate', './product-fields', './field-tools', './draft-fields', './draft-review',
-    './cms-content'
-], function (ko, registry, $t, fields, ui, drafts, review, cmsContent) {
+    './cms-content', 'MageOS_AdminExperienceCore/js/editor-lifecycle'
+], function (ko, registry, $t, fields, ui, drafts, review, cmsContent, lifecycle) {
     'use strict';
 
-    function bind(form, trigger, settings) {
+    function bind(form, trigger, settings, editor) {
         var customer = settings.type === 'customer',
             typing = ko.observable(null),
             entries = ko.pureComputed(function () {
@@ -318,7 +318,7 @@ define([
             }
         }
 
-        function discardCategory() {
+        function discardChanges() {
             if (!pending && sequence) {
                 clearTimeout(timer);
                 last = '[]';
@@ -346,9 +346,11 @@ define([
         document.addEventListener('formdata', submit, true);
         window.addEventListener('beforeunload', leave);
         window.addEventListener('pagehide', flush);
-        trigger.addEventListener('mageos-category-discard', discardCategory);
-        ko.utils.domNodeDisposal.addDisposeCallback(trigger, function () {
+        editor.onDispose(function (discard) {
             disposed = true;
+            if (discard) {
+                discardChanges();
+            }
             clearTimeout(timer);
             clearTimeout(sessionTimer);
             clearTimeout(submitTimer);
@@ -358,7 +360,6 @@ define([
             document.removeEventListener('formdata', submit, true);
             window.removeEventListener('beforeunload', leave);
             window.removeEventListener('pagehide', flush);
-            trigger.removeEventListener('mageos-category-discard', discardCategory);
             snapshot.dispose();
             if (content) {
                 content.dispose();
@@ -368,13 +369,13 @@ define([
         });
     }
 
-    return function (config, trigger) {
-        if (config.draft && config.draft.url) {
-            registry.get(config.form, function (form) {
-                if (trigger.isConnected) {
-                    bind(form, trigger, config.draft);
+    return lifecycle.hook(function (config, trigger, editor) {
+        if (window.HTMLDialogElement && config.draft && config.draft.url) {
+            registry.get(editor.form, function (form) {
+                if (editor.active()) {
+                    bind(form, trigger, config.draft, editor);
                 }
             });
         }
-    };
+    });
 });

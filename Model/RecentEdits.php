@@ -8,9 +8,10 @@ declare(strict_types=1);
 namespace MageOS\AdminUsability\Model;
 
 use Magento\Backend\Model\Auth\Session;
+use MageOS\AdminExperienceCore\Api\SaveListenerInterface;
 
 /** Keep a bounded history of identifiers in the authenticated backend session. */
-class RecentEdits
+class RecentEdits implements SaveListenerInterface
 {
     private const LIMIT = 10;
 
@@ -46,5 +47,13 @@ class RecentEdits
     public function items(): array
     {
         return (array)$this->session->getData('mageos_recent_edits');
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function afterSave(string $type, int $id, int $store, ?string $receipt): void
+    {
+        $this->remember($type, $id, $store);
     }
 }

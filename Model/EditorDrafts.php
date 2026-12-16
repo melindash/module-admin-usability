@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace MageOS\AdminUsability\Model;
 
 use Magento\Backend\Model\Auth\Session;
+use MageOS\AdminExperienceCore\Api\SaveListenerInterface;
 use Magento\Framework\App\CacheInterface;
 use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\Encryption\EncryptorInterface;
@@ -15,7 +16,7 @@ use Magento\Framework\Lock\LockManagerInterface;
 use Magento\Framework\Serialize\Serializer\Json;
 
 /** Temporary, encrypted recovery copies. Never write to an entity or the form data persistor. */
-class EditorDrafts
+class EditorDrafts implements SaveListenerInterface
 {
     private const ACCESS = [
         'product' => 'Magento_Catalog::products',
@@ -169,6 +170,16 @@ class EditorDrafts
         } catch (\Exception) {
             // Cache failure must never turn a successful entity save into a failed one.
             return;
+        }
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function afterSave(string $type, int $id, int $store, ?string $receipt): void
+    {
+        if ($receipt !== null) {
+            $this->finish(str_replace('catalog_', '', $type), $receipt);
         }
     }
 }

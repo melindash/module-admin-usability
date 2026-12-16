@@ -21,14 +21,14 @@ The shared catalog library would hold PHP services for category lookup, assignme
 
 ## Where the current code needs to change
 
-The [reference tree](https://github.com/melindash/module-admin-usability/tree/f6f3cf8fec689906bdfc0a172136451e6d9dc95a) registers one module. Folder moves alone would leave runtime dependencies on disabled features. Each row describes a proposed change and a test that can disprove independence.
+The [reference tree](https://github.com/melindash/module-admin-usability/tree/f6f3cf8fec689906bdfc0a172136451e6d9dc95a) registers one module. Folder moves alone would leave runtime dependencies on disabled features. These checks track the extraction of each dependency from that revision.
 
 | Reference coupling | Boundary and acceptance test |
 | --- | --- |
 | `personal-list.js` reads the user ID from the menu shortcuts element. | Extracted into Core. Keep existing per-admin keys. Remove the menu block and verify favorites survive reload without crossing accounts. |
-| `FindFieldButton.php` loads draft metadata. `form/editor.js` imports the draft code. | Forms exposes an editor mount and disposal hook. Drafts contributes settings and assets only when enabled. With Drafts absent, form search makes no draft requests or cache reads. |
-| `RememberEdit.php` both records history and clears recovery copies. Product QuickEdit calls RecentEdits. | Publish a minimal confirmed-save notification. Navigation and Drafts subscribe independently. Validate that a failed save preserves a draft and a committed one clears only its own copy with Navigation off. |
-| `category-editor.js` cleans the finder button and signals draft discard. | A neutral editor lifecycle hook disposes listeners after a replacement is ready. Switch repeatedly with Forms absent, then with Forms and Drafts active. A failed fetch must preserve the current editor. |
+| `FindFieldButton.php` loads draft metadata. `form/editor.js` imports the draft code. | Core provides a shared lifecycle. A separate plugin contributes draft settings and an initializer. Without that plugin, field search needs no draft read or import. |
+| `RememberEdit.php` both records history and clears recovery copies. Product QuickEdit calls RecentEdits. | Core now notifies history and recovery independently. Verify that failed saves preserve drafts and inline saves never clear them. Test each listener alone. |
+| `category-editor.js` cleans the finder button and signals draft discard. | The switcher now disposes registered toolbar contributors after validating the response. Check that a cancelled switch or failed fetch preserves the editor. |
 | `grid/columns/quick-look.js` owns pinning, bulk callbacks and keyboard movement. `return-position.js` looks for the eye button. | Move row identity, focus and action registration to Grids. Use an ordinary row link as the fallback. Test Bulk Edit with Quick Look removed and the reverse. |
 | Category search and assignment code serves three workflows. | Share PHP rules, leave endpoints and access checks with the consumer. Test both editing features with Categories disabled. |
 | `cms-content.js` imports Page Builder modules on demand. | Keep the adapter in Drafts and load it only when supported. Test CMS with Page Builder absent, active and configured for delayed initialization. |

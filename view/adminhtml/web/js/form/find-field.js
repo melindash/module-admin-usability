@@ -129,6 +129,8 @@ define([
         document.addEventListener('keydown', shortcut);
         ko.utils.domNodeDisposal.addDisposeCallback(trigger, function () {
             document.removeEventListener('keydown', shortcut);
+            trigger.removeEventListener('click', open);
+            key.remove();
             dialog.close();
             ko.removeNode(dialog);
         });

@@ -3,8 +3,9 @@
  * See COPYING.txt for license details.
  */
 define([
-    'ko', 'uiRegistry', 'MageOS_AdminUsability/js/form/draft-fields', 'MageOS_AdminUsability/js/form/draft'
-], function (ko, registry, drafts, init) {
+    'ko', 'uiRegistry', 'MageOS_AdminUsability/js/form/draft-fields', 'MageOS_AdminUsability/js/form/draft',
+    'MageOS_AdminExperienceCore/js/editor-lifecycle'
+], function (ko, registry, drafts, init, lifecycle) {
     'use strict';
 
     describe('Private editor recovery', function () {
@@ -96,6 +97,37 @@ define([
             product.value('Changed again');
             ko.cleanNode(trigger);
             expect(blocked()).toBeFalse();
+            expect(document.querySelector('.mageos-draft-notice')).toBeNull();
+        });
+
+        it('sends one final empty backup only on explicit discard', function () {
+            var fetch = spyOn(window, 'fetch').and.returnValue(new Promise(function () {}));
+
+            jasmine.clock().install();
+            try {
+                start();
+                product.value('Edited');
+                ko.tasks.runEarly();
+                jasmine.clock().tick(950);
+                expect(fetch.calls.count()).toBe(1);
+                expect(fetch.calls.first().args[1].body.get('fields')).toContain('Edited');
+                lifecycle.disposeWithin(trigger.parentElement, true);
+                jasmine.clock().tick(2000);
+                expect(fetch.calls.count()).toBe(2);
+                expect(fetch.calls.mostRecent().args[1].body.get('fields')).toBe('[]');
+                expect(fetch.calls.mostRecent().args[1].body.get('sequence')).toBe('2');
+                expect(document.querySelector('.mageos-draft-notice')).toBeNull();
+            } finally {
+                jasmine.clock().uninstall();
+            }
+        });
+
+        it('ignores a form that resolves after the toolbar was cleaned', function () {
+            trigger = document.createElement('button');
+            document.body.append(trigger);
+            init({form: 'draft.form', draft: settings}, trigger);
+            ko.cleanNode(trigger);
+            registry.set('draft.form', {name: 'product_form.product_form', elems: ko.observableArray([])});
             expect(document.querySelector('.mageos-draft-notice')).toBeNull();
         });
 

@@ -7,6 +7,14 @@
 -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="MageOS\AdminExperienceCore\Model\EditorSaves">
+        <arguments>
+            <argument name="listeners" xsi:type="array">
+                <item name="recent_edits" xsi:type="object">MageOS\AdminUsability\Model\RecentEdits\Proxy</item>
+                <item name="editor_drafts" xsi:type="object">MageOS\AdminUsability\Model\EditorDrafts\Proxy</item>
+            </argument>
+        </arguments>
+    </type>
     <type name="Magento\Catalog\Block\Adminhtml\Category\AbstractCategory">
         <plugin name="mageos_admin_usability_StoreRoot" type="MageOS\AdminUsability\Plugin\StoreRoot"/>
     </type>
@@ -27,6 +35,9 @@
     </type>
     <type name="Magento\Catalog\Ui\Component\Product\MassAction">
         <plugin name="mageos_admin_usability_ProductMassAction" type="MageOS\AdminUsability\Plugin\ProductMassAction"/>
+    </type>
+    <type name="MageOS\AdminUsability\ViewModel\FindFieldButton">
+        <plugin name="mageos_admin_usability_draft_settings" type="MageOS\AdminUsability\Plugin\DraftSettings"/>
     </type>
     <virtualType name="MageOS\AdminUsability\ViewModel\CategoryFieldButton" type="MageOS\AdminUsability\ViewModel\FindFieldButton">
         <arguments>
