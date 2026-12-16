@@ -15,7 +15,7 @@ Choose the admin tools you need. Navigation, Forms and Grids each work with Admi
 
 Quick Look, Bulk Edit and Categories require the [Admin Catalog PHP library](packages/admin-catalog/README.md). It provides category lookup, assignment validation and product pricing and status scope. It registers no Magento module.
 
-See the [Community Edition pilot](docs/submission/pilot.md), [transfer checklist](docs/submission/README.md) and [rollout plan](docs/rfc/README.md). The packages are available for local testing. Distribution inclusion is proposed.
+See the [Community Edition pilot](docs/submission/pilot.md) and [rollout plan](docs/rfc/README.md). The packages are available for local testing. Distribution inclusion is proposed.
 
 ## Install
 

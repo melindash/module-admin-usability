@@ -7,4 +7,4 @@ Use a focused pull request against `main`. Identify the admin workflow, the affe
 - Update affected package READMEs and include a merchant-facing release note. Use synthetic data in screenshots and logs. Mention any required DevDocs updates.
 - Report sensitive issues privately to the repository maintainers. Omit credentials, customer information, recovery content and active admin URLs from public reports.
 
-See the [package guide](docs/packaging.md) for release rehearsals and the [submission checklist](docs/submission/README.md) for distribution work.
+See the [package guide](docs/packaging.md) for release rehearsals and the [Community Edition integration guide](docs/submission/README.md) for distribution work.

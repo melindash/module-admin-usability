@@ -4,7 +4,7 @@
 
 **Implementation plan · 16 December 2026 · Revision 0.3**
 
-**Start with navigation and forms.** Prepare the existing repository for transfer to the Mage-OS organization and test the pilot in parallel. Submit working changes as they become ready. Feedback can inform each phase as development proceeds. There is no RFC waiting period.
+**Start with navigation and forms.** The pilot tests how quickly admins can reach the right record, find a field and resolve validation errors.
 
 ### The problem
 
@@ -27,7 +27,7 @@ Start with **Go to**, menu favorites, recently edited records, **Find a field**,
 
 ## How Mage-OS could ship it
 
-The intended home is `mage-os/module-admin-usability` on GitHub. Transfer the existing repository with its history. Ship accepted, tagged packages as first-party dependencies of Community Edition. The [4.1.0 dependency history](https://github.com/mage-os/generate-mirror-repo-js/blob/c648016eb58d72d2ae3b222ca473aaccbb18d289/resource/history/mage-os/product-community-edition/4.1.0.json) shows this pattern for Admin Activity Log and Inventory Reservations Grid. It limits changes to files that receive upstream Magento merges.
+Ship accepted, tagged packages as first-party dependencies of Community Edition. The [4.1.0 dependency history](https://github.com/mage-os/generate-mirror-repo-js/blob/c648016eb58d72d2ae3b222ca473aaccbb18d289/resource/history/mage-os/product-community-edition/4.1.0.json) shows this pattern for Admin Activity Log and Inventory Reservations Grid. It limits changes to files that receive upstream Magento merges.
 
 ### Alternatives and trade-offs
 
@@ -41,15 +41,14 @@ The intended home is `mage-os/module-admin-usability` on GitHub. Transfer the ex
 
 ### Decisions to record during implementation
 
-1. Confirm the receiving organization, package names and release process. Target Community Edition and keep Minimal Edition unchanged.
+1. Confirm the package names and release process. Target Community Edition and keep Minimal Edition unchanged.
 2. Who can sponsor the navigation and forms pilot, review accessibility and integrations, and maintain releases across supported versions?
 3. Which pilot results would justify enabling a feature on a fresh install? Should existing stores have to opt in after an upgrade?
 4. What restrictions should apply to customer drafts, retention and Page Builder compatibility before recovery can ship?
 
 ### Review material
 
-[Community Edition submission and transfer checklist](../submission/README.md)
-
+- [Community Edition integration](../submission/README.md) — proposed distribution change and verification.
 - [Feature inventory and screenshots](feature-inventory.md) — current scope and limitations.
 - [Architecture and dependency diagram](architecture.md) — responsibilities and isolation tests.
 - [Benchmark plan](benchmark-plan.md) — study protocol, thresholds and recording sheet.

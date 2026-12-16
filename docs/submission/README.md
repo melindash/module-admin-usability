@@ -1,29 +1,6 @@
-# Admin Experience submission
+# Community Edition integration
 
-Submit the working [navigation and forms pilot](pilot.md) for Community Edition. The [plan](../rfc/README.md) provides design background. Review can begin with the code and test results. There is no separate RFC comment period.
-
-## Repository transfer
-
-| Item | Proposed handoff |
-| --- | --- |
-| Source | [melindash/module-admin-usability](https://github.com/melindash/module-admin-usability) on `main` |
-| Destination | `mage-os/module-admin-usability` on GitHub, preserving history, issues and pull requests |
-| Description | Modular Mage-OS admin tools for navigation, forms, catalog editing, grids and recovery |
-| Suggested topics | `mage-os`, `magento2`, `admin`, `accessibility` |
-| Package ownership | Eight `mage-os/module-admin-*` packages and `mage-os/admin-catalog` in [one repository](../../README.md) |
-| Initial scope | Core, Navigation and Forms only. The other six packages remain outside the distribution request. |
-
-### Before transfer
-
-- [ ] Confirm a receiving organization owner, a maintainer team, the destination name and rights to publish all nine package names. Check for conflicting repositories and package registrations.
-- [ ] Record the full `main` SHA, branches, tags, open work, rulesets and collaborators. Review license files, attribution, webhooks, deploy keys, GitHub Apps, Actions permissions and secrets with the owners. Revoke obsolete access.
-- [ ] Attach the [pilot proposal](pilot.md), CI run, reproducible [archive build](../packaging.md) and outstanding checks to the submission. Confirm who handles maintenance, private vulnerability reports and releases.
-
-### At transfer
-
-- [ ] Have the current owner use [GitHub’s transfer process](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository). Confirm the destination with the receiving owner. Preserve the existing repository history.
-- [ ] Verify the recorded SHA and refs, issue and pull request links, redirects and team access. Avoid reusing the original repository name. Update remotes and any CI or package registry integrations that retain the original owner.
-- [ ] Review branch protection and required checks under the new owner. Run the workflow from the transferred repository. Confirm the security contact and package publication credentials with the release team before tagging.
+The [navigation and forms pilot](pilot.md) proposes three packages for Community Edition. Core, Navigation and Forms share a release tag. The other six packages remain optional. See the [rollout plan](../rfc/README.md) for scope and the [packaging guide](../packaging.md) for local builds.
 
 ## Distribution change
 

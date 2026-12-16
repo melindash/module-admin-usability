@@ -2,11 +2,10 @@
 
 ## Start with a reviewable pilot
 
-**Work in parallel.** Begin the pilot in the existing repository while arranging transfer to Mage-OS. Use the same Mage-OS build without the suite as a baseline. Collect feedback through issues and pull requests as work progresses. The checks below apply to shipping each phase. The current Forms package already includes layout and undo. Drafts is available separately for testing and can stay out of the pilot.
+Compare the pilot with the same Mage-OS build without the suite. Collect feedback through issues and pull requests as work progresses. The checks below apply to shipping each phase. The current Forms package already includes layout and undo. Drafts is available separately for testing and can stay out of the pilot.
 
 | Phase | Candidate scope | Evidence needed before promotion |
 | --- | --- | --- |
-| Alongside phase 1 · Transfer | Arrange the GitHub transfer with both owners. Preserve history and tags. Check team access, CI, release credentials, branch rules and Composer source URLs. | Verify the new repository, published package ownership, licensing, support contacts and installation from a clean checkout. |
 | 1 · Find | Pilot Core, Navigation and the field discovery and validation parts of Forms. Keep changes to recent edits and favorites independently controllable. | Run T1–T2. Verify access restrictions, keyboard shortcuts and focus, including with Navigation disabled. |
 | 2 · Move | Verify Categories with Core and the shared catalog library. Test the standalone Grids package with and without editing commands. | Run T3–T4. Verify tree moves, dirty forms, history, lazy loading, custom grids and native fallback. |
 | 3 · Edit | Test Bulk Edit independently of Quick Look and cell editing. Enable optional layout and undo capabilities within Forms. | Run T5–T6. Verify native actions, store and website scopes, indexing, stale previews, concurrency, exclusions and failures partway through a batch. |
