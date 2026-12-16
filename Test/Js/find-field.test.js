@@ -57,7 +57,7 @@ define([
         afterEach(function () {
             registry.remove('test.finder');
             if (trigger) {
-                trigger.remove();
+                ko.removeNode(trigger);
                 dialog.close();
                 ko.removeNode(dialog);
                 trigger = null;

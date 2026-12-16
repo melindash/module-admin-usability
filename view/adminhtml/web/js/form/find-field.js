@@ -8,14 +8,15 @@ define([
     'mage/translate',
     'MageOS_AdminUsability/js/form/product-fields',
     'MageOS_AdminUsability/js/form/reveal-field',
+    './favorites',
     'text!MageOS_AdminUsability/template/form/find-field.html'
-], function (ko, registry, $t, fields, reveal, template) {
+], function (ko, registry, $t, fields, reveal, favorites, template) {
     'use strict';
 
     return function (config, trigger) {
         var dialog = document.createElement('dialog'),
             key = document.createElement('kbd'),
-            input, status, list, option, entries, matches, active;
+            input, status, list, option, entries, matches, active, favorite;
 
         if (!dialog.showModal) {
             trigger.hidden = true;
@@ -43,6 +44,9 @@ define([
                 list.children[active].setAttribute('aria-selected', 'false');
             }
             active = index;
+            if (favorite) {
+                favorite(matches[index]);
+            }
             if (row) {
                 row.setAttribute('aria-selected', 'true');
                 input.setAttribute('aria-activedescendant', row.id);
@@ -113,6 +117,11 @@ define([
             open();
         }
 
+        registry.get(config.form, function (form) {
+            if (trigger.isConnected) {
+                favorite = favorites(form, trigger, dialog);
+            }
+        });
         trigger.addEventListener('click', open);
         document.addEventListener('keydown', shortcut);
         dialog.querySelector('button').addEventListener('click', function () {

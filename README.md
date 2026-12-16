@@ -34,6 +34,12 @@ The finder opens the relevant section, scrolls to the field and briefly highligh
 
 Search runs locally against the current product form each time you open the finder. It covers labeled Magento UI fields, including collapsed sections. Hidden fields, dynamic table rows and unrelated dialogs are excluded. Custom editors that render their own controls may need an integration.
 
+### Favorite product fields
+
+Choose the star beside a field label or the selected result in **Find a field**. Open **★** on the product toolbar to jump to a favorite, move it up or down, or remove it. Unavailable fields stay in your saved order until they appear on the form again. Fields without a standard label can be starred through the finder.
+
+Favorites are saved per admin in this browser. Only field identifiers are stored. If browser storage is blocked, changes last until reload.
+
 ### Review product validation errors
 
 When Magento reports field errors on a new or existing product, a count appears beside **Find a field** in the toolbar. Select the count to review the field names, sections and messages. Choose a field to open its section, or use the up and down arrows in the toolbar to move between errors in form order. Press **Escape** to close the list.
