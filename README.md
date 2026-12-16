@@ -2,6 +2,8 @@
 
 An optional admin module for Mage-OS. The module uses the bundled backend theme and the existing Magento permissions for categories, products, customers, CMS pages and CMS blocks. It adds no database tables or storefront components.
 
+[Read the Mage-OS Admin Experience plan](docs/rfc/README.md) for the proposed first-party modules, rollout and evaluation criteria. The installation instructions below describe the current single module.
+
 ## Install
 
 Use a checkout without the earlier direct edits to the admin. Installing both implementations would register duplicate controls and handlers.

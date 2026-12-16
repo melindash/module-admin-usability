@@ -1,0 +1,59 @@
+# Technical architecture
+
+## One project, eight modules
+
+**Proposed dependency graph.** Arrows run from a prerequisite to the module that needs it. The teal dots identify three consumers of a shared PHP library. Packages and identifiers below are working names.
+
+![Core supports Navigation, Forms, Grids and Categories. Drafts needs Forms. Quick Look and Bulk Edit each need Grids. Categories, Quick Look and Bulk Edit share catalog services.](dependencies.svg)
+
+| Proposed Magento module | Owns | Requires within the suite |
+| --- | --- | --- |
+| `MageOS_AdminExperienceCore` | Admin context, UI helpers, preference keys and lifecycle notifications | None |
+| `MageOS_AdminNavigation` | Header, menu search, favorites and recent saves | Core |
+| `MageOS_AdminForms` | Field discovery, reveal, validation, layout and undo | Core |
+| `MageOS_AdminGrids` | Grid mixins, pinning, filters, return position and keyboard movement | Core |
+| `MageOS_AdminCategories` | Editor fragments, search UI, history and deferred product list | Core + catalog library |
+| `MageOS_AdminQuickLook` | Record preview, single edits, product cells and Save and Next | Grids + catalog library |
+| `MageOS_AdminBulkEdit` | Selection, permission checks, previews and apply endpoints | Grids + catalog library |
+| `MageOS_AdminDrafts` | Leave warnings, recovery, expiry notice and CMS adapters | Forms |
+
+The shared catalog library would hold PHP services for category lookup, assignment rules and product scope. It would register no Magento module, routes, UI or observers. This keeps the category switcher optional for merchants who use product editing. Measure the cost of maintaining a separate package during extraction.
+
+## Where the current code needs to change
+
+The [reference tree](https://github.com/melindash/module-admin-usability/tree/f6f3cf8fec689906bdfc0a172136451e6d9dc95a) registers one module. Folder moves alone would leave runtime dependencies on disabled features. Each row describes a proposed change and a test that can disprove independence.
+
+| Current coupling | Proposed boundary and acceptance test |
+| --- | --- |
+| `personal-list.js` reads the user ID from the menu shortcuts element. | Core supplies an opaque per-admin preference key. Disable Navigation and verify form favorites survive reload without crossing admin accounts. |
+| `FindFieldButton.php` loads draft metadata. `form/editor.js` imports the draft code. | Forms exposes an editor mount and disposal hook. Drafts contributes settings and assets only when enabled. With Drafts absent, form search makes no draft requests or cache reads. |
+| `RememberEdit.php` both records history and clears recovery copies. Product QuickEdit calls RecentEdits. | Publish a minimal confirmed-save notification. Navigation and Drafts subscribe independently. Validate that a failed save preserves a draft and a committed one clears only its own copy with Navigation off. |
+| `category-editor.js` cleans the finder button and signals draft discard. | A neutral editor lifecycle hook disposes listeners after a replacement is ready. Switch repeatedly with Forms absent, then with Forms and Drafts active. A failed fetch must preserve the current editor. |
+| `grid/columns/quick-look.js` owns pinning, bulk callbacks and keyboard movement. `return-position.js` looks for the eye button. | Move row identity, focus and action registration to Grids. Use an ordinary row link as the fallback. Test Bulk Edit with Quick Look removed and the reverse. |
+| Category search and assignment code serves three workflows. | Share PHP rules, leave endpoints and access checks with the consumer. Test both editing features with Categories disabled. |
+| `cms-content.js` imports Page Builder modules on demand. | Keep the adapter in Drafts and load it only when supported. Test CMS with Page Builder absent, active and configured for delayed initialization. |
+
+**Dependency rule.** Composer declares required packages. Magento module sequence orders configuration where needed. A missing optional module must never leave a required PHP constructor argument, layout reference, JavaScript import, CSS variable, route or action behind.
+
+## Contracts, data and failure behavior
+
+### Proposed runtime contracts
+
+**Opening an editor.** The owner supplies an editor type, record and scope, plus a disposal handle. Consumers attach once. A category replacement validates the target before discarding the old instance. On interruption, retain the last usable form or offer the native edit link.
+
+**Saving a record.** Native committed-save events and successful shortcut saves feed a single notification per operation. Include type, ID, store and an optional opaque draft receipt. Exclude labels, field values and customer details. A history or cache failure must leave a successful write successful. Bulk actions do not populate individual recent edits.
+
+**Changing data.** Apply Magento authorization on each endpoint. Validate form keys for writes, store scope, original values and locks on the server. Recheck bulk selections when applying a preview. Report partial outcomes explicitly. Never assume several writes are atomic.
+
+### Current state and proposed controls
+
+| Location | Reference behavior | Before distribution |
+| --- | --- | --- |
+| Browser | IDs for favorite items and layout choices. Grid return uses session storage for up to 30 minutes. | Preserve preference keys or migrate once. Scope return state to the signed-in admin. Test blocked storage and shared browsers. |
+| Grid bookmarks and admin session | Grid view settings, ten recent edit IDs and single-use preview state. | Recheck permissions when resolving links and applying changes. Do not expose a previous user's state. |
+| Server cache | Encrypted drafts per admin, editor, record and store. New forms include creation context. Maximum lifetime is 24 hours. | Require explicit opt-in, review cache isolation and deletion, document eviction and keep payloads out of logs. Decide separately on customer data. |
+| Magento records | Normal saves and permitted shortcuts can persist changes. Restore alone edits the open form. | Preserve existing access and validation. Disable both routes and UI for a disabled write feature. Test stale scopes and simultaneous edits. |
+
+**Conflict limit.** Recovery compares the opening values with the stored baseline and later local edits. It cannot detect every change made elsewhere after the form opened. Require an explicit review, keep conflicting fields unchecked and avoid promising collaborative locking.
+
+[Return to the plan](README.md) · [Review the measurement plan](benchmark-plan.md)

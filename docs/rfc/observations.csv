@@ -1,0 +1,1 @@
+study_id,participant_or_run_id,experience,task_id,variant,condition,sequence,fixture_id,attempt,build_sha,mageos_version,feature_flags,theme,browser,host_profile,cache_state,correct,verified_duration_ms,outcome,assisted,actions,retries,errors,ease_1_to_7,ready_ms,document_loads,editor_requests,transfer_bytes,failed_requests,long_tasks,safety_issue,redacted_notes

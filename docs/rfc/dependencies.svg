@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 502" width="1040" height="502" role="img" aria-labelledby="title desc">
+  <title id="title">Proposed Mage-OS admin module dependencies</title>
+  <desc id="desc">Core supports Navigation, Forms, Grids and Categories. Forms supports Drafts. Grids supports Quick Look and Bulk Edit. Categories, Quick Look and Bulk Edit use a shared catalog library.</desc>
+  <defs>
+    <marker id="head" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8Z" fill="#53667c"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#132d40;text-anchor:middle}
+      .name{font-size:22px;font-weight:700}.desc{font-size:17px;fill:#415769}
+      .box{fill:#ffffff;stroke:#b7c9d5;stroke-width:1.6}
+      .link{fill:none;stroke:#53667c;stroke-width:2;marker-end:url(#head)}
+      .badge{fill:#007367}.ink{fill:#fff}
+    </style>
+  </defs>
+  <rect width="1040" height="502" rx="18" fill="#f2f6fa"/>
+  <rect x="290" y="24" width="460" height="78" rx="10" fill="#192f45"/>
+  <text class="name ink" x="520" y="56">Admin Experience Core</text>
+  <text x="520" y="82" class="ink" font-size="18">Preferences · UI helpers · lifecycle events</text>
+  <path d="M520 102V128" stroke="#53667c" stroke-width="2"/>
+  <g class="link">
+    <path d="M520 128H142V160"/><path d="M520 128H394V160"/>
+    <path d="M520 128H646V160"/><path d="M520 128H898V160"/>
+    <path d="M394 247V306"/><path d="M646 247V275H898V306"/><path d="M646 247V306"/>
+  </g>
+  <g class="box">
+    <rect x="24" y="165" width="236" height="82" rx="10"/>
+    <rect x="276" y="165" width="236" height="82" rx="10"/>
+    <rect x="528" y="165" width="236" height="82" rx="10"/>
+    <rect x="780" y="165" width="236" height="82" rx="10"/>
+    <rect x="276" y="311" width="236" height="82" rx="10"/>
+    <rect x="528" y="311" width="236" height="82" rx="10"/>
+    <rect x="780" y="311" width="236" height="82" rx="10"/>
+  </g>
+  <g class="name">
+    <text x="142" y="200">Navigation</text><text x="394" y="200">Forms</text>
+    <text x="646" y="200">Grids</text><text x="898" y="200">Categories</text>
+    <text x="394" y="345">Drafts</text><text x="646" y="345">Quick Look</text>
+    <text x="898" y="345">Bulk Edit</text>
+  </g>
+  <g class="desc">
+    <text x="142" y="226">Go to · recent edits</text><text x="394" y="226">Find · validate · undo</text>
+    <text x="646" y="226">Filter · pin · return</text><text x="898" y="226">Search · switch</text>
+    <text x="394" y="371">Protect · recover</text><text x="646" y="371">Review · edit a record</text>
+    <text x="898" y="371">Preview · apply</text>
+  </g>
+  <g class="badge"><circle cx="991" cy="185" r="8"/><circle cx="739" cy="331" r="8"/><circle cx="991" cy="331" r="8"/></g>
+  <path d="M24 420H1016" stroke="#cbd8e2"/>
+  <path d="M48 460H90" class="link"/>
+  <text class="desc" x="108" y="466" style="text-anchor:start">Provides a required module dependency</text>
+  <circle class="badge" cx="502" cy="460" r="8"/>
+  <text x="520" y="466" class="desc" style="text-anchor:start">Also depends on the shared catalog PHP library</text>
+</svg>
