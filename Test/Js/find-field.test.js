@@ -195,6 +195,26 @@ define([
             });
         });
 
+        it('keeps focus on a read-only field when its label has a favorite button', function (done) {
+            var wrapper = document.createElement('div'),
+                star = document.createElement('button'),
+                input = document.createElement('input');
+
+            wrapper.className = 'admin__field';
+            star.className = 'product-field-star';
+            input.id = first.uid;
+            input.disabled = true;
+            first.disabled(true);
+            wrapper.append(star, input);
+            document.body.appendChild(wrapper);
+            reveal(fields.collect(form)[0], fail);
+            window.requestAnimationFrame(function () {
+                expect(document.activeElement).toBe(wrapper);
+                wrapper.remove();
+                done();
+            });
+        });
+
         it('focuses inherited settings without enabling them or toggling the override', function (done) {
             var wrapper = document.createElement('div'),
                 input = document.createElement('input'),

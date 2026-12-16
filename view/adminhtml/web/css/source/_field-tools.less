@@ -186,3 +186,65 @@
         padding: 1.2rem 1.8rem;
     }
 }
+
+.page-actions .mageos-tool-button.mageos-layout-toggle {
+    font-size: 1.4rem;
+    font-weight: @font-weight__semibold;
+    padding: .9rem;
+}
+
+.mageos-field-tools.mageos-layout {
+    p {
+        color: @color-mageos-gray;
+        font-size: 1.3rem;
+        margin: 1.3rem 1.8rem .5rem;
+    }
+
+    label,
+    footer {
+        align-items: center;
+        display: flex;
+        gap: 1rem;
+    }
+
+    label {
+        cursor: pointer;
+        flex: 1;
+        font-size: 1.4rem;
+        padding: .5rem;
+
+        input {
+            accent-color: @color-mageos-purple;
+            height: 1.6rem;
+            margin: 0;
+            min-width: 1.6rem;
+        }
+    }
+
+    footer {
+        justify-content: space-between;
+        padding: .8rem 1.2rem;
+
+        button {
+            color: @color-mageos-purple;
+            font-size: 1.4rem;
+            font-weight: @font-weight__semibold;
+        }
+    }
+}
+
+.mageos-compact-product .entry-edit.form-inline > .fieldset-wrapper {
+    > .fieldset-wrapper-title {
+        padding-bottom: 1.2rem;
+        padding-top: 1.2rem;
+    }
+
+    > .admin__fieldset-wrapper-content > .admin__fieldset {
+        padding-bottom: 1.4rem;
+        padding-top: 1.4rem;
+
+        > .admin__field {
+            margin-bottom: 1.2rem;
+        }
+    }
+}

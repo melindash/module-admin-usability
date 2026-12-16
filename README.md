@@ -46,6 +46,12 @@ Choose the star beside a field label or the selected result in **Find a field**.
 
 Favorites are saved per admin in this browser. Only field identifiers are stored. If browser storage is blocked, changes last until reload.
 
+### Personalize the product form
+
+Open **Layout** to move sections up or down and check which ones should open by default. The top product details and secondary dialogs keep their normal positions. **Compact spacing** reduces whitespace between fields. Layout choices apply immediately and persist for your admin account in this browser. Only available, labeled top-level collapsible sections are listed.
+
+Opening or closing a section outside Layout affects the current form only. **Reset layout** clears your product layout preferences, restores the original section order and spacing, and leaves favorite fields and draft values alone. Sections with validation errors stay open.
+
 ### Review and undo unsaved product changes
 
 After editing a tracked field, select the **changes** count in the product toolbar. Compare the original and current values. Choose a field to jump to it, or **Undo** to restore its value when the form opened. Magento still applies its normal field dependencies and validation. Nothing is saved until you choose Save. Draft values stay on the page.

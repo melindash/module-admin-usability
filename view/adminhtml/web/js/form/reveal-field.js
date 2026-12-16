@@ -56,7 +56,7 @@ define(['ko'], function (ko) {
                 });
             }
         }
-        target = target || Array.from(wrapper.querySelectorAll('button')).find(available);
+        target = target || Array.from(wrapper.querySelectorAll('button:not(.product-field-star)')).find(available);
         if (!target && (control || field.disabled)) {
             wrapper.setAttribute('tabindex', '-1');
             target = wrapper;
