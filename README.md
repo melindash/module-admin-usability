@@ -46,6 +46,12 @@ Choose the star beside a field label or the selected result in **Find a field**.
 
 Favorites are saved per admin in this browser. Only field identifiers are stored. If browser storage is blocked, changes last until reload.
 
+### Review and undo unsaved product changes
+
+After editing a tracked field, select the **changes** count in the product toolbar. Compare the original and current values. Choose a field to jump to it, or **Undo** to restore its value when the form opened. Magento still applies its normal field dependencies and validation. Nothing is saved until you choose Save. Draft values stay on the page.
+
+The count covers visible, editable standard text, number, textarea, select, date and switch controls with scalar values. Inherited or disabled fields, rich text, category pickers, media, multi-value controls, dynamic rows and custom widgets can have changes outside this count. A shared value, such as Quantity, appears once.
+
 ### Review product validation errors
 
 When Magento reports field errors on a new or existing product, a count appears beside **Find a field** in the toolbar. Select the count to review the field names, sections and messages. Choose a field to open its section, or use the up and down arrows in the toolbar to move between errors in form order. Press **Escape** to close the list.

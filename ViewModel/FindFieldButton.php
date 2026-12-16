@@ -27,6 +27,7 @@ class FindFieldButton implements ButtonProviderInterface
             'data_attribute' => [
                 'mage-init' => [
                     'MageOS_AdminUsability/js/form/find-field' => ['form' => 'product_form.product_form'],
+                    'MageOS_AdminUsability/js/form/changes' => ['form' => 'product_form.product_form'],
                     'MageOS_AdminUsability/js/form/validation' => ['form' => 'product_form.product_form']
                 ]
             ]

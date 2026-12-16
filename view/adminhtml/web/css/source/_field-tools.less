@@ -146,3 +146,43 @@
         padding: 1rem 1.8rem;
     }
 }
+
+.page-actions .mageos-tool-button.mageos-changes-toggle {
+    background: fade(@color-mageos-purple, 8%);
+    color: @color-mageos-purple;
+    font-size: 1.4rem;
+    font-weight: @font-weight__semibold;
+    padding: .9rem;
+}
+
+.page-actions .mageos-tool-button[hidden] {
+    display: none;
+}
+
+.mageos-field-tools {
+    .field-comparison {
+        display: block;
+        margin-top: .6rem;
+        max-height: 12rem;
+        overflow: auto;
+        white-space: pre-wrap;
+    }
+
+    del {
+        color: @color-mageos-gray;
+    }
+
+    ins,
+    .undo-field {
+        color: @color-mageos-purple;
+        font-weight: @font-weight__semibold;
+        text-decoration: none;
+    }
+
+    footer {
+        background: @color-mageos-offwhite;
+        color: @color-mageos-gray;
+        font-size: 1.3rem;
+        padding: 1.2rem 1.8rem;
+    }
+}
