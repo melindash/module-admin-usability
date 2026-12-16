@@ -1,0 +1,15 @@
+<?php
+/**
+ * Copyright © Mage-OS. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+declare(strict_types=1);
+
+use Magento\Backend\Block\Page\Header;
+
+/** @var Header $block */
+$scope = (int) $block->getUser()?->getId();
+?>
+<?php if ($scope > 0): ?>
+    <span hidden id="mageos-admin-context" data-preference-scope="<?= (int) $scope ?>"></span>
+<?php endif; ?>

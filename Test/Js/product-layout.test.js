@@ -8,7 +8,7 @@ define([
     'use strict';
 
     describe('Personal product layout', function () {
-        var trigger, panel, header, form, details, first, second, modal, hidden,
+        var trigger, panel, adminContext, form, details, first, second, modal, hidden,
             order = 'mageos.admin.test-layout.product.order',
             defaults = 'mageos.admin.test-layout.product.layout';
 
@@ -32,11 +32,11 @@ define([
         }
 
         beforeEach(function () {
-            header = document.createElement('div');
-            header.className = 'menu-shortcuts';
-            header.dataset.userId = 'test-layout';
+            adminContext = document.createElement('div');
+            adminContext.id = 'mageos-admin-context';
+            adminContext.dataset.preferenceScope = 'test-layout';
             trigger = document.createElement('button');
-            document.body.append(header, trigger);
+            document.body.append(adminContext, trigger);
             first = section('Content', false);
             second = section('SEO', false);
             hidden = section('Internal', false);
@@ -60,7 +60,7 @@ define([
 
         afterEach(function () {
             ko.removeNode(trigger);
-            header.remove();
+            adminContext.remove();
             registry.remove('personal.form');
             localStorage.removeItem(order);
             localStorage.removeItem(defaults);

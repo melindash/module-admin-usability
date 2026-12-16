@@ -1,0 +1,27 @@
+{
+    "name": "mage-os/module-admin-experience-core",
+    "description": "Shared admin preference scope and browser storage for Mage-OS Admin Experience",
+    "type": "magento2-module",
+    "license": [
+        "OSL-3.0",
+        "AFL-3.0"
+    ],
+    "require": {
+        "php": "^8.3",
+        "magento/framework": "^103.0",
+        "magento/module-backend": "^102.0"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "MageOS\\AdminExperienceCore\\": ""
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}

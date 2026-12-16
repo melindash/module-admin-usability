@@ -9,7 +9,7 @@ define([
     'use strict';
 
     describe('Editor-specific field tools', function () {
-        var header, trigger, form, field, registered = [], prefix = 'mageos.admin.tools-test.';
+        var adminContext, trigger, form, field, registered = [], prefix = 'mageos.admin.tools-test.';
 
         function register(name, value) {
             registry.set(name, value);
@@ -39,10 +39,10 @@ define([
         }
 
         beforeEach(function () {
-            header = document.createElement('div');
-            header.className = 'menu-shortcuts';
-            header.dataset.userId = 'tools-test';
-            document.body.append(header);
+            adminContext = document.createElement('div');
+            adminContext.id = 'mageos-admin-context';
+            adminContext.dataset.preferenceScope = 'tools-test';
+            document.body.append(adminContext);
             field = {
                 label: 'Title', index: 'title', uid: 'tools-title', inputName: 'title',
                 elementTmpl: 'ui/form/element/input', initialValue: 'Original', value: ko.observable('Original'),
@@ -54,7 +54,7 @@ define([
             if (trigger) {
                 unmount();
             }
-            header.remove();
+            adminContext.remove();
             Object.keys(localStorage).filter(function (key) {
                 return key.startsWith(prefix);
             }).forEach(function (key) {

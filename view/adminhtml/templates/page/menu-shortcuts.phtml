@@ -11,8 +11,7 @@ use Magento\Framework\Escaper;
 /** @var Header $block */
 /** @var Escaper $escaper */
 ?>
-<div class="menu-shortcuts" data-mage-init='{"MageOS_AdminUsability/js/menu-shortcuts": {}}'
-     data-user-id="<?= (int) $block->getUser()->getId() ?>">
+<div class="menu-shortcuts" data-mage-init='{"MageOS_AdminUsability/js/menu-shortcuts": {}}'>
     <button type="button" class="menu-shortcuts-trigger" aria-haspopup="dialog"
             aria-keyshortcuts="Control+k Meta+k" hidden>
         <?= $escaper->escapeHtml(__('Go to')) ?>

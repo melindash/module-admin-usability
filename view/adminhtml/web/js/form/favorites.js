@@ -3,7 +3,7 @@
  * See COPYING.txt for license details.
  */
 define([
-    'ko', 'mage/translate', 'MageOS_AdminUsability/js/personal-list',
+    'ko', 'mage/translate', 'MageOS_AdminExperienceCore/js/personal-list',
     './product-fields', './reveal-field', './field-tools', './context'
 ], function (ko, $t, preferences, fields, reveal, ui, context) {
     'use strict';

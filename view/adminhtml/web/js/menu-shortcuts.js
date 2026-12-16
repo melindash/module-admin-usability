@@ -2,7 +2,7 @@
  * Copyright © Mage-OS. All rights reserved.
  * See COPYING.txt for license details.
  */
-define(['mage/translate'], function ($t) {
+define(['mage/translate', 'MageOS_AdminExperienceCore/js/personal-list'], function ($t, preferences) {
     'use strict';
 
     /** Match localized menu labels without requiring accents or exact casing. */
@@ -47,19 +47,6 @@ define(['mage/translate'], function ($t) {
         return pages;
     }
 
-    /** Never persist menu labels, URLs or session keys. */
-    function readFavorites(key) {
-        var ids;
-
-        try {
-            ids = JSON.parse(localStorage.getItem(key));
-        } catch (error) {
-            return new Set();
-        }
-
-        return new Set(Array.isArray(ids) ? ids : []);
-    }
-
     return function (config, element) {
         var menu = document.querySelector('#nav'),
             trigger = element.querySelector('.menu-shortcuts-trigger'),
@@ -68,8 +55,10 @@ define(['mage/translate'], function ($t) {
             list = dialog.querySelector('ul'),
             status = dialog.querySelector('[role="status"]'),
             template = dialog.querySelector('template'),
-            storageKey = 'admin.menu.favorites.' + element.dataset.userId,
-            favorites = readFavorites(storageKey),
+            saved = preferences.create(function (scope) {
+                return 'admin.menu.favorites.' + scope;
+            }),
+            favorites = new Set(saved.read()),
             pageButton = dialog.querySelector('.shortcuts-pages'),
             recentButton = dialog.querySelector('.shortcuts-recent'),
             hint = input.placeholder,
@@ -91,9 +80,7 @@ define(['mage/translate'], function ($t) {
             }
             page.star.setAttribute('aria-pressed', favorites.has(page.id));
 
-            try {
-                localStorage.setItem(storageKey, JSON.stringify(Array.from(favorites)));
-            } catch (error) {
+            if (!saved.write(Array.from(favorites))) {
                 status.textContent = $t('Browser storage is unavailable. Favorites will reset on reload.');
             }
         }

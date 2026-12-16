@@ -2,16 +2,29 @@
 
 An optional admin module for Mage-OS. The module uses the bundled backend theme and the existing Magento permissions for categories, products, customers, CMS pages and CMS blocks. It adds no database tables or storefront components.
 
-[Read the Mage-OS Admin Experience plan](docs/rfc/README.md) for the proposed first-party modules, rollout and evaluation criteria. The installation instructions below describe the current single module.
+[Read the Mage-OS Admin Experience plan](docs/rfc/README.md) for the proposed first-party modules, rollout and evaluation criteria. The first extraction is [Admin Experience Core](packages/module-admin-experience-core/README.md). It provides the per-admin storage used by menu favorites, favorite fields and form layouts. The other features still ship in `MageOS_AdminUsability`.
 
 ## Install
 
 Use a checkout without the earlier direct edits to the admin. Installing both implementations would register duplicate controls and handlers.
 
-Copy this directory into `app/code/MageOS/AdminUsability` or install the package `mage-os/module-admin-usability` through a Composer path or VCS repository. Use only one installation method. From the application root, run
+**Upgrading from the single module?** Install and enable `MageOS_AdminExperienceCore` with this update. Existing preferences keep their browser storage keys. Save work and resolve active drafts before clearing caches.
+
+Use one of the following methods.
+
+- **Manual install.** Copy the root module into `app/code/MageOS/AdminUsability`, excluding `packages/` and `.git/`. Copy `packages/module-admin-experience-core` into `app/code/MageOS/AdminExperienceCore`. Magento discovers each registration at its own module root.
+- **Composer development install.** Until separate releases are published, point two path repositories at the same local checkout of `main`. A VCS repository for the root alone cannot resolve the nested Core package. For a checkout next to the application, run these commands from the application root.
 
 ```sh
-bin/magento module:enable MageOS_AdminUsability
+composer config repositories.admin-core path ../module-admin-usability/packages/module-admin-experience-core
+composer config repositories.admin-usability path ../module-admin-usability
+composer require 'mage-os/module-admin-usability:dev-main' 'mage-os/module-admin-experience-core:^1.0@dev'
+```
+
+For either method, enable both modules from the application root.
+
+```sh
+bin/magento module:enable MageOS_AdminExperienceCore MageOS_AdminUsability
 bin/magento setup:upgrade
 bin/magento cache:clean
 ```
@@ -251,7 +264,7 @@ Only changed fields are submitted. The server checks product access, locked attr
 
 ## Disable
 
-Save work in progress before disabling the module or clearing the cache. Run `bin/magento module:disable MageOS_AdminUsability`, clear the application cache and rebuild generated assets as appropriate for the deployment. Reload open admin tabs. Disabling the module leaves saved records intact. Grid preferences may remain in admin bookmarks, favorites and layouts in browser storage and recent records in the admin session.
+Save work in progress before disabling the module or clearing the cache. Run `bin/magento module:disable MageOS_AdminUsability`, clear the application cache and rebuild generated assets as appropriate for the deployment. Reload open admin tabs. Disable `MageOS_AdminExperienceCore` last if no remaining modules need it. Disabling the modules leaves saved records intact. Grid preferences may remain in admin bookmarks, favorites and layouts in browser storage and recent records in the admin session.
 
 ## Upgrade checks
 
@@ -267,6 +280,6 @@ Run the unit suite from a development checkout where this module is autoloaded.
 vendor/bin/phpunit -c dev/tests/unit/phpunit.xml.dist --no-extensions app/code/MageOS/AdminUsability/Test/Unit
 ```
 
-If installed through Composer, substitute the package directory in the test path. The AMD Jasmine specs in `Test/Js` use the admin RequireJS configuration. Run them in an isolated test document without a live admin menu.
+If installed through Composer, substitute the package directory in the test path. Run the AMD Jasmine specs in both `Test/Js` and `packages/module-admin-experience-core/Test/Js` with the admin RequireJS configuration. Use an isolated document without a live menu or admin context. Verify that form preferences survive a reload with the `mageos.menu.shortcuts` block removed. Check that another signed-in administrator sees only their own favorites.
 
 When upgrading, verify draft recovery after a refresh, a failed save and a concurrent edit. Test CMS rich text, HTML source and a nested Page Builder layout. Edit the restored layout again and confirm that a successful save clears the recovery copy. Test field search on new and existing products, inherited values and advanced pricing. Test favorite fields across in-place category switches, customer tab activation and Compare, and CMS editor focus after changing the layout. Test an invalid save with multiple fields, then correct them and check the count and focus. Check same-tab category switching, browser history, dirty forms, product assignment loading, store-specific product edits and concurrent edits. Verify Quick Look permissions and CMS design settings. Repeat with the module disabled to check the standard admin.

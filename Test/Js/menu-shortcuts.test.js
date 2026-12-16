@@ -46,7 +46,8 @@ define(['MageOS_AdminUsability/js/menu-shortcuts'], function (init) {
                 '</ul></li></ul></li></ul></li>' +
                 '<li data-ui-id="custom"><a href="/custom" onclick="return false">Custom</a></li>' +
                 '<li data-ui-id="reports"><a href="/reports">Product Reports</a></li></ul>' +
-                '<div data-user-id="test"><button class="menu-shortcuts-trigger" hidden><kbd></kbd></button>' +
+                '<span hidden id="mageos-admin-context" data-preference-scope="test"></span>' +
+                '<div><button class="menu-shortcuts-trigger" hidden><kbd></kbd></button>' +
                 '<dialog><button class="menu-shortcuts-close"></button><input type="search">' +
                 '<div role="status"></div><ul></ul><template><li><a><strong></strong><small></small></a>' +
                 '<button></button></li></template></dialog></div>';

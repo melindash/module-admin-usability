@@ -23,9 +23,9 @@ The shared catalog library would hold PHP services for category lookup, assignme
 
 The [reference tree](https://github.com/melindash/module-admin-usability/tree/f6f3cf8fec689906bdfc0a172136451e6d9dc95a) registers one module. Folder moves alone would leave runtime dependencies on disabled features. Each row describes a proposed change and a test that can disprove independence.
 
-| Current coupling | Proposed boundary and acceptance test |
+| Reference coupling | Boundary and acceptance test |
 | --- | --- |
-| `personal-list.js` reads the user ID from the menu shortcuts element. | Core supplies an opaque per-admin preference key. Disable Navigation and verify form favorites survive reload without crossing admin accounts. |
+| `personal-list.js` reads the user ID from the menu shortcuts element. | Extracted into Core. Keep existing per-admin keys. Remove the menu block and verify favorites survive reload without crossing accounts. |
 | `FindFieldButton.php` loads draft metadata. `form/editor.js` imports the draft code. | Forms exposes an editor mount and disposal hook. Drafts contributes settings and assets only when enabled. With Drafts absent, form search makes no draft requests or cache reads. |
 | `RememberEdit.php` both records history and clears recovery copies. Product QuickEdit calls RecentEdits. | Publish a minimal confirmed-save notification. Navigation and Drafts subscribe independently. Validate that a failed save preserves a draft and a committed one clears only its own copy with Navigation off. |
 | `category-editor.js` cleans the finder button and signals draft discard. | A neutral editor lifecycle hook disposes listeners after a replacement is ready. Switch repeatedly with Forms absent, then with Forms and Drafts active. A failed fetch must preserve the current editor. |

@@ -53,4 +53,4 @@ The intended home is `mage-os/module-admin-usability` on GitHub. Transfer the ex
 - [Benchmark plan](benchmark-plan.md) — study protocol, thresholds and recording sheet.
 - [Integration and release plan](release-plan.md) — acceptance, migration and rollback.
 
-**First change.** Move the admin preference key out of the menu markup. Test signed-in users with Navigation enabled and disabled. See the [contribution guidelines](https://github.com/mage-os/mageos-magento2/blob/f1456382a38d222e91c43778f71b2fe5a26fbc81/.github/CONTRIBUTING.md).
+**First change.** Core now supplies the admin preference scope independently of menu markup. Editor lifecycle and confirmed-save notifications are next. See the [contribution guidelines](https://github.com/mage-os/mageos-magento2/blob/f1456382a38d222e91c43778f71b2fe5a26fbc81/.github/CONTRIBUTING.md).
