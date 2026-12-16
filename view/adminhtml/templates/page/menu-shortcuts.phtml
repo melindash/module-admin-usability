@@ -20,9 +20,18 @@ use Magento\Framework\Escaper;
     </button>
     <dialog aria-labelledby="menu-shortcuts-title">
         <div class="menu-shortcuts-heading">
-            <strong id="menu-shortcuts-title"><?= $escaper->escapeHtml(__('Go to an admin page')) ?></strong>
+            <strong id="menu-shortcuts-title"><?= $escaper->escapeHtml(__('Go to')) ?></strong>
             <button type="button" class="menu-shortcuts-close"
                     aria-label="<?= $escaper->escapeHtmlAttr(__('Close')) ?>">&times;</button>
+        </div>
+        <div class="menu-shortcuts-views">
+            <button type="button" class="shortcuts-pages" aria-pressed="true">
+                <?= $escaper->escapeHtml(__('Admin pages')) ?>
+            </button>
+            <button type="button" class="shortcuts-recent" aria-pressed="false"
+                    data-url="<?= $escaper->escapeUrl($block->getUrl('adminusability/recent/index')) ?>">
+                <?= $escaper->escapeHtml(__('Recently edited')) ?>
+            </button>
         </div>
         <input type="search" class="admin__control-text" autocomplete="off"
                aria-label="<?= $escaper->escapeHtmlAttr(__('Search admin pages')) ?>"

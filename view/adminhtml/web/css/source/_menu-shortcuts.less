@@ -162,3 +162,23 @@
         outline-offset: -2px;
     }
 }
+
+.menu-shortcuts dialog .menu-shortcuts-views {
+    display: flex;
+    gap: .5rem;
+    padding: 0 2rem 1.2rem;
+
+    button {
+        border-radius: .5rem;
+        font-size: 1.4rem;
+        height: auto;
+        padding: .8rem 1.2rem;
+        width: auto;
+
+        &[aria-pressed='true'] {
+            background: fade(@color-mageos-purple, 9%);
+            color: @color-mageos-purple;
+            font-weight: @font-weight__semibold;
+        }
+    }
+}

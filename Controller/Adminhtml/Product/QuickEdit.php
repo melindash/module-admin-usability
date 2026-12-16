@@ -21,6 +21,7 @@ use Magento\Framework\Controller\Result\JsonFactory;
 use Magento\Framework\Exception\LocalizedException;
 use MageOS\AdminUsability\Model\ProductCategories;
 use MageOS\AdminUsability\Model\ProductEditContext;
+use MageOS\AdminUsability\Model\RecentEdits;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -39,6 +40,7 @@ class QuickEdit extends Action implements HttpPostActionInterface
      * @param Processor $priceIndexer
      * @param ProductCategories $categories
      * @param LoggerInterface $logger
+     * @param RecentEdits $history
      */
     public function __construct(
         Context $context,
@@ -48,7 +50,8 @@ class QuickEdit extends Action implements HttpPostActionInterface
         private readonly ProductEditContext $editContext,
         private readonly Processor $priceIndexer,
         private readonly ProductCategories $categories,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $logger,
+        private readonly RecentEdits $history
     ) {
         parent::__construct($context);
     }
@@ -105,6 +108,7 @@ class QuickEdit extends Action implements HttpPostActionInterface
             } else {
                 $saveAttributes();
             }
+            $this->history->remember('catalog_product', $id, $store);
             if (isset($changes['price']) || isset($changes['status'])) {
                 try {
                     $this->priceIndexer->reindexList([$id]);

@@ -64,6 +64,38 @@ define(['MageOS_AdminUsability/js/menu-shortcuts'], function (init) {
             localStorage.removeItem(key);
         });
 
+        it('loads signed links on demand and filters the current history as text', async function () {
+            var recent = document.createElement('button'),
+                pages = document.createElement('button'),
+                help = document.createElement('div');
+
+            recent.className = 'shortcuts-recent';
+            recent.dataset.url = '/edits';
+            pages.className = 'shortcuts-pages';
+            help.className = 'menu-shortcuts-help';
+            help.append(document.createElement('span'));
+            dialog.append(recent, pages, help);
+            spyOn(window, 'fetch').and.resolveTo({
+                ok: true,
+                json: function () {
+                    return {items: [{title: '<em>Hat</em>', path: 'Product · H-2', url: '/edit'}]};
+                }
+            });
+            start();
+            expect(window.fetch).not.toHaveBeenCalled();
+            recent.click();
+            search('h-2');
+            await new Promise(function (resolve) {
+                setTimeout(resolve, 0);
+            });
+            expect(list.querySelector('strong').textContent).toBe('<em>Hat</em>');
+            expect(list.querySelector('em')).toBeNull();
+            expect(list.querySelector('a').getAttribute('href')).toBe('/edit');
+            expect(list.querySelector('button')).toBeNull();
+            pages.click();
+            expect(list.children.length).toBe(3);
+        });
+
         it('matches words anywhere in a localized path and uses the rendered destination', function () {
             start();
             expect(list.children.length).toBe(3);

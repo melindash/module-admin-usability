@@ -24,6 +24,12 @@ For production deployments, compile dependencies and deploy admin static content
 - Open Quick Look with the eye icon. Products, CMS pages and CMS blocks support focused edits and Save and Next on the current page. Customers, orders, invoices, shipments and credit memos are read-only in Quick Look.
 - Use Columns to choose a pinned column or None. The filters panel offers field search and shortcuts on larger grids. Full record links restore grid position when the same row is still present in the saved view.
 
+### Return to a recent edit
+
+Open **Go to** (Ctrl+K or Command+K) and choose **Recently edited**. Search by title, ID, SKU, identifier or store view and press Enter to reopen the first match in this tab. **Admin pages** returns to menu search.
+
+The list remembers up to ten distinct saved products, categories, CMS pages and CMS blocks during this admin session, including product cell edits and Quick Look saves. Opening a record or running a bulk product update does not add it. Repeated saves move a record to the top with its latest store view. Titles, permissions and edit links are resolved when you request the list.
+
 ### Find a field on a product
 
 On a new or existing product, choose **Find a field** in the toolbar or press **Alt+Shift+F** (**Option+Shift+F** on Mac). Magento's **/** shortcut still opens global search.

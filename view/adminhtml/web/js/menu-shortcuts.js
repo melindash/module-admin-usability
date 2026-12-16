@@ -70,7 +70,13 @@ define(['mage/translate'], function ($t) {
             template = dialog.querySelector('template'),
             storageKey = 'admin.menu.favorites.' + element.dataset.userId,
             favorites = readFavorites(storageKey),
-            pages;
+            pageButton = dialog.querySelector('.shortcuts-pages'),
+            recentButton = dialog.querySelector('.shortcuts-recent'),
+            hint = input.placeholder,
+            pageLabel = input.getAttribute('aria-label'),
+            recent = false,
+            records = [],
+            request, pages;
 
         if (!menu || !dialog.showModal) {
             return;
@@ -113,13 +119,16 @@ define(['mage/translate'], function ($t) {
         function render() {
             var query = normalize(input.value.trim()),
                 terms = query.split(/\s+/),
-                matches = pages.filter(function (page) {
+                matches = (recent ? records : pages).filter(function (page) {
                     return terms.every(function (term) {
                         return page.keywords.includes(term);
                     });
                 });
 
             function rank(page) {
+                if (recent) {
+                    return 0;
+                }
                 if (!query) {
                     return favorites.has(page.id) ? 0 : 1;
                 }
@@ -138,8 +147,80 @@ define(['mage/translate'], function ($t) {
                 return page.row;
             }));
             list.scrollTop = 0;
+            if (recent) {
+                status.textContent = request ? $t('Loading recent edits…') :
+                    matches.length ? $t('Recently edited: %1').replace('%1', matches.length) :
+                        query ? $t('No matching edits.') : $t('No recent edits in this session.');
+
+                return;
+            }
             status.textContent = matches.length ? $t('Pages: %1').replace('%1', matches.length) :
                 $t('No matching pages. Try a different page or menu name.');
+        }
+
+        function recentRow(item) {
+            var row = template.content.firstElementChild.cloneNode(true),
+                link = row.querySelector('a');
+
+            link.href = item.url;
+            link.querySelector('strong').textContent = item.title;
+            link.querySelector('small').textContent = item.path;
+            row.querySelector('button').remove();
+
+            return {row: row, keywords: normalize(item.title + ' ' + item.path)};
+        }
+
+        function switchView(showRecent) {
+            var pending;
+
+            recent = showRecent;
+            request = null;
+            records = [];
+            input.value = '';
+            if (recentButton) {
+                pageButton.setAttribute('aria-pressed', !recent);
+                recentButton.setAttribute('aria-pressed', recent);
+                input.placeholder = recent ? $t('Search by title, SKU or ID') : hint;
+                input.setAttribute('aria-label', recent ? $t('Search recent edits') : pageLabel);
+                dialog.querySelector('.menu-shortcuts-help span').hidden = recent;
+            }
+            if (recent) {
+                pending = fetch(recentButton.dataset.url, {
+                    headers: {'X-Requested-With': 'XMLHttpRequest'},
+                    cache: 'no-store'
+                });
+                request = pending;
+                pending.then(function (response) {
+                    if (!response.ok) {
+                        throw new Error();
+                    }
+
+                    return response.json();
+                }).then(function (data) {
+                    if (request === pending) {
+                        records = data.items.map(recentRow);
+                        request = null;
+                        render();
+                    }
+                }).catch(function () {
+                    if (request === pending) {
+                        request = null;
+                        status.textContent = $t('Could not load recent edits. Select Recently edited to retry.');
+                    }
+                });
+            }
+            render();
+            input.focus();
+        }
+
+        if (recentButton) {
+            recentButton.addEventListener('click', switchView.bind(null, true));
+            pageButton.addEventListener('click', switchView.bind(null, false));
+            dialog.addEventListener('close', function () {
+                request = null;
+                records = [];
+                list.replaceChildren();
+            });
         }
 
         /** Open from the header or keyboard, leaving record search independent. */
@@ -148,10 +229,8 @@ define(['mage/translate'], function ($t) {
                 pages = getPages(menu);
                 pages.forEach(createRow);
             }
-            input.value = '';
-            render();
             dialog.showModal();
-            input.focus();
+            switchView(false);
         }
 
         if (/Mac|iPhone|iPad/.test(navigator.platform)) {
