@@ -71,6 +71,28 @@ define([
             expect(results.textContent).toContain('<Boots>');
         });
 
+        it('returns focus to search when replacing a focused result or recent category', function () {
+            search('Sale');
+            jasmine.clock().tick(300);
+            request.resolve({items: [{id: 9, name: 'Sale', path: 'Shoes'}]});
+            results.querySelector('a').focus();
+            $(element).trigger('categoryChanged', [{id: 9, recent: [{id: 7, name: 'Shoes'}]}]);
+            expect(document.activeElement).toBe(input);
+            element.querySelector('.category-recent a').focus();
+            $(element).trigger('categoryChanged', [{id: 7, recent: []}]);
+            expect(document.activeElement).toBe(input);
+        });
+
+        it('leaves focus outside the switcher alone when the category changes', function () {
+            var tree = document.createElement('button');
+
+            document.body.appendChild(tree);
+            tree.focus();
+            $(element).trigger('categoryChanged', [{id: 9, recent: []}]);
+            expect(document.activeElement).toBe(tree);
+            tree.remove();
+        });
+
         it('marks the open category and lets Escape bring back recent categories', function () {
             search('Shoes');
             jasmine.clock().tick(300);

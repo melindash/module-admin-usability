@@ -99,6 +99,10 @@ define(['jquery', 'mage/translate'], function ($, $t) {
         $(element).on('categoryChanged', function (event, data) {
             var list = recent.querySelector('ul');
 
+            // Return focus before removing the selected result or recent link.
+            if (results.contains(document.activeElement) || list.contains(document.activeElement)) {
+                input.focus();
+            }
             list.replaceChildren();
             data.recent.forEach(function (item) {
                 var row = document.createElement('li'),
