@@ -43,9 +43,13 @@
     margin: -.5rem .3rem;
     min-width: 2.6rem;
     padding: .4rem;
+}
 
-    &[aria-pressed='false']:not(:hover):not(:focus) {
-        opacity: .65;
+// Keep label positions stable and leave the button in the keyboard tab order.
+@media (hover: hover) and (pointer: fine) {
+    .admin__field-label:not(:hover) > .product-field-star:not(:focus-visible) {
+        opacity: 0;
+        pointer-events: none;
     }
 }
 

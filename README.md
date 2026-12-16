@@ -53,7 +53,9 @@ Search runs locally against the current product form each time you open the find
 
 ### Favorite product fields
 
-Choose the star beside a field label or the selected result in **Find a field**. Open **★** on the product toolbar to jump to a favorite, move it up or down, or remove it. Unavailable fields stay in your saved order until they appear on the form again. Fields without a standard label can be starred through the finder.
+Hover over a field label or press Tab to focus its star. On touch devices, the stars stay visible. Select the star to add or remove a favorite. You can also star the selected result in **Find a field**, including fields without a standard label.
+
+Open **★** on the product toolbar to jump to a favorite, move it up or down, or remove it. Unavailable fields stay in your saved order until they appear on the form again.
 
 ![The Favorite fields menu lists Meta Title and Product Name with arrows to reorder them and stars to remove them.](docs/screenshots/product-favorite-fields.png)
 
