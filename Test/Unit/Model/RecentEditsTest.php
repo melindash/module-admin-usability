@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace MageOS\AdminUsability\Test\Unit\Model;
 
+use MageOS\AdminUsability\Model\EditorDrafts;
 use MageOS\AdminUsability\Model\RecentEdits;
 use MageOS\AdminUsability\Model\RecentLinks;
 use MageOS\AdminUsability\Model\RememberEdit;
@@ -57,7 +58,9 @@ class RecentEditsTest extends TestCase
         $request->method('getFullActionName')->willReturn('cms_page_inlineEdit', 'cms_page_save', 'other');
         $history = $this->createMock(RecentEdits::class);
         $history->expects(self::once())->method('remember')->with('cms_page', 5, 0);
-        $observer = new RememberEdit($request, $history);
+        $drafts = $this->createMock(EditorDrafts::class);
+        $drafts->expects(self::never())->method('finish');
+        $observer = new RememberEdit($request, $history, $drafts);
         $page = $this->createStub(PageInterface::class);
         $page->method('getId')->willReturn(5);
         foreach (['cms_page', 'catalog_product', 'cms_page'] as $type) {
@@ -79,7 +82,10 @@ class RecentEditsTest extends TestCase
         $history->expects(self::exactly(2))->method('remember')->with('customer', 42);
         $customer = $this->createStub(CustomerInterface::class);
         $customer->method('getId')->willReturn(42);
-        $observer = new RememberEdit($request, $history);
+        $request->method('getPostValue')->willReturn('receipt');
+        $drafts = $this->createMock(EditorDrafts::class);
+        $drafts->expects(self::once())->method('finish')->with('customer', 'receipt');
+        $observer = new RememberEdit($request, $history, $drafts);
         $commit = new Event(['name' => 'customer_save_commit_after', 'data_object' => $customer]);
         $success = new Event(['name' => 'adminhtml_customer_save_after', 'customer' => $customer]);
         foreach ([$commit, $success, $commit, $success] as $event) {

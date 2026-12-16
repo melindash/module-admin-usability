@@ -34,7 +34,7 @@ The list remembers up to ten distinct saved products, categories, customers, CMS
 
 ### Form tools
 
-The following editors support **Find a field**, **★** favorites, **Layout**, unsaved changes with per-field undo, and validation navigation. Preferences are separate for each type of form.
+The following editors support **Find a field**, **★** favorites, **Layout**, unsaved changes with per-field undo, draft recovery and validation navigation. Preferences are separate for each type of form.
 
 | Editor | Try this | Layout options |
 | --- | --- | --- |
@@ -103,7 +103,7 @@ Opening or closing a section outside Layout affects the current form only. **Res
 
 ### Review and undo unsaved changes
 
-After editing a tracked field, select the **changes** count in the form toolbar. For customer accounts, the summary omits values until you choose **Compare** beside a field. Choose **Hide** to conceal them again. Choose a field to jump to it, or **Undo** to restore its value when the form opened. Magento still applies its normal field dependencies and validation. Nothing is saved until you choose Save. Draft values stay on the page.
+After editing a tracked field, select the **changes** count in the form toolbar. For customer accounts, the summary omits values until you choose **Compare** beside a field. Choose **Hide** to conceal them again. Choose a field to jump to it, or **Undo** to restore its value when the form opened. Magento still applies its normal field dependencies and validation. Choose **Save** to apply the changes to the record. The module also keeps a temporary recovery copy of supported fields.
 
 ![Unsaved field changes compares the original and draft values for Product Name, Price and Meta Title, with Undo beside each field.](docs/screenshots/product-field-undo.png)
 
@@ -115,6 +115,21 @@ The count covers visible, editable standard text, email, number, textarea, selec
 ![The customer changes panel shows the Email field with Compare and Undo controls, without repeating the values in the panel.](docs/screenshots/customer-compare.png)
 
 </details>
+
+### Recover an interrupted edit
+
+The editor backs up supported changes after a short pause in typing. If you refresh the page, close the tab or lose your session, sign in with the same admin account and reopen the record in the same store view. For a new record, reopen the same creation form with the same parent category or product type and attribute set.
+
+1. Choose **Review draft** below the toolbar. Backups pause while a previous draft is waiting for review.
+2. Compare the values on the form with the draft. On a customer account, choose **Compare** to reveal a value. Fields that changed since the draft, already match it or are no longer editable are skipped.
+3. Choose **Restore selected** to put the checked values into the form. Confirm before dropping any unselected values. **Discard draft** leaves the current form alone.
+4. Review the result, then choose **Save**. A successful save clears this editor's recovery copy. A validation error leaves it available.
+
+![Recover unsaved changes shows the product name and meta title selected for restoration, with price unchecked.](docs/screenshots/draft-recovery.png)
+
+Drafts cover standard single-value fields. On customer accounts, only name fields and email are included. Passwords, inherited fields, rich text, media, assignments, address dialogs and complex widgets are excluded. Save these changes before leaving. A browser may ask before leaving a changed form. If a session warning appears, choose **Stay signed in** while the session is still active. The module sends no idle keepalive requests.
+
+Each admin has one encrypted recovery copy per editor, record and store view in Magento's server cache. Draft values stay out of browser storage. Copies expire 24 hours after the last backup and can disappear earlier if the cache is cleared or evicted. A backup can contain up to 150 fields and 48 KiB of JSON. If a backup fails, keep the tab open and choose **Retry**. Recovery compares against the values loaded into this form. It cannot detect saves by someone else after the form opened.
 
 ### Review validation errors
 
@@ -226,7 +241,7 @@ Only changed fields are submitted. The server checks product access, locked attr
 
 ## Disable
 
-Run `bin/magento module:disable MageOS_AdminUsability`, clear the application cache and rebuild generated assets as appropriate for the deployment. Reload open admin tabs. Disabling the module leaves product and CMS changes intact. Grid preferences may remain in admin bookmarks, favorites and layouts in browser storage and recent records in the admin session.
+Save work in progress before disabling the module or clearing the cache. Run `bin/magento module:disable MageOS_AdminUsability`, clear the application cache and rebuild generated assets as appropriate for the deployment. Reload open admin tabs. Disabling the module leaves saved records intact. Grid preferences may remain in admin bookmarks, favorites and layouts in browser storage and recent records in the admin session.
 
 ## Upgrade checks
 
@@ -244,4 +259,4 @@ vendor/bin/phpunit -c dev/tests/unit/phpunit.xml.dist --no-extensions app/code/M
 
 If installed through Composer, substitute the package directory in the test path. The AMD Jasmine specs in `Test/Js` use the admin RequireJS configuration. Run them in an isolated test document without a live admin menu.
 
-When upgrading, test field search on new and existing products, inherited values and advanced pricing. Test favorite fields across in-place category switches, customer tab activation and Compare, and CMS editor focus after changing the layout. Test an invalid save with multiple fields, then correct them and check the count and focus. Check same-tab category switching, browser history, dirty forms, product assignment loading, store-specific product edits and concurrent edits. Verify Quick Look permissions and CMS design settings. Repeat with the module disabled to check the standard admin.
+When upgrading, verify draft recovery after a refresh, a failed save and a concurrent edit. Confirm that a successful save clears the recovery copy. Test field search on new and existing products, inherited values and advanced pricing. Test favorite fields across in-place category switches, customer tab activation and Compare, and CMS editor focus after changing the layout. Test an invalid save with multiple fields, then correct them and check the count and focus. Check same-tab category switching, browser history, dirty forms, product assignment loading, store-specific product edits and concurrent edits. Verify Quick Look permissions and CMS design settings. Repeat with the module disabled to check the standard admin.

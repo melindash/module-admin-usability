@@ -35,6 +35,7 @@ define([
         // The sticky toolbar lives outside the editor. Release its subscriptions,
         // shortcuts and detached dialogs while the original provider is still alive.
         actions.querySelectorAll('.mageos-find-field').forEach(function (button) {
+            button.dispatchEvent(new Event('mageos-category-discard'));
             ko.cleanNode(button);
         });
         form.destroyAdapter();

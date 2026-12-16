@@ -27,10 +27,12 @@ class RememberEdit implements ObserverInterface
     /**
      * @param Http $request
      * @param RecentEdits $history
+     * @param EditorDrafts $drafts
      */
     public function __construct(
         private readonly Http $request,
-        private readonly RecentEdits $history
+        private readonly RecentEdits $history,
+        private readonly EditorDrafts $drafts
     ) {
     }
 
@@ -42,6 +44,7 @@ class RememberEdit implements ObserverInterface
         $event = $observer->getEvent();
         $action = strtolower($this->request->getFullActionName());
         if ($action === 'customer_index_save' && $event->getName() === 'adminhtml_customer_save_after') {
+            $this->finishDraft('customer');
             $this->history->remember('customer', (int)$event->getData('customer')->getId());
             return;
         }
@@ -49,8 +52,20 @@ class RememberEdit implements ObserverInterface
         if (!$type || $event->getName() !== $type . '_save_commit_after') {
             return;
         }
+        if (!str_ends_with($action, '_inlineedit')) {
+            $this->finishDraft(str_replace('catalog_', '', $type));
+        }
         $item = $event->getData('data_object');
         $store = str_starts_with($type, 'catalog_') ? (int)$item->getStoreId() : 0;
         $this->history->remember($type, (int)$item->getId(), $store);
+    }
+
+    /** Validation failures and unrelated saves leave the recovery copy intact. */
+    private function finishDraft(string $type): void
+    {
+        $receipt = $this->request->getPostValue('mageos_draft');
+        if (is_string($receipt)) {
+            $this->drafts->finish($type, $receipt);
+        }
     }
 }

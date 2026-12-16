@@ -295,3 +295,78 @@
         }
     }
 }
+
+.mageos-draft-notice {
+    align-items: center;
+    background: fade(@color-mageos-purple, 6%);
+    border-inline-start: .3rem solid @color-mageos-purple;
+    clear: both;
+    color: @color-mageos-dark;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 1.4rem;
+    gap: .8rem;
+    margin-bottom: 1.5rem;
+    padding: .9rem 1.5rem;
+
+    &.needs-attention,
+    &.failed {
+        background: @color-white;
+        bottom: 1rem;
+        box-shadow: 0 .4rem 2rem fade(@color-mageos-dark, 18%);
+        margin: 0;
+        max-width: calc(~'100vw - 4rem');
+        position: fixed;
+        right: 2rem;
+        z-index: 800;
+    }
+
+    &[hidden],
+    [hidden],
+    span:empty {
+        display: none;
+    }
+
+    button {
+        background: transparent;
+        border: 0;
+        color: @color-mageos-purple;
+        font-size: 1.4rem;
+        padding: .4rem .8rem;
+        text-decoration: underline;
+    }
+}
+
+.mageos-field-tools.mageos-draft {
+    label,
+    footer:not([hidden]) {
+        align-items: center;
+        display: flex;
+        gap: 1.2rem;
+        justify-content: space-between;
+    }
+
+    label {
+        font-size: 1.4rem;
+        overflow-wrap: anywhere;
+        padding: .7rem;
+
+        input {
+            accent-color: @color-mageos-purple;
+            flex-shrink: 0;
+            height: 1.6rem;
+            width: 1.6rem;
+        }
+    }
+
+    footer button {
+        font-size: 1.4rem;
+        padding: .9rem 1.2rem;
+
+        &.restore-draft {
+            background: @color-mageos-purple;
+            color: @color-white;
+            font-weight: @font-weight__semibold;
+        }
+    }
+}

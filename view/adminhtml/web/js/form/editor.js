@@ -3,8 +3,8 @@
  * See COPYING.txt for license details.
  */
 define([
-    'mage/translate', './find-field', './changes', './layout', './validation'
-], function ($t, finder, changes, layout, validation) {
+    'mage/translate', './find-field', './changes', './layout', './validation', './draft'
+], function ($t, finder, changes, layout, validation, draft) {
     'use strict';
 
     return function (config, trigger) {
@@ -29,5 +29,6 @@ define([
         changes(config, trigger);
         layout(config, trigger);
         validation(config, trigger);
+        draft(config, trigger);
     };
 });

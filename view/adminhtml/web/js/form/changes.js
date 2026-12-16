@@ -3,47 +3,10 @@
  * See COPYING.txt for license details.
  */
 define([
-    'ko', 'uiRegistry', 'mage/translate', './product-fields', './reveal-field', './field-tools', './context'
-], function (ko, registry, $t, fields, reveal, ui, context) {
+    'ko', 'uiRegistry', 'mage/translate', './product-fields', './reveal-field', './field-tools', './context',
+    './scalar-fields'
+], function (ko, registry, $t, fields, reveal, ui, context, scalar) {
     'use strict';
-
-    function text(value) {
-        return value === null || value === undefined ? '' : String(value);
-    }
-
-    function describe(component, value) {
-        var option = component.indexedOptions && component.indexedOptions[value],
-            map = component.valueMap,
-            result = text(value);
-
-        if (option && option.label) {
-            return String(ko.unwrap(option.label));
-        }
-        if (map && map.true !== undefined && map.false !== undefined) {
-            if (text(map.true) === result) {
-                return $t('Yes');
-            }
-            if (text(map.false) === result) {
-                return $t('No');
-            }
-        }
-
-        return result.trim() ? result : $t('(empty)');
-    }
-
-    // Only offer value-level undo for native, scalar controls. Rich editors, inherited
-    // switches and collections can own additional state that a value write cannot restore.
-    function supported(field) {
-        var component = field.component;
-
-        return !field.disabled && ko.isWriteableObservable(component.value) &&
-            'initialValue' in component && !component.multiple &&
-            !ko.unwrap(component.readonly) && !ko.unwrap(component.isUseDefault) &&
-            !['password', 'file', 'hidden'].includes(component.formElement) &&
-            component.inputType !== 'password' &&
-            /^(ui\/form\/element\/(input|select|textarea|date|email)|ui\/form\/components\/single\/switcher)$/
-                .test(component.elementTmpl);
-    }
 
     function collect(entries) {
         var changes = [], seen = new Set();
@@ -53,13 +16,13 @@ define([
                 key = component.dataScope || component.inputName,
                 before, after;
 
-            if (seen.has(key) || !supported(field)) {
+            if (seen.has(key) || !scalar.supported(field)) {
                 return;
             }
             before = component.initialValue;
             after = component.value();
             if ((before && typeof before === 'object') || (after && typeof after === 'object') ||
-                text(before) === text(after)) {
+                scalar.text(before) === scalar.text(after)) {
                 return;
             }
             seen.add(key);
@@ -125,8 +88,8 @@ define([
                     comparison = ui.node('span', '', 'field-comparison');
 
                 function compare() {
-                    comparison.replaceChildren(ui.node('del', describe(component, change.before)),
-                        ui.node('span', ' → '), ui.node('ins', describe(component, change.after)));
+                    comparison.replaceChildren(ui.node('del', scalar.describe(component, change.before)),
+                        ui.node('span', ' → '), ui.node('ins', scalar.describe(component, change.after)));
                 }
 
                 link.append(ui.node('strong', field.label), ui.node('small', field.path));
