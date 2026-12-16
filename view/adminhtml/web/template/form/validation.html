@@ -1,0 +1,44 @@
+<!--
+/**
+ * Copyright © Mage-OS. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<div class="mageos-product-errors" role="group" data-bind="visible: count, attr: {'aria-label': $t('Field errors')}">
+    <button type="button" class="product-errors-list" aria-haspopup="dialog"
+            data-bind="click: review, attr: {title: $t('Review field errors')}">
+        <span aria-hidden="true">!</span>
+        <span data-bind="text: count"></span>
+    </button>
+    <button type="button" class="product-errors-prev"
+            data-bind="click: move.bind(null, -1),
+            attr: {title: $t('Previous error'), 'aria-label': $t('Previous error')}">
+        <span aria-hidden="true">↑</span>
+    </button>
+    <button type="button" class="product-errors-next"
+            data-bind="click: move.bind(null, 1),
+            attr: {title: $t('Next error'), 'aria-label': $t('Next error')}">
+        <span aria-hidden="true">↓</span>
+    </button>
+</div>
+<span class="product-errors-status" role="status" aria-atomic="true" data-bind="text: announcement"></span>
+<dialog class="mageos-error-review" aria-labelledby="product-errors-title">
+    <header>
+        <h2 id="product-errors-title" data-bind="i18n: 'Review field errors'"></h2>
+        <button type="button" data-bind="click: close, attr: {'aria-label': $t('Close')}">×</button>
+    </header>
+    <p data-bind="i18n: 'Select a field to fix it. This list updates as you edit.'"></p>
+    <ul data-bind="foreach: errors">
+        <li>
+            <button type="button" data-bind="click: $root.go">
+                <span>
+                    <strong data-bind="text: field.label"></strong>
+                    <small data-bind="text: field.path"></small>
+                    <span class="product-error-text" data-bind="text: message"></span>
+                </span>
+                <span aria-hidden="true">→</span>
+            </button>
+        </li>
+    </ul>
+    <p role="alert" data-bind="visible: failure, text: failure"></p>
+</dialog>

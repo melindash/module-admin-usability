@@ -1,0 +1,167 @@
+// /**
+//  * Copyright © Mage-OS. All rights reserved.
+//  * See COPYING.txt for license details.
+//  */
+
+.page-actions .mageos-error-controls {
+    display: contents;
+}
+
+.product-errors-status {
+    &:extend(.abs-visually-hidden all);
+}
+
+.page-actions .mageos-product-errors {
+    align-items: center;
+    background: @color-white;
+    border: 1px solid fade(@validation__color, 40%);
+    border-radius: .5rem;
+    display: inline-flex;
+    margin-inline-end: 1.2rem;
+    vertical-align: middle;
+
+    button {
+        align-items: center;
+        background: transparent;
+        border: 0;
+        border-radius: .4rem;
+        box-shadow: none;
+        color: darken(@validation__color, 12%);
+        display: inline-flex;
+        font-size: 1.4rem;
+        font-weight: @font-weight__semibold;
+        gap: .7rem;
+        justify-content: center;
+        margin: 0;
+        min-height: 3.8rem;
+        padding: .6rem 1rem;
+
+        &:hover,
+        &:focus-visible {
+            background: fade(@validation__color, 8%);
+        }
+
+        &:focus-visible {
+            outline: 2px solid @validation__color;
+        }
+
+        + button {
+            border-inline-start: 1px solid fade(@validation__color, 20%);
+            font-size: 1.8rem;
+            min-width: 3.8rem;
+        }
+    }
+
+    .product-errors-list span:first-child {
+        background: darken(@validation__color, 12%);
+        border-radius: 50%;
+        color: @color-white;
+        font-size: 1.2rem;
+        height: 1.7rem;
+        line-height: 1.7rem;
+        width: 1.7rem;
+    }
+}
+
+.mageos-error-review {
+    background: @color-white;
+    border: 0;
+    border-radius: 1rem;
+    box-shadow: 0 2rem 6rem fade(@color-mageos-dark, 25%);
+    color: @color-mageos-dark;
+    margin: 10vh auto auto;
+    max-height: 80vh;
+    max-width: 94vw;
+    padding: 0;
+    width: 60rem;
+
+    &::backdrop {
+        background: fade(@color-mageos-dark, 42%);
+    }
+
+    header,
+    li button {
+        align-items: center;
+        display: flex;
+        gap: 1.2rem;
+        justify-content: space-between;
+    }
+
+    header {
+        padding: 1rem 1rem 0 2rem;
+
+        h2 {
+            font-size: 1.9rem;
+            font-weight: @font-weight__semibold;
+            margin: 0;
+        }
+
+        button {
+            font-size: 2.4rem;
+            height: 4rem;
+            padding: 0;
+            width: 4rem;
+        }
+    }
+
+    small,
+    p {
+        color: @color-mageos-gray;
+        font-size: 1.3rem;
+    }
+
+    p {
+        margin: .4rem 2rem 1.6rem;
+    }
+
+    ul {
+        border-top: 1px solid @color-mageos-stroke;
+        list-style: none;
+        margin: 0;
+        max-height: 55vh;
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: 1rem;
+    }
+
+    li {
+        margin: 0;
+
+        button {
+            padding: 1.2rem;
+            text-align: start;
+            white-space: normal;
+            width: 100%;
+        }
+    }
+
+    button {
+        background: transparent;
+        border: 0;
+        border-radius: .5rem;
+        box-shadow: none;
+        color: @color-mageos-dark;
+        font-weight: @font-weight__regular;
+        overflow-wrap: anywhere;
+
+        &:hover,
+        &:focus-visible {
+            background: @color-mageos-offwhite;
+        }
+
+        &:focus-visible {
+            box-shadow: inset 0 0 0 2px @color-mageos-purple;
+        }
+    }
+
+    small {
+        margin-inline-start: 1rem;
+    }
+
+    .product-error-text,
+    [role='alert'] {
+        color: darken(@validation__color, 12%);
+        display: block;
+        margin-top: .4rem;
+    }
+}

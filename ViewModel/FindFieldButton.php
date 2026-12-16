@@ -25,7 +25,10 @@ class FindFieldButton implements ButtonProviderInterface
             'on_click' => '',
             'sort_order' => 15,
             'data_attribute' => [
-                'mage-init' => ['MageOS_AdminUsability/js/form/find-field' => ['form' => 'product_form.product_form']]
+                'mage-init' => [
+                    'MageOS_AdminUsability/js/form/find-field' => ['form' => 'product_form.product_form'],
+                    'MageOS_AdminUsability/js/form/validation' => ['form' => 'product_form.product_form']
+                ]
             ]
         ];
     }

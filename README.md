@@ -34,6 +34,14 @@ The finder opens the relevant section, scrolls to the field and briefly highligh
 
 Search runs locally against the current product form each time you open the finder. It covers labeled Magento UI fields, including collapsed sections. Hidden fields, dynamic table rows and unrelated dialogs are excluded. Custom editors that render their own controls may need an integration.
 
+### Review product validation errors
+
+When Magento reports field errors on a new or existing product, a count appears beside **Find a field** in the toolbar. Select the count to review the field names, sections and messages. Choose a field to open its section, or use the up and down arrows in the toolbar to move between errors in form order. Press **Escape** to close the list.
+
+A failed validation on Save takes you to the first available field with an error. As Magento rechecks each edit, corrected fields drop out of the list. Once you finish an edit inside Advanced Pricing or Advanced Inventory, choose **Done** to return to the product form. Save again when ready.
+
+The navigator uses the active form's validation rules and the same field coverage as Find a field. Hidden and disabled fields are excluded. General server messages and errors from custom widgets or dynamic rows remain in Magento's usual locations.
+
 ### Category assignments in Product Quick Look
 
 In **Catalog → Products**, open the eye icon and expand **Categories**. Assignments load when you expand the section. This requires both Products and Categories permissions.
@@ -108,4 +116,4 @@ vendor/bin/phpunit -c dev/tests/unit/phpunit.xml.dist --no-extensions app/code/M
 
 If installed through Composer, substitute the package directory in the test path. The AMD Jasmine specs in `Test/Js` use the admin RequireJS configuration. Run them in an isolated test document without a live admin menu.
 
-When upgrading, test field search on new and existing products, inherited values and advanced pricing. Check same-tab category switching, browser history, dirty forms, product assignment loading, store-specific product edits and concurrent edits. Verify Quick Look permissions and CMS design settings. Repeat with the module disabled to check the standard admin.
+When upgrading, test field search on new and existing products, inherited values and advanced pricing. Test an invalid save with multiple fields, then correct them and check the count and focus. Check same-tab category switching, browser history, dirty forms, product assignment loading, store-specific product edits and concurrent edits. Verify Quick Look permissions and CMS design settings. Repeat with the module disabled to check the standard admin.
