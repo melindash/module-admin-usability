@@ -8,12 +8,20 @@ declare(strict_types=1);
 namespace MageOS\AdminUsability\Plugin;
 
 use Magento\Catalog\Ui\Component\Product\MassAction;
+use Magento\Framework\AuthorizationInterface;
 
 /**
  * Follow the product grid's existing mass attribute permissions.
  */
 class ProductMassAction
 {
+    /**
+     * @param AuthorizationInterface $authorization
+     */
+    public function __construct(private readonly AuthorizationInterface $authorization)
+    {
+    }
+
     /**
      * Show the additional option only when Update Attributes is available.
      *
@@ -24,6 +32,11 @@ class ProductMassAction
      */
     public function afterIsActionAllowed(MassAction $subject, bool $allowed, string $actionType): bool
     {
-        return $allowed && ($actionType !== 'mageos_bulk_edit' || $subject->isActionAllowed('attributes'));
+        if (!$allowed || !in_array($actionType, ['mageos_bulk_edit', 'mageos_bulk_categories'], true)) {
+            return $allowed;
+        }
+        return $subject->isActionAllowed('attributes')
+            && ($actionType !== 'mageos_bulk_categories'
+                || $this->authorization->isAllowed('Magento_Catalog::categories'));
     }
 }

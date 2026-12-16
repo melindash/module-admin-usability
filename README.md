@@ -34,6 +34,17 @@ In **Catalog → Products**, open the eye icon and expand **Categories**. Assign
 
 **Assignments apply across store views.** Selecting a store view limits the picker to that store’s category tree. Links outside the tree and positions in unchanged categories are preserved. Choose **All Store Views** to work across trees.
 
+### Edit categories in bulk
+
+Select up to 200 products in **Catalog → Products** and choose **Actions → Edit categories**. This action requires Products, Categories and Mass Update Attributes permissions. The selection includes products across pages and respects active filters and exclusions.
+
+1. Search by category name or ID. The count shows how many selected products are currently assigned. A dash means the category contains some of the selection.
+2. Check a category to add missing assignments. Uncheck it to remove existing assignments. For a partially assigned category, **Remove from all** removes it from the selected products. **Undo** restores the original mix. Untouched categories stay as they are.
+3. Choose **Preview changes** to see additions and removals for each product. Locked products and products with no changes are skipped. Uncheck any other products to leave them out, or use **Back** to revise the category choices.
+4. **Apply** saves the checked rows. Cancel keeps your grid selection. A preview expires after 15 minutes, after one apply attempt, or when another category preview replaces it in the same admin session.
+
+Assignments apply across store views. The selected store limits which categories you can edit. The server rechecks the requested categories and included products before writing. If a conflict blocks the batch, review a fresh preview. Existing positions are preserved and new assignments start at position zero. Storefront updates follow the catalog indexing schedule.
+
 ### Keyboard editing in Products
 
 Tab to an editable cell. The outline marks the active cell. Movement follows your visible column order and skips cells you cannot edit.

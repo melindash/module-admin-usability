@@ -11,6 +11,7 @@ use Magento\Catalog\Model\ResourceModel\Product\Collection;
 use Magento\Catalog\Ui\Component\Product\MassAction;
 use Magento\Catalog\Ui\DataProvider\Product\ProductDataProvider;
 use Magento\Framework\App\RequestInterface;
+use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\View\Element\UiComponent\ContextInterface;
 use Magento\Framework\View\Element\UiComponentInterface;
@@ -26,10 +27,26 @@ class ProductSelectionTest extends TestCase
     {
         $menu = $this->createMock(MassAction::class);
         $menu->expects(self::once())->method('isActionAllowed')->with('attributes')->willReturn(false);
-        $plugin = new ProductMassAction();
+        $plugin = new ProductMassAction($this->createStub(AuthorizationInterface::class));
         self::assertFalse($plugin->afterIsActionAllowed($menu, true, 'mageos_bulk_edit'));
         self::assertTrue($plugin->afterIsActionAllowed($menu, true, 'status'));
         self::assertFalse($plugin->afterIsActionAllowed($menu, false, 'attributes'));
+    }
+
+    public function testCategoryActionRequiresBothPermissions(): void
+    {
+        $menu = $this->createStub(MassAction::class);
+        $menu->method('isActionAllowed')->willReturn(true);
+        $auth = $this->createMock(AuthorizationInterface::class);
+        $auth->expects(self::exactly(2))->method('isAllowed')->with('Magento_Catalog::categories')
+            ->willReturn(false, true);
+        $plugin = new ProductMassAction($auth);
+        self::assertFalse($plugin->afterIsActionAllowed($menu, true, 'mageos_bulk_categories'));
+        self::assertTrue($plugin->afterIsActionAllowed($menu, true, 'mageos_bulk_categories'));
+        self::assertFalse($plugin->afterIsActionAllowed($menu, false, 'mageos_bulk_categories'));
+        $disabled = $this->createStub(MassAction::class);
+        $disabled->method('isActionAllowed')->willReturn(false);
+        self::assertFalse($plugin->afterIsActionAllowed($disabled, true, 'mageos_bulk_categories'));
     }
 
     #[DataProvider('cases')]

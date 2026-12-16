@@ -147,4 +147,100 @@
             margin-inline-end: auto;
         }
     }
+
+    &.mageos-bulk-categories {
+        width: 88rem;
+
+        tbody th {
+            width: 32%;
+        }
+
+        td.bulk-category-links {
+            width: 30%;
+        }
+    }
+
+    .bulk-categories {
+        padding: 2rem 2.4rem;
+
+        p {
+            color: @color-mageos-gray;
+            margin: 0 0 1rem;
+        }
+
+        ul {
+            list-style: none;
+            margin: 0;
+            max-height: 38vh;
+            overflow: auto;
+            padding: 0;
+        }
+
+        li,
+        label,
+        .bulk-category-tools {
+            align-items: center;
+            display: flex;
+            gap: 1.2rem;
+        }
+
+        li {
+            border-bottom: 1px solid @color-mageos-stroke;
+
+            &:hover,
+            &:focus-within {
+                background: @color-mageos-offwhite;
+            }
+        }
+
+        label {
+            cursor: pointer;
+            flex: 1;
+            margin: 0;
+            min-width: 0;
+            overflow-wrap: anywhere;
+            padding: 1.2rem .6rem;
+
+            input {
+                flex-shrink: 0;
+                margin: 0;
+            }
+        }
+
+        button,
+        .bulk-category-count {
+            flex-shrink: 0;
+        }
+    }
+
+    .bulk-category-tools {
+        margin: 1.6rem 0 1rem;
+
+        input {
+            flex: 1;
+            min-width: 0;
+        }
+    }
+
+    .bulk-category-count {
+        color: @color-mageos-gray;
+        margin-inline-start: auto;
+    }
+
+    .bulk-category-change {
+        color: @color-mageos-purple;
+    }
+
+    .bulk-category-total {
+        margin-top: 1.6rem;
+    }
+
+    tbody tr:not(.bulk-skipped) td.bulk-category-links {
+        color: @color-mageos-dark;
+        font-weight: @font-weight__regular;
+
+        div + div {
+            margin-top: 1.2rem;
+        }
+    }
 }

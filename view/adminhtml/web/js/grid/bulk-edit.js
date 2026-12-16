@@ -7,8 +7,9 @@ define([
     'ko',
     'mage/translate',
     'uiRegistry',
+    'MageOS_AdminUsability/js/grid/bulk-categories',
     'text!MageOS_AdminUsability/template/grid/bulk-edit.html'
-], function ($, ko, $t, registry, template) {
+], function ($, ko, $t, registry, bulkCategories, template) {
     'use strict';
 
     /** Preserve the grid's selection across pages, including Select All with exceptions. */
@@ -25,10 +26,13 @@ define([
         return data;
     }
 
-    function open(url, selection, ids) {
+    function open(url, selection, ids, searchUrl) {
         var dialog = document.createElement('dialog'),
             source = ids.source(),
             data = selectionData(selection),
+            categoryMode = !!searchUrl,
+            title = categoryMode ? $t('Edit categories') : $t('Bulk edit products'),
+            picker = ko.observable(null),
             field = ko.observable('status'),
             value = ko.observable(''),
             preview = ko.observable(null),
@@ -47,6 +51,11 @@ define([
                 return field() === 'price' ? [] : column.flatOptions(column.options).map(function (option) {
                     return {value: String(option.value), label: option.label};
                 });
+            }),
+            ready = ko.pureComputed(function () {
+                var changes = picker() && picker().changes();
+
+                return categoryMode ? !!changes && !!(changes.add.length || changes.remove.length) : !!value();
             }),
             checked = ko.pureComputed(function () {
                 return rows().filter(function (row) {
@@ -85,7 +94,9 @@ define([
             preview(null);
             rows([]);
             error('');
-            dialog.querySelector('select').focus();
+            if (!categoryMode || picker()) {
+                dialog.querySelector(categoryMode ? '.bulk-category-search' : 'select').focus();
+            }
         }
 
         function failed(message) {
@@ -116,11 +127,23 @@ define([
             });
         }
 
+        function loadCategories() {
+            request($.extend({}, data, {operation: 'load'}), function (result) {
+                picker(bulkCategories(searchUrl, Number(selection.total), result));
+                busy(false);
+                dialog.querySelector('.bulk-category-search').focus();
+            });
+        }
+
         function review() {
-            if (busy() || !value() || preview()) {
+            var proposal;
+
+            if (busy() || !ready() || preview()) {
                 return;
             }
-            request($.extend({}, data, {operation: 'preview', field: field(), value: value()}), function (result) {
+            proposal = categoryMode ? {changes: picker().changes(), revision: picker().revision} :
+                {field: field(), value: value()};
+            request($.extend({}, data, {operation: 'preview'}, proposal), function (result) {
                 var toggle;
 
                 rows(result.rows.map(function (row) {
@@ -162,13 +185,18 @@ define([
             });
         }
 
-        dialog.className = 'mageos-bulk-edit';
-        dialog.setAttribute('aria-label', $t('Bulk edit products'));
+        dialog.className = 'mageos-bulk-edit' + (categoryMode ? ' mageos-bulk-categories' : '');
+        dialog.setAttribute('aria-label', title);
         dialog.innerHTML = template;
         document.body.appendChild(dialog);
         ko.applyBindings({
             $t: $t,
             total: selection.total,
+            title: title,
+            categoryMode: categoryMode,
+            picker: picker,
+            ready: ready,
+            retry: loadCategories,
             fields: fields,
             field: field,
             options: options,
@@ -186,12 +214,24 @@ define([
             apply: apply,
             close: close
         }, dialog);
+        dialog.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && !event.isComposing && picker() && !preview() && !success() &&
+                picker().lookup.query()) {
+                event.preventDefault();
+                picker().lookup.clear();
+                dialog.querySelector('.bulk-category-search').focus();
+            }
+        });
         dialog.addEventListener('cancel', function (event) {
             event.preventDefault();
             close();
         });
         dialog.addEventListener('close', function () {
             subscription.dispose();
+            ready.dispose();
+            if (picker()) {
+                picker().dispose();
+            }
             ko.removeNode(dialog);
             all.dispose();
             eligible.dispose();
@@ -199,6 +239,9 @@ define([
             options.dispose();
         });
         dialog.showModal();
+        if (categoryMode) {
+            loadCategories();
+        }
     }
 
     return open;

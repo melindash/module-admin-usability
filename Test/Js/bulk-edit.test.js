@@ -72,6 +72,108 @@ define([
             dialog.close();
         });
 
+        function categories() {
+            var load = $.Deferred();
+
+            $.ajax.and.returnValues(load, preview, apply);
+            open('/bulkCategories/', selection, ids, '/find/');
+            dialog = document.querySelector('dialog.mageos-bulk-edit[open]');
+            expect($.ajax.calls.first().args[0].data.operation).toBe('load');
+            load.resolve({
+                error: false, revision: 'selection', store: 2,
+                items: [
+                    {id: 5, name: 'Boots', path: 'Shoes', count: 1},
+                    {id: 8, name: 'Bags', path: 'Accessories', count: 3}
+                ]
+            });
+
+            return dialog.querySelectorAll('.bulk-categories input[type=checkbox]');
+        }
+
+        it('leaves partial assignments alone and lets the user undo either direction', function () {
+            var checks = categories(),
+                next = dialog.querySelector('.bulk-preview');
+
+            expect(next.disabled).toBeTrue();
+            expect(checks[0].indeterminate).toBeTrue();
+            expect(checks[1].checked).toBeTrue();
+            checks[0].click();
+            expect(checks[0].checked).toBeTrue();
+            expect(next.disabled).toBeFalse();
+            checks[0].click();
+            expect(checks[0].checked).toBeFalse();
+            expect(next.disabled).toBeFalse();
+            dialog.querySelector('li .bulk-category-undo').click();
+            expect(checks[0].indeterminate).toBeTrue();
+            expect(next.disabled).toBeTrue();
+            checks[1].click();
+            next.click();
+            expect($.ajax.calls.mostRecent().args[0].data.changes).toEqual({add: [], remove: [8]});
+        });
+
+        it('reviews individual category differences and sends only the checked products on Apply', function () {
+            var checks = categories(), rows;
+
+            checks[0].click();
+            checks[1].click();
+            dialog.querySelector('.bulk-preview').click();
+            expect($.ajax.calls.mostRecent().args[0].data).toEqual({
+                operation: 'preview', count: 3, selected: ['1', '2', '3'], revision: 'selection',
+                changes: {add: [5], remove: [8]}, namespace: 'product_listing', filters: {store_id: '2'}, isAjax: true
+            });
+            preview.resolve({
+                error: false, token: 'categories',
+                categories: {
+                    5: {id: 5, name: '<em>Boots</em>', path: 'Shoes'},
+                    8: {id: 8, name: 'Bags', path: 'Accessories'}
+                },
+                rows: [
+                    {id: 1, name: 'One', sku: 'A', add: [5], remove: [8], reason: ''},
+                    {id: 2, name: 'Two', sku: 'B', add: [], remove: [8], reason: ''},
+                    {id: 3, name: 'Three', sku: 'C', add: [], remove: [], reason: 'Locked'}
+                ]
+            });
+            expect(dialog.querySelector('tbody em')).toBeNull();
+            expect(dialog.querySelector('tbody').textContent).toContain('<em>Boots</em>');
+            rows = dialog.querySelectorAll('tbody input');
+            expect(rows[2].disabled).toBeTrue();
+            rows[0].click();
+            dialog.querySelector('.bulk-apply').click();
+            expect($.ajax.calls.mostRecent().args[0].data).toEqual({
+                operation: 'apply', ids: [2], token: 'categories', isAjax: true
+            });
+            apply.resolve({error: false, updated: 1});
+            expect(ids.deselectAll).toHaveBeenCalledTimes(1);
+        });
+
+        it('retains new category choices across searches and Back', function () {
+            var input, checkbox;
+
+            categories();
+            jasmine.clock().install();
+            try {
+                input = dialog.querySelector('.bulk-category-search');
+                input.value = '#9';
+                input.dispatchEvent(new Event('input', {bubbles: true}));
+                jasmine.clock().tick(250);
+                expect($.ajax.calls.mostRecent().args[0].data).toEqual({q: '#9', store: 2, isAjax: true});
+                preview.resolve({items: [{id: 9, name: 'Sale', path: 'Outlet'}]});
+                checkbox = dialog.querySelector('li input');
+                checkbox.click();
+                checkbox.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+                expect(input.value).toBe('');
+                expect(dialog.querySelector('li input').checked).toBeTrue();
+                dialog.querySelector('.bulk-preview').click();
+                expect($.ajax.calls.mostRecent().args[0].data.changes).toEqual({add: [9], remove: []});
+                apply.resolve({error: false, token: 'example', rows: []});
+                dialog.querySelector('footer .action-secondary').click();
+                expect(dialog.querySelector('li input').checked).toBeTrue();
+                expect(ids.deselectAll).not.toHaveBeenCalled();
+            } finally {
+                jasmine.clock().uninstall();
+            }
+        });
+
         it('keeps preview read-only and submits only checked eligible IDs with the preview token', function () {
             var checks, toggle, save;
 

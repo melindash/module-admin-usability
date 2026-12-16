@@ -64,17 +64,13 @@ class ProductCategories
     public function save(Product $product, int $store, mixed $draft, mixed $revision, callable $saveAttributes): void
     {
         $this->checkAccess($product, $store);
-        if (!is_array($draft) || array_diff(array_keys($draft), ['add', 'remove'])) {
-            throw new LocalizedException(__('Check the category selection.'));
-        }
-        $add = $this->ids($draft['add'] ?? []);
-        $remove = $this->ids($draft['remove'] ?? []);
+        [$add, $remove] = $this->parseDraft($draft);
         $current = array_map('intval', $product->getCategoryIds());
         if ($revision !== $this->revision($current)) {
             throw new LocalizedException(__('Category assignments changed. Reopen Quick Look to review them.'));
         }
         $changed = array_merge($add, $remove);
-        if (!$changed || array_intersect($current, $add) || array_diff($remove, $current)
+        if (array_intersect($current, $add) || array_diff($remove, $current)
             || array_diff($changed, array_column($this->categories->byIds($changed, $store), 'id'))
         ) {
             throw new LocalizedException(__('Check that all selected categories are available in this store view.'));
@@ -93,6 +89,26 @@ class ProductCategories
             $connection->rollBack();
             throw $exception;
         }
+    }
+
+    /**
+     * Validate the explicit category operations shared by Quick Look and the mass action.
+     *
+     * @param mixed $draft
+     * @return array
+     * @throws LocalizedException
+     */
+    public function parseDraft(mixed $draft): array
+    {
+        if (!is_array($draft) || array_diff(array_keys($draft), ['add', 'remove'])) {
+            throw new LocalizedException(__('Check the category selection.'));
+        }
+        $add = $this->ids($draft['add'] ?? []);
+        $remove = $this->ids($draft['remove'] ?? []);
+        if ((!$add && !$remove) || array_intersect($add, $remove)) {
+            throw new LocalizedException(__('Choose categories to add or remove.'));
+        }
+        return [$add, $remove];
     }
 
     /**

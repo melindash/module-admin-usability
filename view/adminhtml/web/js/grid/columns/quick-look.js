@@ -138,10 +138,11 @@ define([
         },
 
         openBulkEdit: function (action, selections) {
-            var ids = registry.get(this.parentName + '.ids');
+            var ids = registry.get(this.parentName + '.ids'),
+                searchUrl = action.type === 'mageos_bulk_categories' && this.categorySearchUrl;
 
             require(['MageOS_AdminUsability/js/grid/bulk-edit'], function (open) {
-                open(action.url, selections, ids);
+                open(action.url, selections, ids, searchUrl);
             });
         },
 

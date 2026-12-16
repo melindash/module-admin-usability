@@ -5,9 +5,57 @@
  */
 -->
 <header>
-    <h2 data-bind="i18n: 'Bulk edit products'"></h2>
+    <h2 data-bind="text: title"></h2>
     <span data-bind="visible: !success(), text: $t('%1 selected').replace('%1', total)"></span>
 </header>
+<!-- ko if: categoryMode -->
+<div class="bulk-categories" data-bind="visible: !preview() && !success()">
+    <div data-bind="visible: !picker() && busy(), i18n: 'Loading categories…'" role="status"></div>
+    <button type="button" class="action-secondary" data-bind="visible: !picker() && !busy(),
+            click: retry, i18n: 'Retry'"></button>
+    <!-- ko with: picker -->
+    <p data-bind="text: lookup.scope"></p>
+    <p data-bind="i18n: 'Check to add, uncheck to remove. A dash means some selected products are already assigned.'"></p>
+    <div class="bulk-category-tools">
+        <input type="search" class="admin__control-text bulk-category-search" maxlength="128"
+               data-bind="textInput: lookup.query, disable: $root.busy,
+                    attr: {'aria-label': $root.$t('Find categories by name or ID'),
+                           placeholder: $root.$t('Find categories by name or ID')}">
+        <button type="button" class="action-tertiary" data-bind="click: lookup.clear, visible: lookup.query,
+                disable: $root.busy, i18n: 'Show assigned'"></button>
+    </div>
+    <p role="status" data-bind="visible: lookup.hint, text: lookup.hint"></p>
+    <p data-bind="visible: !lookup.query().trim() && !shown().length,
+                  i18n: 'No categories assigned in this view. Search above to add one.'"></p>
+    <ul data-bind="foreach: shown">
+        <li>
+            <label>
+                <input type="checkbox" data-bind="checked: checked, mageosMixedCategory: mixed, disable: $root.busy">
+                <span>
+                    <strong data-bind="text: name"></strong>
+                    <span data-bind="text: '#' + id"></span>
+                    <small data-bind="text: path, visible: path"></small>
+                </span>
+                <span class="bulk-category-count" data-bind="text: count,
+                      attr: {title: $root.$t('Currently assigned')}"></span>
+            </label>
+            <strong class="bulk-category-change" data-bind="visible: change,
+                    text: change() === 'add' ? $root.$t('Add') : $root.$t('Remove')"></strong>
+            <button type="button" class="action-tertiary" data-bind="visible: mixed, click: remove,
+                    disable: $root.busy, i18n: 'Remove from all',
+                    attr: {'aria-label': $root.$t('Remove all selected products from %1').replace('%1', name)}"></button>
+            <button type="button" class="action-tertiary bulk-category-undo" data-bind="visible: change, click: undo,
+                    disable: $root.busy, i18n: 'Undo',
+                    attr: {'aria-label': $root.$t('Undo change to %1').replace('%1', name)}"></button>
+        </li>
+    </ul>
+    <div role="status" class="bulk-category-total" data-bind="visible: changes().add.length || changes().remove.length,
+        text: $root.$t('Categories to add: %1 · Categories to remove: %2')
+            .replace('%1', changes().add.length).replace('%2', changes().remove.length)"></div>
+    <!-- /ko -->
+</div>
+<!-- /ko -->
+<!-- ko ifnot: categoryMode -->
 <div class="bulk-settings" data-bind="visible: !preview() && !success()">
     <label>
         <span data-bind="i18n: 'Field'"></span>
@@ -29,11 +77,18 @@
         i18n: 'Sets one base price for eligible products. Special and tier prices stay unchanged.'"></p>
     <p data-bind="i18n: 'Review the affected products and scope before saving. You can leave products out of the update.'"></p>
 </div>
+<!-- /ko -->
 <!-- ko if: preview -->
 <section class="bulk-review" tabindex="-1" data-bind="attr: {'aria-label': $t('Review changes')}">
     <div class="bulk-summary">
+        <!-- ko if: categoryMode -->
+        <strong data-bind="i18n: 'Review category changes'"></strong>
+        <span data-bind="text: picker().lookup.scope"></span>
+        <!-- /ko -->
+        <!-- ko ifnot: categoryMode -->
         <strong data-bind="text: fields.find(function (item) { return item.key === field(); }).label"></strong>
         <span data-bind="text: preview().scope"></span>
+        <!-- /ko -->
     </div>
     <div class="bulk-table">
         <table>
@@ -44,8 +99,8 @@
                             attr: {'aria-label': $t('Select all eligible products')}">
                     </th>
                     <th scope="col" data-bind="i18n: 'Product'"></th>
-                    <th scope="col" data-bind="i18n: 'Current'"></th>
-                    <th scope="col" data-bind="i18n: 'Proposed'"></th>
+                    <th scope="col" data-bind="text: categoryMode ? $t('Add') : $t('Current')"></th>
+                    <th scope="col" data-bind="text: categoryMode ? $t('Remove') : $t('Proposed')"></th>
                 </tr>
             </thead>
             <tbody data-bind="foreach: rows">
@@ -58,8 +113,31 @@
                         <span data-bind="text: name"></span>
                         <small data-bind="text: sku + ' · #' + id"></small>
                     </th>
+                    <!-- ko if: $root.categoryMode -->
+                    <!-- ko if: include -->
+                    <!-- ko foreach: [add, remove] -->
+                    <td class="bulk-category-links">
+                        <!-- ko ifnot: $data.length -->—<!-- /ko -->
+                        <!-- ko foreach: $data -->
+                        <!-- ko with: $root.preview().categories[$data] -->
+                        <div>
+                            <strong data-bind="text: name"></strong>
+                            <span data-bind="text: '#' + id"></span>
+                            <small data-bind="text: path, visible: path"></small>
+                        </div>
+                        <!-- /ko -->
+                        <!-- /ko -->
+                    </td>
+                    <!-- /ko -->
+                    <!-- /ko -->
+                    <!-- ko ifnot: include -->
+                    <td colspan="2" data-bind="text: reason || $root.$t('Excluded')"></td>
+                    <!-- /ko -->
+                    <!-- /ko -->
+                    <!-- ko ifnot: $root.categoryMode -->
                     <td data-bind="text: before"></td>
                     <td data-bind="text: reason || (include() ? $root.preview().proposed : $root.$t('Excluded'))"></td>
+                    <!-- /ko -->
                 </tr>
             </tbody>
         </table>
@@ -76,7 +154,7 @@
     <button type="button" class="action-secondary" data-bind="click: edit, visible: preview, disable: busy,
             i18n: 'Back'"></button>
     <button type="button" class="action-primary bulk-preview" data-bind="click: review,
-            visible: !preview() && !success(), disable: busy() || !value(),
+            visible: !preview() && !success(), disable: busy() || !ready(),
             text: busy() ? $t('Loading…') : $t('Preview changes')"></button>
     <button type="button" class="action-primary bulk-apply" data-bind="click: apply, visible: preview,
             disable: busy() || !checked().length,

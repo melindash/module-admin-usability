@@ -20,6 +20,17 @@
                     <label translate="true">Bulk edit with preview</label>
                 </settings>
             </action>
+            <action name="mageos_bulk_categories">
+                <settings>
+                    <callback>
+                        <target>openBulkEdit</target>
+                        <provider>product_listing.product_listing.product_columns.actions</provider>
+                    </callback>
+                    <url path="adminusability/product/bulkCategories"/>
+                    <type>mageos_bulk_categories</type>
+                    <label translate="true">Edit categories</label>
+                </settings>
+            </action>
         </massaction>
     </listingToolbar>
     <columns name="product_columns">
