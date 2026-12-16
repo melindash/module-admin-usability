@@ -7,9 +7,15 @@ declare(strict_types=1);
 
 namespace MageOS\AdminUsability\Test\Unit\Model;
 
+use MageOS\AdminExperienceCore\Model\EditorSaves;
+use MageOS\AdminExperienceCore\Observer\NativeSave;
 use MageOS\AdminUsability\Model\EditorDrafts;
 use Magento\Backend\Model\Auth\Session;
 use Magento\Framework\App\CacheInterface;
+use Magento\Framework\App\Request\Http;
+use Magento\Framework\DataObject;
+use Magento\Framework\Event;
+use Magento\Framework\Event\Observer;
 use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\Encryption\EncryptorInterface;
 use Magento\Framework\Lock\LockManagerInterface;
@@ -17,6 +23,7 @@ use Magento\Framework\Serialize\Serializer\Json;
 use Magento\User\Model\User;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 class EditorDraftsTest extends TestCase
 {
@@ -81,6 +88,26 @@ class EditorDraftsTest extends TestCase
         $this->drafts->finish('product', $this->scope . '.' . $other . '.' . $base);
         self::assertSame([], $this->drafts->read('product', $this->scope)['fields']);
         self::assertFalse($this->drafts->write('product', $this->scope, $base, $other, 3, self::CHANGES));
+    }
+
+    public function testCustomerDraftFinalizesOnFormSuccessWithoutNavigation(): void
+    {
+        $request = $this->createStub(Http::class);
+        $request->method('getFullActionName')->willReturn(
+            'customer_index_inlineEdit',
+            'customer_index_save',
+            'customer_index_save'
+        );
+        $request->method('getPostValue')->willReturn('receipt');
+        $drafts = $this->createPartialMock(EditorDrafts::class, ['finish']);
+        $drafts->expects(self::once())->method('finish')->with('customer', 'receipt');
+        $observer = new NativeSave($request, new EditorSaves(new NullLogger(), [$drafts]));
+        $customer = new DataObject(['id' => 42]);
+        $commit = new Event(['name' => 'customer_save_commit_after', 'data_object' => $customer]);
+        $success = new Event(['name' => 'adminhtml_customer_save_after', 'customer' => $customer]);
+        foreach ([$commit, $commit, $success] as $event) {
+            $observer->execute(new Observer(['event' => $event]));
+        }
     }
 
     public function testOnlyTheFullSaveWithItsOwnReceiptFinishesAProductDraft(): void

@@ -11,7 +11,7 @@ use Magento\Framework\Escaper;
 /** @var Header $block */
 /** @var Escaper $escaper */
 ?>
-<div class="menu-shortcuts" data-mage-init='{"MageOS_AdminUsability/js/menu-shortcuts": {}}'>
+<div class="menu-shortcuts" data-mage-init='{"MageOS_AdminNavigation/js/menu-shortcuts": {}}'>
     <button type="button" class="menu-shortcuts-trigger" aria-haspopup="dialog"
             aria-keyshortcuts="Control+k Meta+k" hidden>
         <?= $escaper->escapeHtml(__('Go to')) ?>
@@ -28,7 +28,7 @@ use Magento\Framework\Escaper;
                 <?= $escaper->escapeHtml(__('Admin pages')) ?>
             </button>
             <button type="button" class="shortcuts-recent" aria-pressed="false"
-                    data-url="<?= $escaper->escapeUrl($block->getUrl('adminusability/recent/index')) ?>">
+                    data-url="<?= $escaper->escapeUrl($block->getUrl('adminnavigation/recent/index')) ?>">
                 <?= $escaper->escapeHtml(__('Recently edited')) ?>
             </button>
         </div>

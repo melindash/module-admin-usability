@@ -10,7 +10,6 @@
     <type name="MageOS\AdminExperienceCore\Model\EditorSaves">
         <arguments>
             <argument name="listeners" xsi:type="array">
-                <item name="recent_edits" xsi:type="object">MageOS\AdminUsability\Model\RecentEdits\Proxy</item>
                 <item name="editor_drafts" xsi:type="object">MageOS\AdminUsability\Model\EditorDrafts\Proxy</item>
             </argument>
         </arguments>

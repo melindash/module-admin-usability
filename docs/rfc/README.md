@@ -53,4 +53,4 @@ The intended home is `mage-os/module-admin-usability` on GitHub. Transfer the ex
 - [Benchmark plan](benchmark-plan.md) — study protocol, thresholds and recording sheet.
 - [Integration and release plan](release-plan.md) — acceptance, migration and rollback.
 
-**Extraction progress.** Core now supplies the admin preference scope, editor lifecycle and successful-save notifications. Navigation and Forms still ship together. See the [contribution guidelines](https://github.com/mage-os/mageos-magento2/blob/f1456382a38d222e91c43778f71b2fe5a26fbc81/.github/CONTRIBUTING.md).
+**Extraction progress.** Core now supplies the admin preference scope, editor lifecycle and successful-save notifications. Navigation now runs with Core alone. Form tools remain in Admin Usability. See the [contribution guidelines](https://github.com/mage-os/mageos-magento2/blob/f1456382a38d222e91c43778f71b2fe5a26fbc81/.github/CONTRIBUTING.md).

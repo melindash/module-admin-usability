@@ -5,14 +5,14 @@
  */
 declare(strict_types=1);
 
-namespace MageOS\AdminUsability\Controller\Adminhtml\Recent;
+namespace MageOS\AdminNavigation\Controller\Adminhtml\Recent;
 
 use Magento\Backend\App\Action;
 use Magento\Backend\App\Action\Context;
 use Magento\Framework\App\Action\HttpGetActionInterface;
 use Magento\Framework\Controller\Result\Json;
 use Magento\Framework\Controller\Result\JsonFactory;
-use MageOS\AdminUsability\Model\RecentLinks;
+use MageOS\AdminNavigation\Model\RecentLinks;
 
 /** Return only the current session's accessible editors. */
 class Index extends Action implements HttpGetActionInterface
@@ -43,6 +43,8 @@ class Index extends Action implements HttpGetActionInterface
      */
     public function execute(): Json
     {
-        return $this->jsonFactory->create()->setData(['items' => $this->links->getLinks()]);
+        $result = $this->jsonFactory->create();
+        $result->setHeader('Cache-Control', 'no-store, private', true);
+        return $result->setData(['items' => $this->links->getLinks()]);
     }
 }

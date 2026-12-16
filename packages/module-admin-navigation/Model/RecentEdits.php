@@ -5,7 +5,7 @@
  */
 declare(strict_types=1);
 
-namespace MageOS\AdminUsability\Model;
+namespace MageOS\AdminNavigation\Model;
 
 use Magento\Backend\Model\Auth\Session;
 use MageOS\AdminExperienceCore\Api\SaveListenerInterface;

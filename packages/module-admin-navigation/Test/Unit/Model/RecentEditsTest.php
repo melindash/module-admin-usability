@@ -5,14 +5,12 @@
  */
 declare(strict_types=1);
 
-namespace MageOS\AdminUsability\Test\Unit\Model;
+namespace MageOS\AdminNavigation\Test\Unit\Model;
 
-use MageOS\AdminUsability\Model\EditorDrafts;
-use MageOS\AdminUsability\Model\RecentEdits;
-use MageOS\AdminUsability\Model\RecentLinks;
+use MageOS\AdminNavigation\Model\RecentEdits;
+use MageOS\AdminNavigation\Model\RecentLinks;
 use MageOS\AdminExperienceCore\Model\EditorSaves;
 use MageOS\AdminExperienceCore\Observer\NativeSave;
-use Psr\Log\NullLogger;
 use Magento\Backend\Model\Auth\Session;
 use Magento\Backend\Model\UrlInterface;
 use Magento\Catalog\Api\CategoryRepositoryInterface;
@@ -29,6 +27,7 @@ use Magento\Framework\Event\Observer;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Store\Model\StoreManagerInterface;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 class RecentEditsTest extends TestCase
 {
@@ -54,15 +53,25 @@ class RecentEditsTest extends TestCase
         self::assertArrayNotHasKey('catalog_product:2', $history->items());
     }
 
+    public function testCoreSavesExtendExistingSessionHistoryWithoutRecordingDraftReceipts(): void
+    {
+        $original = ['cms_page:9' => ['type' => 'cms_page', 'id' => 9, 'store' => 0]];
+        $expected = ['catalog_product:8' => ['type' => 'catalog_product', 'id' => 8, 'store' => 3]] + $original;
+        $session = $this->createMock(Session::class);
+        $session->expects(self::once())->method('getData')->with('mageos_recent_edits')->willReturn($original);
+        $session->expects(self::once())->method('__call')->with('setData', ['mageos_recent_edits', $expected]);
+
+        $saves = new EditorSaves(new NullLogger(), [new RecentEdits($session)]);
+        $saves->notify('catalog_product', 8, 3, 'private-receipt');
+    }
+
     public function testOnlyMatchingEditorCommitsAreRemembered(): void
     {
         $request = $this->createStub(Http::class);
         $request->method('getFullActionName')->willReturn('cms_page_inlineEdit', 'cms_page_save', 'other');
         $history = $this->createPartialMock(RecentEdits::class, ['remember']);
         $history->expects(self::once())->method('remember')->with('cms_page', 5, 0);
-        $drafts = $this->createPartialMock(EditorDrafts::class, ['finish']);
-        $drafts->expects(self::never())->method('finish');
-        $observer = new NativeSave($request, new EditorSaves(new NullLogger(), [$history, $drafts]));
+        $observer = new NativeSave($request, new EditorSaves(new NullLogger(), [$history]));
         $page = $this->createStub(PageInterface::class);
         $page->method('getId')->willReturn(5);
         foreach (['cms_page', 'catalog_product', 'cms_page'] as $type) {
@@ -84,10 +93,7 @@ class RecentEditsTest extends TestCase
         $history->expects(self::exactly(2))->method('remember')->with('customer', 42);
         $customer = $this->createStub(CustomerInterface::class);
         $customer->method('getId')->willReturn(42);
-        $request->method('getPostValue')->willReturn('receipt');
-        $drafts = $this->createPartialMock(EditorDrafts::class, ['finish']);
-        $drafts->expects(self::once())->method('finish')->with('customer', 'receipt');
-        $observer = new NativeSave($request, new EditorSaves(new NullLogger(), [$history, $drafts]));
+        $observer = new NativeSave($request, new EditorSaves(new NullLogger(), [$history]));
         $commit = new Event(['name' => 'customer_save_commit_after', 'data_object' => $customer]);
         $success = new Event(['name' => 'adminhtml_customer_save_after', 'customer' => $customer]);
         foreach ([$commit, $success, $commit, $success] as $event) {
@@ -122,7 +128,10 @@ class RecentEditsTest extends TestCase
             $customers
         );
         self::assertSame([], $links->getLinks());
-        self::assertSame([['title' => 'Lee Example', 'path' => 'Customer · #42', 'url' => '/edit']], $links->getLinks());
+        self::assertSame(
+            [['title' => 'Lee Example', 'path' => 'Customer · #42', 'url' => '/edit']],
+            $links->getLinks()
+        );
     }
 
     public function testSkipsRevokedAndDeletedRecordsBeforeGeneratingSignedLinks(): void

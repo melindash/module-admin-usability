@@ -2,10 +2,10 @@
  * Copyright © Mage-OS. All rights reserved.
  * See COPYING.txt for license details.
  */
-define(['MageOS_AdminUsability/js/menu-shortcuts'], function (init) {
+define(['MageOS_AdminNavigation/js/menu-shortcuts'], function (init) {
     'use strict';
 
-    describe('MageOS_AdminUsability/js/menu-shortcuts', function () {
+    describe('MageOS_AdminNavigation/js/menu-shortcuts', function () {
         var fixture, control, trigger, dialog, input, list, shortcut,
             key = 'admin.menu.favorites.test';
 

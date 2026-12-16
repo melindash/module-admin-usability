@@ -5,7 +5,7 @@
  */
 declare(strict_types=1);
 
-namespace MageOS\AdminUsability\Model;
+namespace MageOS\AdminNavigation\Model;
 
 use Magento\Backend\Model\UrlInterface;
 use Magento\Catalog\Api\CategoryRepositoryInterface;

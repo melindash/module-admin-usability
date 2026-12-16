@@ -1,30 +1,37 @@
-# MageOS_AdminUsability
+# Mage-OS Admin Experience
 
-An optional admin module for Mage-OS. The module uses the bundled backend theme and the existing Magento permissions for categories, products, customers, CMS pages and CMS blocks. It adds no database tables or storefront components.
+Choose the admin tools you need. Both feature modules use Admin Experience Core and can run independently of each other. They use the bundled backend theme and existing Magento permissions. They add no database tables or storefront components.
 
-[Read the Mage-OS Admin Experience plan](docs/rfc/README.md) for the proposed first-party modules, rollout and evaluation criteria. [Admin Experience Core](packages/module-admin-experience-core/README.md) provides shared preference storage, editor lifecycle hooks and successful-save notifications. The other features still ship in `MageOS_AdminUsability`.
+| Module | Features | Directory |
+| --- | --- | --- |
+| [`MageOS_AdminExperienceCore`](packages/module-admin-experience-core/README.md) | Shared preferences, editor lifecycle and save notifications | `packages/module-admin-experience-core` |
+| [`MageOS_AdminNavigation`](packages/module-admin-navigation/README.md) | Go to, menu favorites and recently edited records | `packages/module-admin-navigation` |
+| `MageOS_AdminUsability` | Category switching, form tools, grid editing and draft recovery | Repository root |
+
+[Read the Admin Experience plan](docs/rfc/README.md) for the remaining extractions and rollout criteria.
 
 ## Install
 
-Use a checkout without the earlier direct edits to the admin. Installing both implementations would register duplicate controls and handlers.
+**Upgrading an existing installation?** Add and enable `MageOS_AdminNavigation` to retain Go to and Recently edited. Existing menu favorites and session history use the same keys. Save work and resolve drafts before clearing caches. See [upgrade checks](#upgrade-checks).
 
-**Upgrading from the single module?** Install and enable `MageOS_AdminExperienceCore` with this update. Existing preferences keep their browser storage keys. Save work and resolve active drafts before clearing caches.
+The commands below install all three modules. For a smaller installation, omit the unwanted feature module from the copy, Composer and enable steps. Keep Core in either configuration.
 
-Use one of the following methods.
+**Manual install.** Copy each directory into its own module root under `app/code/MageOS/`. Use `AdminExperienceCore`, `AdminNavigation` and `AdminUsability` as the directory names. Exclude `packages/` and `.git/` when copying the root module.
 
-- **Manual install.** Copy the root module into `app/code/MageOS/AdminUsability`, excluding `packages/` and `.git/`. Copy `packages/module-admin-experience-core` into `app/code/MageOS/AdminExperienceCore`. Magento discovers each registration at its own module root.
-- **Composer development install.** Until separate releases are published, point two path repositories at the same local checkout of `main`. A VCS repository for the root alone cannot resolve the nested Core package. For a checkout next to the application, run these commands from the application root.
+**Composer development install.** Until the packages are separately published, use path repositories pointing to the same checkout of `main`. A single root VCS entry cannot resolve the nested packages. For a checkout next to the application, run these commands from the application root.
 
 ```sh
 composer config repositories.admin-core path ../module-admin-usability/packages/module-admin-experience-core
+composer config repositories.admin-navigation path ../module-admin-usability/packages/module-admin-navigation
 composer config repositories.admin-usability path ../module-admin-usability
-composer require 'mage-os/module-admin-usability:dev-main' 'mage-os/module-admin-experience-core:^1.0@dev'
+composer require 'mage-os/module-admin-experience-core:^1.0@dev' \
+    'mage-os/module-admin-navigation:dev-main' 'mage-os/module-admin-usability:dev-main'
 ```
 
-For either method, enable both modules from the application root.
+For either method, enable the selected modules from the application root.
 
 ```sh
-bin/magento module:enable MageOS_AdminExperienceCore MageOS_AdminUsability
+bin/magento module:enable MageOS_AdminExperienceCore MageOS_AdminNavigation MageOS_AdminUsability
 bin/magento setup:upgrade
 bin/magento cache:clean
 ```
@@ -33,13 +40,13 @@ For production deployments, compile dependencies and deploy admin static content
 
 ## Use
 
-- Press Ctrl+K or Command+K to search accessible menu entries and mark favorites.
+- With Navigation enabled, press Ctrl+K or Command+K to search accessible menu entries and mark favorites.
 - In Categories, search by name or ID, revisit recent categories, and navigate within the same tab. Products in Category loads when opened. The editor asks before discarding a draft.
 - In Products, click Name, Price, Visibility or Status to edit a cell. You can also use the keyboard to move between and edit products on the current page.
 - Open Quick Look with the eye icon. Products, CMS pages and CMS blocks support focused edits and Save and Next on the current page. Customers, orders, invoices, shipments and credit memos are read-only in Quick Look.
 - Use Columns to choose a pinned column or None. The filters panel offers field search and shortcuts on larger grids. Full record links restore grid position when the same row is still present in the saved view.
 
-### Return to a recent edit
+### Return to a recent edit with Admin Navigation
 
 Open **Go to** (Ctrl+K or Command+K) and choose **Recently edited**. Search by name, title, ID, SKU, identifier or store view and press Enter to reopen the first match in this tab. **Admin pages** returns to menu search.
 
@@ -264,11 +271,13 @@ Only changed fields are submitted. The server checks product access, locked attr
 
 ## Disable
 
-Save work in progress before disabling the module or clearing the cache. Run `bin/magento module:disable MageOS_AdminUsability`, clear the application cache and rebuild generated assets as appropriate for the deployment. Reload open admin tabs. Disable `MageOS_AdminExperienceCore` last if no remaining modules need it. Disabling the modules leaves saved records intact. Grid preferences may remain in admin bookmarks, favorites and layouts in browser storage and recent records in the admin session.
+Save work before disabling modules or clearing the cache. Run `bin/magento module:disable MageOS_AdminNavigation` to remove menu tools, or `bin/magento module:disable MageOS_AdminUsability` to remove the other tools. Clear the application cache and rebuild generated assets as appropriate for the deployment. Reload open admin tabs. Disable `MageOS_AdminExperienceCore` last if no remaining modules need it. Disabling the modules leaves saved records intact. Grid preferences may remain in admin bookmarks, favorites and layouts in browser storage and recent records in the admin session.
 
 ## Upgrade checks
 
-Update both modules together. Remove obsolete files when copying releases manually. The old Admin Usability observer in `etc/adminhtml/events.xml` and `Model/RememberEdit.php` have moved to Core. Recompile dependency injection and redeploy admin static assets so that the new observer and JavaScript hooks load together.
+Use matching revisions of Core and the selected features. Replace each module directory cleanly during manual upgrades. Copying over an older release can leave the old header layout, recent edits controller, models, templates and save observer in place. Remove any earlier direct Magento source edits before enabling these modules.
+
+Navigation owns the header layout and the signed `adminnavigation/recent/index` route. Update any customizations that reference `adminusability/recent/index` or the old menu template and JavaScript paths. Recompile dependency injection, redeploy admin static assets and reload open admin tabs.
 
 The grid extensions use merged UI component XML, admin RequireJS mixins and module-owned Knockout templates. Compare the text header, column chooser, filters and chips templates with Magento_Ui when upgrading. Extensions replacing the same action columns, templates or category tree can affect these features.
 
@@ -276,13 +285,14 @@ Category navigation uses the core editor layout and the existing TreeConfig and 
 
 ## Tests
 
-Run the unit suite from a development checkout where this module is autoloaded.
+Run the unit suites from a development checkout where the selected modules are autoloaded. Omit test paths for modules you have left out.
 
 ```sh
 vendor/bin/phpunit -c dev/tests/unit/phpunit.xml.dist --no-extensions \
-    app/code/MageOS/AdminUsability/Test/Unit app/code/MageOS/AdminExperienceCore/Test/Unit
+    app/code/MageOS/AdminExperienceCore/Test/Unit app/code/MageOS/AdminNavigation/Test/Unit \
+    app/code/MageOS/AdminUsability/Test/Unit
 ```
 
-If installed through Composer, substitute the two package directories in the test paths. Run the AMD Jasmine specs in both `Test/Js` and `packages/module-admin-experience-core/Test/Js` with the admin RequireJS configuration. Use an isolated document without a live menu or admin context. Verify that form preferences survive a reload with the `mageos.menu.shortcuts` block removed. Check that another signed-in administrator sees only their own favorites.
+For Composer installations, use the installed package paths. Run each module’s `Test/Js` Jasmine specs with the admin RequireJS configuration in an isolated document without a live menu or admin context. Verify that form preferences survive a reload with Navigation disabled. Check that another signed-in administrator sees only their own favorites.
 
 When upgrading, verify draft recovery after a refresh, a failed save and a concurrent edit. Test CMS rich text, HTML source and a nested Page Builder layout. Edit the restored layout again and confirm that a successful save clears the recovery copy. Test field search on new and existing products, inherited values and advanced pricing. Test favorite fields across in-place category switches, customer tab activation and Compare, and CMS editor focus after changing the layout. Test an invalid save with multiple fields, then correct them and check the count and focus. Check same-tab category switching, browser history, dirty forms, product assignment loading, store-specific product edits and concurrent edits. Verify Quick Look permissions and CMS design settings. Repeat with the module disabled to check the standard admin.

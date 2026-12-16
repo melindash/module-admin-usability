@@ -11,7 +11,7 @@
         <referenceContainer name="header.inner.left" htmlClass="page-header-hgroup col-xl-8 col-m-6"/>
         <referenceContainer name="header.inner.right" htmlClass="page-header-actions col-xl-4 col-m-6">
             <block class="Magento\Backend\Block\Page\Header" name="mageos.menu.shortcuts" after="-"
-                   template="MageOS_AdminUsability::page/menu-shortcuts.phtml"/>
+                   template="MageOS_AdminNavigation::page/menu-shortcuts.phtml"/>
         </referenceContainer>
     </body>
 </page>
