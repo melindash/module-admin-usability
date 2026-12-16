@@ -44,7 +44,7 @@ The following editors support **Find a field**, **★** favorites, **Layout**, u
 | CMS pages | Search for Content to focus the editor, or URL Key to open SEO. | Reorder sections and choose which ones open. |
 | CMS blocks | Jump to Identifier or Content. | Reorder the standard fields above the content editor. |
 
-The customer tools sit below the account actions. Separate address dialogs, embedded grids and tabs supplied as HTML keep their native controls. On CMS forms, rich text is searchable through the Content field. Use the editor's own undo for changes inside the content.
+The customer tools sit below the account actions. Separate address dialogs, embedded grids and tabs supplied as HTML keep their native controls. On CMS forms, use **Find a field** to open Content. Its editor handles undo, and [draft recovery](#recover-cms-content) includes the content itself.
 
 ### Find a field
 
@@ -127,9 +127,17 @@ The editor backs up supported changes after a short pause in typing. If you refr
 
 ![Recover unsaved changes shows the product name and meta title selected for restoration, with price unchecked.](docs/screenshots/draft-recovery.png)
 
-Drafts cover standard single-value fields. On customer accounts, only name fields and email are included. Passwords, inherited fields, rich text, media, assignments, address dialogs and complex widgets are excluded. Save these changes before leaving. A browser may ask before leaving a changed form. If a session warning appears, choose **Stay signed in** while the session is still active. The module sends no idle keepalive requests.
+Drafts cover standard single-value fields and the main Content field on CMS pages and blocks. On customer accounts, only name fields and email are included. Passwords, inherited fields, other rich-text fields, media uploads, assignments, address dialogs and complex widgets are excluded. Save these changes before leaving. A browser may ask before leaving a changed form. If a session warning appears, choose **Stay signed in** while the session is still active. The module sends no idle keepalive requests.
 
-Each admin has one encrypted recovery copy per editor, record and store view in Magento's server cache. Draft values stay out of browser storage. Copies expire 24 hours after the last backup and can disappear earlier if the cache is cleared or evicted. A backup can contain up to 150 fields and 48 KiB of JSON. If a backup fails, keep the tab open and choose **Retry**. Recovery compares against the values loaded into this form. It cannot detect saves by someone else after the form opened.
+Each admin has one encrypted recovery copy per editor, record and store view in Magento's server cache. Draft values stay out of browser storage. Copies expire 24 hours after the last backup and can disappear earlier if the cache is cleared or evicted. A backup can contain up to 150 fields. Standard fields share a 48 KiB limit. CMS drafts can include up to 1 MiB of JSON in total, including the original and edited content. If a backup fails, keep the tab open and choose **Retry**. Recovery compares against the values loaded into this form. It cannot detect saves by someone else after the form opened.
+
+#### Recover CMS content
+
+On a CMS page or block, **Review draft** shows excerpts from the current and draft content. Expand **Compare HTML** to inspect the full source, including formatting, links and Magento directives. The comparison displays markup as text. Select **Content** to restore the entire body, independently of the title, URL key or other fields. Check the result in the editor before saving.
+
+![A block draft adds “This week only!” to a Page Builder layout. Compare HTML reveals the full source before restoration.](docs/screenshots/cms-draft-recovery.png)
+
+The module supports the standard rich-text editor, HTML source mode and Page Builder when installed. Page Builder restores the editable layout as a whole. Changes inside an open settings dialog become eligible once you apply them to the layout and Page Builder finishes rendering. Wait for **Recovery copy updated** before leaving, especially for large drafts. The copy includes media references, so the original files must still exist.
 
 ### Review validation errors
 
@@ -259,4 +267,4 @@ vendor/bin/phpunit -c dev/tests/unit/phpunit.xml.dist --no-extensions app/code/M
 
 If installed through Composer, substitute the package directory in the test path. The AMD Jasmine specs in `Test/Js` use the admin RequireJS configuration. Run them in an isolated test document without a live admin menu.
 
-When upgrading, verify draft recovery after a refresh, a failed save and a concurrent edit. Confirm that a successful save clears the recovery copy. Test field search on new and existing products, inherited values and advanced pricing. Test favorite fields across in-place category switches, customer tab activation and Compare, and CMS editor focus after changing the layout. Test an invalid save with multiple fields, then correct them and check the count and focus. Check same-tab category switching, browser history, dirty forms, product assignment loading, store-specific product edits and concurrent edits. Verify Quick Look permissions and CMS design settings. Repeat with the module disabled to check the standard admin.
+When upgrading, verify draft recovery after a refresh, a failed save and a concurrent edit. Test CMS rich text, HTML source and a nested Page Builder layout. Edit the restored layout again and confirm that a successful save clears the recovery copy. Test field search on new and existing products, inherited values and advanced pricing. Test favorite fields across in-place category switches, customer tab activation and Compare, and CMS editor focus after changing the layout. Test an invalid save with multiple fields, then correct them and check the count and focus. Check same-tab category switching, browser history, dirty forms, product assignment loading, store-specific product edits and concurrent edits. Verify Quick Look permissions and CMS design settings. Repeat with the module disabled to check the standard admin.

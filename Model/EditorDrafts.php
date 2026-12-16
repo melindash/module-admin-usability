@@ -25,6 +25,8 @@ class EditorDrafts
         'cms_block' => 'Magento_Cms::block'
     ];
     private const TTL = 86400;
+    private const FIELD_LIMIT = 49152;
+    private const CMS_LIMIT = 1048576;
 
     /**
      * @param Session $session
@@ -76,13 +78,16 @@ class EditorDrafts
     /** Restrict the recovery payload independently of the browser's field checks. */
     private function fields(string $type, string $payload): array
     {
-        if (strlen($payload) > 49152) {
+        $cms = in_array($type, ['cms_page', 'cms_block'], true);
+        if (strlen($payload) > ($cms ? self::CMS_LIMIT : self::FIELD_LIMIT)) {
             throw new \InvalidArgumentException();
         }
         $fields = $this->json->unserialize($payload);
         if (!is_array($fields) || !array_is_list($fields) || count($fields) > 150) {
             throw new \InvalidArgumentException();
         }
+        $standard = [];
+        $hasContent = false;
         foreach ($fields as $row) {
             if (!is_array($row) || count($row) !== 3 || !is_string($row['key'] ?? null)
                 || !preg_match('/^data\.[a-zA-Z0-9_.-]{1,180}$/D', $row['key'])
@@ -92,11 +97,22 @@ class EditorDrafts
             ) {
                 throw new \InvalidArgumentException();
             }
+            if ($cms && $row['key'] === 'data.content') {
+                if ($hasContent || !is_string($row['before'] ?? null) || !is_string($row['after'] ?? null)) {
+                    throw new \InvalidArgumentException();
+                }
+                $hasContent = true;
+                continue;
+            }
+            $standard[] = $row;
             foreach (['before', 'after'] as $name) {
                 if (!array_key_exists($name, $row) || ($row[$name] !== null && !is_scalar($row[$name]))) {
                     throw new \InvalidArgumentException();
                 }
             }
+        }
+        if ($cms && strlen($this->json->serialize($standard)) > self::FIELD_LIMIT) {
+            throw new \InvalidArgumentException();
         }
         return $fields;
     }

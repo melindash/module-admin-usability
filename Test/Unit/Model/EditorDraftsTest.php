@@ -90,6 +90,20 @@ class EditorDraftsTest extends TestCase
         self::assertSame([], $this->drafts->read('product', $this->scope)['fields']);
     }
 
+    public function testLargePageAndBlockContentRetainsMarkupAndDirectives(): void
+    {
+        $layout = '<div data-content-type="text">' . str_repeat('<p>New arrivals</p>', 4000)
+            . '{{media url="summer.jpg"}}</div>';
+        $rows = [
+            ['key' => 'data.title', 'before' => 'Sale', 'after' => 'Summer'],
+            ['key' => 'data.content', 'before' => '<p>First</p>', 'after' => $layout]
+        ];
+        foreach (['cms_page', 'cms_block'] as $type) {
+            $this->drafts->write($type, $this->scope, '', $this->writer, 1, (new Json())->serialize($rows));
+            self::assertSame($rows, $this->drafts->read($type, $this->scope)['fields']);
+        }
+    }
+
     public static function invalidPayloads(): array
     {
         return [
@@ -98,6 +112,11 @@ class EditorDraftsTest extends TestCase
             ['product', '[{"key":"data.product.api_token","before":"","after":"x"}]'],
             ['cms_page', '[{"key":"data.title","before":"","after":[]}]'],
             ['product', '[{"key":"data.product.name","before":"","after":"x","extra":"data"}]'],
+            ['cms_block', '[{"key":"data.content","before":"","after":1}]'],
+            ['cms_page', '[{"key":"data.content","before":"","after":"one"},'
+                . '{"key":"data.content","before":"","after":"two"}]'],
+            ['cms_block', '[{"key":"data.title","before":"","after":"' . str_repeat('x', 49153) . '"}]'],
+            ['cms_page', '[{"key":"data.content","before":"","after":"' . str_repeat('x', 1048576) . '"}]'],
             ['category', str_repeat('x', 49153)]
         ];
     }

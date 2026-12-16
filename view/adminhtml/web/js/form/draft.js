@@ -3,8 +3,9 @@
  * See COPYING.txt for license details.
  */
 define([
-    'ko', 'uiRegistry', 'mage/translate', './product-fields', './field-tools', './draft-fields', './draft-review'
-], function (ko, registry, $t, fields, ui, drafts, review) {
+    'ko', 'uiRegistry', 'mage/translate', './product-fields', './field-tools', './draft-fields', './draft-review',
+    './cms-content'
+], function (ko, registry, $t, fields, ui, drafts, review, cmsContent) {
     'use strict';
 
     function bind(form, trigger, settings) {
@@ -13,15 +14,24 @@ define([
             entries = ko.pureComputed(function () {
                 return fields.collect(form);
             }),
+            content = cmsContent(settings.type, entries),
             snapshot = ko.pureComputed(function () {
-                return drafts.snapshot(entries(), customer, typing());
+                var state = drafts.snapshot(entries(), customer, typing()),
+                    body = content && content.change();
+
+                if (body) {
+                    state.dirty = true;
+                    state.fields.push(body);
+                }
+
+                return state;
             }),
             notice = ui.node('div', '', 'mageos-draft-notice'),
             status = ui.node('span'),
             retry = ui.button($t('Retry'), $t('Retry draft backup'), backup),
             warning = ui.node('span'),
             extend = ui.button($t('Stay signed in'), $t('Stay signed in'), renew),
-            panel = review(trigger, entries, customer, load, resolve),
+            panel = review(trigger, entries, customer, load, resolve, content),
             pending = settings.pending,
             base = settings.base,
             sequence = 0,
@@ -35,7 +45,9 @@ define([
 
         function show(message, failed) {
             notice.classList.toggle('failed', !!failed);
-            status.textContent = message;
+            if (status.textContent !== message) {
+                status.textContent = message;
+            }
             retry.hidden = !failed;
             panel.toggle.hidden = !pending;
             notice.hidden = !message && !warning.textContent;
@@ -74,9 +86,10 @@ define([
             }, params)).forEach(function (pair) {
                 body.append(pair[0], pair[1]);
             });
+            // Browsers limit outstanding keepalive uploads to 64 KiB, including multipart overhead.
             response = await window.fetch(settings.url, {
                 method: 'POST', headers: {'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json'},
-                cache: 'no-store', redirect: 'error', body: body, keepalive: operation === 'write'
+                cache: 'no-store', redirect: 'error', body: body, keepalive: operation === 'write' && new Blob([params.fields]).size <= 49152
             });
             result = await response.json();
             if (!response.ok || !result.ok) {
@@ -105,6 +118,11 @@ define([
         async function load() {
             var data = await request('read');
 
+            if (content && data.fields.some(function (row) {
+                return row.key === 'data.content';
+            })) {
+                await content.prepare();
+            }
             base = data.version;
             if (!data.fields.length) {
                 pending = false;
@@ -116,12 +134,29 @@ define([
             return data;
         }
 
-        function resolve(rows) {
-            var skipped = false;
+        async function resolve(rows) {
+            var skipped = false, body = content && rows.find(function (row) {
+                return row.key === 'data.content';
+            });
+
+            if (applying) {
+                return;
+            }
 
             applying = true;
             try {
-                rows.forEach(function (row) {
+                if (body) {
+                    if (content.inspect(body).reason) {
+                        panel.status.textContent = $t('Content changed. Reopen the draft to compare it again.');
+
+                        return;
+                    }
+                    panel.status.textContent = $t('Restoring content…');
+                    await content.restore(body);
+                }
+                rows.filter(function (row) {
+                    return row !== body;
+                }).forEach(function (row) {
                     var current = drafts.inspect(row, entries(), customer);
 
                     if (!current.reason) {
@@ -130,6 +165,10 @@ define([
                         skipped = true;
                     }
                 });
+            } catch (error) {
+                panel.status.textContent = $t('Content could not be restored. Your recovery copy is still available.');
+
+                return;
             } finally {
                 applying = false;
             }
@@ -152,6 +191,14 @@ define([
                 return;
             }
             payload = JSON.stringify(snapshot().fields);
+            if (content && new Blob([payload]).size > 1048576) {
+                ++sequence;
+                last = null;
+                writing = false;
+                show($t('This draft exceeds 1 MiB. Save your changes before leaving.'));
+
+                return;
+            }
             number = ++sequence;
             last = payload;
             writing = true;
@@ -201,6 +248,9 @@ define([
         function track(event) {
             var input = event.target;
 
+            if (content) {
+                content.input(input);
+            }
             if (input.matches('input:not([type=password]):not([type=checkbox]):not([type=radio]),textarea') &&
                 entries().some(function (field) {
                     return field.component.uid === input.id;
@@ -227,7 +277,7 @@ define([
         function dirty() {
             var products = document.getElementById('in_category_products');
 
-            return snapshot().dirty || scopeChanges.size ||
+            return snapshot().dirty || content && content.rendering() || scopeChanges.size ||
                 products && products.value !== products.dataset.initial ||
                 Array.from(document.querySelectorAll('.entry-edit textarea')).some(function (field) {
                     var editor = window.tinymce && window.tinymce.get(field.id);
@@ -310,6 +360,9 @@ define([
             window.removeEventListener('pagehide', flush);
             trigger.removeEventListener('mageos-category-discard', discardCategory);
             snapshot.dispose();
+            if (content) {
+                content.dispose();
+            }
             entries.dispose();
             notice.remove();
         });

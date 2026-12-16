@@ -5,7 +5,42 @@
 define(['mage/translate', './field-tools', './scalar-fields', './draft-fields'], function ($t, ui, scalar, fields) {
     'use strict';
 
-    return function (trigger, entries, customer, load, resolve) {
+    // Treat markup as inert text. Never render a recovered widget, script or remote resource in review.
+    function plain(html) {
+        return html.replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
+            .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '').replace(/<[^<>]*>/g, ' ')
+            .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+    }
+
+    function excerpts(current, draft) {
+        var before = plain(current), after = plain(draft), index = 0, start;
+
+        if (before !== after) {
+            while (before[index] === after[index]) {
+                index++;
+            }
+        }
+        start = Math.max(0, index - 50);
+
+        return [before, after].map(function (value, position) {
+            if (!value) {
+                return (position ? draft : current) ? $t('Layout or media') : $t('(empty)');
+            }
+
+            return (start ? '…' : '') + value.slice(start, start + 150) + (value.length > start + 150 ? '…' : '');
+        });
+    }
+
+    function source(current, draft) {
+        var details = ui.node('details');
+
+        details.append(ui.node('summary', $t('Compare HTML')), ui.node('strong', $t('Current HTML')),
+            ui.node('pre', current), ui.node('strong', $t('Draft HTML')), ui.node('pre', draft));
+
+        return details;
+    }
+
+    return function (trigger, entries, customer, load, resolve, content) {
         var panel = ui.panel(trigger, 'mageos-draft', $t('Review draft'), $t('Recover unsaved changes'), render),
             footer = ui.node('footer'),
             discard = ui.button($t('Discard draft'), $t('Discard draft'), discardDraft),
@@ -18,7 +53,7 @@ define(['mage/translate', './field-tools', './scalar-fields', './draft-fields'],
             }
         }
 
-        function restore() {
+        async function restore() {
             var selected = choices.filter(function (item) {
                 return item.input.checked;
             });
@@ -27,9 +62,14 @@ define(['mage/translate', './field-tools', './scalar-fields', './draft-fields'],
                 !window.confirm($t('Restore the selected fields and discard the remaining draft values?'))) {
                 return;
             }
-            resolve(selected.map(function (item) {
-                return item.row;
-            }));
+            panel.dialog.inert = true;
+            try {
+                await resolve(selected.map(function (item) {
+                    return item.row;
+                }));
+            } finally {
+                panel.dialog.inert = false;
+            }
         }
 
         function update() {
@@ -39,14 +79,16 @@ define(['mage/translate', './field-tools', './scalar-fields', './draft-fields'],
         }
 
         function add(row) {
-            var current = fields.inspect(row, entries(), customer),
+            var body = content && row.key === 'data.content',
+                current = body ? content.inspect(row) : fields.inspect(row, entries(), customer),
                 field = current.field,
                 item = ui.node('li'),
                 input = ui.node('input'),
                 label = ui.node('label'),
                 name = field ? field.label : row.key.split('.').pop(),
                 detail = ui.node('span'),
-                compare = ui.node('span', '', 'field-comparison');
+                compare = ui.node('span', '', 'field-comparison'),
+                preview;
 
             function values() {
                 compare.append(ui.node('del', scalar.describe(field.component, current.value)),
@@ -58,10 +100,20 @@ define(['mage/translate', './field-tools', './scalar-fields', './draft-fields'],
             input.checked = !input.disabled;
             input.addEventListener('change', update);
             choices.push({input: input, row: row});
-            detail.append(ui.node('strong', name), ui.node('small', current.reason || field.path), compare);
+            detail.append(ui.node('strong', name));
+            if (current.reason || !body) {
+                detail.append(ui.node('small', current.reason || field.path));
+            }
+            detail.append(compare);
             label.append(input, detail);
             item.append(label);
-            if (customer && field) {
+            if (body && field) {
+                preview = excerpts(current.value, row.after);
+                compare.append(ui.node('small', $t('Current content')), ui.node('del', preview[0]),
+                    ui.node('small', $t('Draft content')), ui.node('ins', preview[1]));
+                item.classList.add('draft-content');
+                item.append(source(current.value, row.after));
+            } else if (customer && field) {
                 compare.hidden = true;
                 item.append(ui.button($t('Compare'), $t('Compare %1').replace('%1', name), function (event) {
                     var button = event.currentTarget;

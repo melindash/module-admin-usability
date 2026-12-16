@@ -370,3 +370,41 @@
         }
     }
 }
+
+.mageos-field-tools.mageos-draft .draft-content {
+    align-items: stretch;
+    flex-direction: column;
+
+    label {
+        justify-content: flex-start;
+    }
+
+    .field-comparison {
+        max-height: none;
+
+        del {
+            text-decoration: none;
+        }
+    }
+
+    details {
+        font-size: 1.3rem;
+        margin: 0 .7rem .8rem 3.5rem;
+    }
+
+    summary {
+        color: @color-mageos-purple;
+        cursor: pointer;
+        font-weight: @font-weight__semibold;
+        padding-bottom: .5rem;
+    }
+
+    pre {
+        background: @color-mageos-offwhite;
+        max-height: 14rem;
+        overflow: auto;
+        overflow-wrap: anywhere;
+        padding: .8rem;
+        white-space: pre-wrap;
+    }
+}
