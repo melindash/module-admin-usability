@@ -28,6 +28,8 @@ For production deployments, compile dependencies and deploy admin static content
 
 Open **Go to** (Ctrl+K or Command+K) and choose **Recently edited**. Search by title, ID, SKU, identifier or store view and press Enter to reopen the first match in this tab. **Admin pages** returns to menu search.
 
+![Recently edited in Go to lists a product, a CMS block and a CMS page with their identifiers.](docs/screenshots/recently-edited.png)
+
 The list remembers up to ten distinct saved products, categories, CMS pages and CMS blocks during this admin session, including product cell edits and Quick Look saves. Opening a record or running a bulk product update does not add it. Repeated saves move a record to the top with its latest store view. Titles, permissions and edit links are resolved when you request the list.
 
 ### Find a field on a product
@@ -38,11 +40,22 @@ Search by field label, attribute code or section. For example, try `meta_title`,
 
 The finder opens the relevant section, scrolls to the field and briefly highlights it. It can also open Advanced Pricing and Advanced Inventory when those controls are available. Read-only fields keep their current settings. For an inherited value, review the override control before deciding whether to change it.
 
+<details>
+<summary>See how to find and open Meta Title</summary>
+
+![Searching for “meta” in Find a field highlights Meta Title and shows its attribute code and section.](docs/screenshots/find-a-field.png)
+
+![The finder expands Search Engine Optimization and focuses the Meta Title input.](docs/screenshots/find-a-field-focus.png)
+
+</details>
+
 Search runs locally against the current product form each time you open the finder. It covers labeled Magento UI fields, including collapsed sections. Hidden fields, dynamic table rows and unrelated dialogs are excluded. Custom editors that render their own controls may need an integration.
 
 ### Favorite product fields
 
 Choose the star beside a field label or the selected result in **Find a field**. Open **★** on the product toolbar to jump to a favorite, move it up or down, or remove it. Unavailable fields stay in your saved order until they appear on the form again. Fields without a standard label can be starred through the finder.
+
+![The Favorite fields menu lists Meta Title and Product Name with arrows to reorder them and stars to remove them.](docs/screenshots/product-favorite-fields.png)
 
 Favorites are saved per admin in this browser. Only field identifiers are stored. If browser storage is blocked, changes last until reload.
 
@@ -50,11 +63,15 @@ Favorites are saved per admin in this browser. Only field identifiers are stored
 
 Open **Layout** to move sections up or down and check which ones should open by default. The top product details and secondary dialogs keep their normal positions. **Compact spacing** reduces whitespace between fields. Layout choices apply immediately and persist for your admin account in this browser. Only available, labeled top-level collapsible sections are listed.
 
+![Layout shows Search Engine Optimization first, checked to open by default, with Compact spacing enabled.](docs/screenshots/product-form-layout.png)
+
 Opening or closing a section outside Layout affects the current form only. **Reset layout** clears your product layout preferences, restores the original section order and spacing, and leaves favorite fields and draft values alone. Sections with validation errors stay open.
 
 ### Review and undo unsaved product changes
 
 After editing a tracked field, select the **changes** count in the product toolbar. Compare the original and current values. Choose a field to jump to it, or **Undo** to restore its value when the form opened. Magento still applies its normal field dependencies and validation. Nothing is saved until you choose Save. Draft values stay on the page.
+
+![Unsaved field changes compares the original and draft values for Product Name, Price and Meta Title, with Undo beside each field.](docs/screenshots/product-field-undo.png)
 
 The count covers visible, editable standard text, number, textarea, select, date and switch controls with scalar values. Inherited or disabled fields, rich text, category pickers, media, multi-value controls, dynamic rows and custom widgets can have changes outside this count. A shared value, such as Quantity, appears once.
 
@@ -63,6 +80,15 @@ The count covers visible, editable standard text, number, textarea, select, date
 When Magento reports field errors on a new or existing product, a count appears beside **Find a field** in the toolbar. Select the count to review the field names, sections and messages. Choose a field to open its section, or use the up and down arrows in the toolbar to move between errors in form order. Press **Escape** to close the list.
 
 A failed validation on Save takes you to the first available field with an error. As Magento rechecks each edit, corrected fields drop out of the list. Once you finish an edit inside Advanced Pricing or Advanced Inventory, choose **Done** to return to the product form. Save again when ready.
+
+<details>
+<summary>See the error navigation controls and all four field messages</summary>
+
+![The toolbar counts four errors and provides previous and next arrows while the missing SKU is highlighted.](docs/screenshots/product-error-navigation.png)
+
+![Review field errors lists messages for SKU, Price, URL Key and Special Price with links to their fields.](docs/screenshots/product-error-review.png)
+
+</details>
 
 The navigator uses the active form's validation rules and the same field coverage as Find a field. Hidden and disabled fields are excluded. General server messages and errors from custom widgets or dynamic rows remain in Magento's usual locations.
 
@@ -76,6 +102,13 @@ In **Catalog → Products**, open the eye icon and expand **Categories**. Assign
 
 **Assignments apply across store views.** Selecting a store view limits the picker to that store’s category tree. Links outside the tree and positions in unchanged categories are preserved. Choose **All Store Views** to work across trees.
 
+<details>
+<summary>See category changes in Product Quick Look</summary>
+
+![Quick Look shows pending category additions and removals above the product fields and Save and Next button.](docs/screenshots/product-categories.png)
+
+</details>
+
 ### Edit categories in bulk
 
 Select up to 200 products in **Catalog → Products** and choose **Actions → Edit categories**. This action requires Products, Categories and Mass Update Attributes permissions. The selection includes products across pages and respects active filters and exclusions.
@@ -86,6 +119,15 @@ Select up to 200 products in **Catalog → Products** and choose **Actions → E
 4. **Apply** saves the checked rows. Cancel keeps your grid selection. A preview expires after 15 minutes, after one apply attempt, or when another category preview replaces it in the same admin session.
 
 Assignments apply across store views. The selected store limits which categories you can edit. The server rechecks the requested categories and included products before writing. If a conflict blocks the batch, review a fresh preview. Existing positions are preserved and new assignments start at position zero. Storefront updates follow the catalog indexing schedule.
+
+<details>
+<summary>See the category picker and per-product preview</summary>
+
+![The category picker shows assignment counts for three selected products and pending additions and removals.](docs/screenshots/bulk-category-assignments.png)
+
+![The preview lists category changes per product with two products selected for update and one excluded.](docs/screenshots/bulk-category-preview.png)
+
+</details>
 
 ### Keyboard editing in Products
 
@@ -104,17 +146,38 @@ Normally, Tab moves between controls without saving. Enter saves a text or price
 
 **Keep editing** applies only to the current editing session. You can also turn it on with the checkbox in the editor. While the field has focus, Tab saves and opens the next editable field, wrapping to the next row. Enter saves and opens the same field on the next eligible product. Hold Shift to go backwards. Unchanged cells move without a save request. An error leaves the draft open for correction.
 
+<details>
+<summary>See the keyboard shortcuts in the price editor</summary>
+
+![The base price editor has Keep editing checked and shows the Tab, Enter, Shift and Escape shortcuts.](docs/screenshots/product-keyboard-editing.png)
+
+</details>
+
 Each successful save takes effect immediately. Escape ends the sequence without undoing earlier saves. The sequence stops at the page boundary or if the intended next cell disappears after a refresh.
 
 ### Bulk edit with preview
 
 Select up to 200 products in **Catalog → Products**, then choose **Actions → Bulk edit with preview**. Choose one status, visibility or fixed base price and select **Preview changes**. The preview includes selected products across pages and respects filters and exclusions. Check the scope, current values and proposed values. Uncheck individual products or use the header checkbox to clear or select all eligible rows. Only **Apply** writes changes. Back lets you revise the proposal. Cancel or Escape leaves the grid selection intact.
 
+<details>
+<summary>See a bulk visibility change before applying it</summary>
+
+![The bulk edit preview compares current and proposed visibility for five products, with two selected for update.](docs/screenshots/product-bulk-edit.png)
+
+</details>
+
 Products that are already set to the proposed value, locked or unsupported are skipped. A preview lasts 15 minutes, is valid for one apply attempt and is replaced by the next preview in the same admin session. The server rechecks the scope and each included row before writing. A detected conflict stops the batch. Review again before applying. The action requires Products and Mass Update Attributes permissions. Magento's existing mass actions remain available.
 
 ### Product scope and pricing
 
 Alongside category assignments, Quick Look offers the editable product fields from the visible grid columns. Check the scope beside each field. Name and visibility use the selected store view. Status applies to the website. The base price applies globally or to a website according to the catalog price configuration. With All Store Views selected, changes to website-scoped fields set the default and preserve existing overrides. Editing a website-scoped field in one store view sets the value for all views on that website.
+
+<details>
+<summary>See field scopes and pricing in Product Quick Look</summary>
+
+![Product Quick Look shows the store or website scope beside each editable field, including the base price in USD.](docs/screenshots/product-quick-look.png)
+
+</details>
 
 Enter the base price in the displayed currency, using the admin decimal separator and up to six decimal places. Omit currency symbols and thousands separators. The editor uses the unrounded amount. Only simple, virtual and downloadable products with a numeric base price support this shortcut. Use the full product editor for composite products, special prices, tier pricing and restoring inherited values.
 
