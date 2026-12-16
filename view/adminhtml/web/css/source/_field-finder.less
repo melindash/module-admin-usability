@@ -1,0 +1,138 @@
+// /**
+//  * Copyright © Mage-OS. All rights reserved.
+//  * See COPYING.txt for license details.
+//  */
+
+.page-actions .mageos-find-field kbd,
+.mageos-field-finder kbd {
+    background: @color-white;
+    border: 1px solid @color-mageos-stroke;
+    border-radius: .4rem;
+    color: @color-mageos-gray;
+    font: 1.2rem @font-family__base;
+    padding: .1rem .6rem;
+}
+
+.page-actions .mageos-find-field kbd {
+    margin-inline-start: .8rem;
+}
+
+.mageos-field-finder {
+    background: @color-white;
+    border: 0;
+    border-radius: 1rem;
+    box-shadow: 0 2rem 6rem fade(@color-mageos-dark, 25%);
+    color: @color-mageos-dark;
+    margin: 10vh auto auto;
+    max-height: 80vh;
+    max-width: 94vw;
+    padding: 0;
+    width: 60rem;
+
+    &::backdrop {
+        background: fade(@color-mageos-dark, 42%);
+    }
+
+    &[open] {
+        display: flex;
+        flex-direction: column;
+    }
+
+    header,
+    footer,
+    li {
+        align-items: center;
+        display: flex;
+        gap: 1.2rem;
+        justify-content: space-between;
+    }
+
+    header {
+        padding: 1rem 1rem 1rem 2rem;
+
+        h2 {
+            font-size: 1.9rem;
+            font-weight: @font-weight__semibold;
+            margin: 0;
+        }
+
+        button {
+            background: transparent;
+            border: 0;
+            color: @color-mageos-gray;
+            font-size: 2.4rem;
+            font-weight: @font-weight__regular;
+            height: 4rem;
+            padding: 0;
+            width: 4rem;
+        }
+    }
+
+    input.admin__control-text {
+        border-radius: .5rem;
+        flex-shrink: 0;
+        font-size: 1.6rem;
+        margin: 0 2rem;
+        padding: 1rem;
+        width: auto;
+    }
+
+    .field-finder-status,
+    footer {
+        color: @color-mageos-gray;
+        font-size: 1.3rem;
+        padding: 1.4rem 2rem;
+    }
+
+    ul {
+        list-style: none;
+        margin: 0;
+        max-height: 46vh;
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: 0 1rem 1rem;
+    }
+
+    li {
+        border-radius: .5rem;
+        cursor: pointer;
+        margin: 0;
+        overflow-wrap: anywhere;
+        padding: 1rem;
+
+        &:hover {
+            background: @color-mageos-offwhite;
+        }
+
+        &[aria-selected='true'] {
+            background: fade(@color-mageos-purple, 8%);
+            box-shadow: inset .3rem 0 @color-mageos-purple;
+        }
+    }
+
+    code,
+    small {
+        color: @color-mageos-gray;
+        display: block;
+        font-size: 1.2rem;
+    }
+
+    small {
+        margin-top: .4rem;
+    }
+
+    code {
+        max-width: 44%;
+    }
+
+    footer {
+        background: @color-mageos-offwhite;
+        border-top: 1px solid @color-mageos-stroke;
+        flex-wrap: wrap;
+    }
+}
+
+.mageos-field-found {
+    border-radius: .3rem;
+    box-shadow: 0 0 0 .6rem fade(@color-mageos-purple, 16%);
+}

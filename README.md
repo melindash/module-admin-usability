@@ -24,6 +24,16 @@ For production deployments, compile dependencies and deploy admin static content
 - Open Quick Look with the eye icon. Products, CMS pages and CMS blocks support focused edits and Save and Next on the current page. Customers, orders, invoices, shipments and credit memos are read-only in Quick Look.
 - Use Columns to choose a pinned column or None. The filters panel offers field search and shortcuts on larger grids. Full record links restore grid position when the same row is still present in the saved view.
 
+### Find a field on a product
+
+On a new or existing product, choose **Find a field** in the toolbar or press **Alt+Shift+F** (**Option+Shift+F** on Mac). Magento's **/** shortcut still opens global search.
+
+Search by field label, attribute code or section. For example, try `meta_title`, `SEO title` or `special price`. The section and code beside each result help distinguish similar labels. Click a result or use **↑** and **↓** followed by **Enter**. **Escape** closes the finder.
+
+The finder opens the relevant section, scrolls to the field and briefly highlights it. It can also open Advanced Pricing and Advanced Inventory when those controls are available. Read-only fields keep their current settings. For an inherited value, review the override control before deciding whether to change it.
+
+Search runs locally against the current product form each time you open the finder. It covers labeled Magento UI fields, including collapsed sections. Hidden fields, dynamic table rows and unrelated dialogs are excluded. Custom editors that render their own controls may need an integration.
+
 ### Category assignments in Product Quick Look
 
 In **Catalog → Products**, open the eye icon and expand **Categories**. Assignments load when you expand the section. This requires both Products and Categories permissions.
@@ -98,4 +108,4 @@ vendor/bin/phpunit -c dev/tests/unit/phpunit.xml.dist --no-extensions app/code/M
 
 If installed through Composer, substitute the package directory in the test path. The AMD Jasmine specs in `Test/Js` use the admin RequireJS configuration. Run them in an isolated test document without a live admin menu.
 
-When upgrading, check same-tab category switching, browser history, dirty forms, product assignment loading, store-specific product edits and concurrent edits. Verify Quick Look permissions and CMS design settings. Repeat with the module disabled to check the standard admin.
+When upgrading, test field search on new and existing products, inherited values and advanced pricing. Check same-tab category switching, browser history, dirty forms, product assignment loading, store-specific product edits and concurrent edits. Verify Quick Look permissions and CMS design settings. Repeat with the module disabled to check the standard admin.

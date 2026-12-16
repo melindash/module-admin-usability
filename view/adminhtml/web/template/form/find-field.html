@@ -1,0 +1,26 @@
+<!--
+/**
+ * Copyright © Mage-OS. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<header>
+    <h2 id="mageos-finder-title" data-bind="i18n: 'Find a field'"></h2>
+    <button type="button" data-bind="attr: {'aria-label': $t('Close')}">×</button>
+</header>
+<input role="combobox" type="text" class="admin__control-text" autocomplete="off" spellcheck="false"
+       aria-expanded="true" aria-controls="mageos-field-results" aria-autocomplete="list"
+       data-bind="attr: {'aria-label': $t('Find a field'), placeholder: $t('Search by field, attribute code or section')}">
+<div role="status" class="field-finder-status"></div>
+<ul role="listbox" id="mageos-field-results" aria-labelledby="mageos-finder-title"></ul>
+<template>
+    <li role="option">
+        <div><strong></strong><small></small></div>
+        <code></code>
+    </li>
+</template>
+<footer>
+    <span><kbd>↑</kbd> <kbd>↓</kbd> <span data-bind="i18n: 'Move'"></span></span>
+    <span><kbd>Enter</kbd> <span data-bind="i18n: 'Go to field'"></span></span>
+    <span><kbd>Esc</kbd> <span data-bind="i18n: 'Close'"></span></span>
+</footer>
