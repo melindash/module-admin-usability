@@ -91,6 +91,15 @@ def check_packages():
                 raise ValueError(f"Undeclared references in {path}: {missing}")
 
 
+def check_theme_fallbacks():
+    fallback = PACKAGES / CORE / "view/adminhtml/web/css/source/_module.less"
+    defined = set(re.findall(r"^(@color-mageos-[\w-]+)\s*:", fallback.read_text(), re.M))
+    for path in PACKAGES.rglob("*.less"):
+        missing = set(re.findall(r"@color-mageos-[\w-]+", path.read_text())) - defined
+        if missing:
+            raise ValueError(f"Add {sorted(missing)} to {fallback.relative_to(PACKAGES)} for {path}")
+
+
 def install(repository, requested, version):
     with tempfile.TemporaryDirectory() as tmp:
         project = Path(tmp)
@@ -123,6 +132,7 @@ def install(repository, requested, version):
 
 if __name__ == "__main__":
     check_packages()
+    check_theme_fallbacks()
     repo = {"type": "path", "url": str(PACKAGES / "*"),
             "options": {"versions": {"mage-os/" + name: "1.0.0" for name in REQUIRES}}}
     for selection in [*({name} for name in REQUIRES), {CORE, FORMS, NAVIGATION}, PILOT, set(REQUIRES)]:

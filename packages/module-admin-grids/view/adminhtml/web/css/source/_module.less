@@ -40,7 +40,7 @@
         th._pinned,
         td._pinned {
             border-right: 1px solid @color-mageos-stroke;
-            inset-inline-start: calc(@page-wrapper__indent-left + var(--grid-scroll-left, 0) * 1px);
+            inset-inline-start: ~"calc(@{page-wrapper__indent-left} + var(--grid-scroll-left, 0) * 1px)";
             position: sticky;
             z-index: 2;
         }
