@@ -2,6 +2,8 @@
 
 The [initial pilot](pilot.md) proposes five modules for Community Edition. Core, Navigation, Forms, Categories and Grids share a release tag. Composer installs the Admin Catalog library through Categories. Quick Look, Bulk Edit and Drafts remain optional. See the [rollout plan](../rfc/README.md) for scope and the [packaging guide](../packaging.md) for local builds.
 
+See the [verification report](verification.md) for installation results, compatibility, timing data and open release checks.
+
 ## Distribution change
 
 [community-edition.patch](community-edition.patch) targets [generate-mirror-repo-js at c648016](https://github.com/mage-os/generate-mirror-repo-js/tree/c648016eb58d72d2ae3b222ca473aaccbb18d289). It adds five entries to the Community Edition **product** template. The project template, Minimal Edition and earlier releases stay unchanged.

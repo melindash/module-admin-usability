@@ -26,12 +26,9 @@ The pilot adds admin assets and module configuration without new tables. Navigat
 
 ## Verification
 
-| Environment | Evidence |
-| --- | --- |
-| Mage-OS source `f1456382a38d222e91c43778f71b2fe5a26fbc81`, PHP 8.4, Chromium | Local suite passed 183 PHP tests, 133 browser specs and 48 XML schema checks. |
-| Composer 2, preview version 1.0.0 | Twelve local source selections resolved. Pilot and full suite installed from ZIPs against synthetic platform versions. All nine archives passed checksum verification. |
-| Disposable Mage-OS source checkout with pilot ZIPs | The lockfile included exactly five pilot modules and Admin Catalog from the suite. All five modules were enabled and dependency injection compilation passed. |
-| Release candidate | Verify the generated distribution with this exact selection on both backend themes. Repeat accessibility, permission and rollback checks and [measure tasks T1–T4](../rfc/benchmark-plan.md). |
+The [verification report](verification.md) covers the installed packages, browser matrix, audit results and [timing data](timings.csv). [CI passed at `af0037f`](https://github.com/melindash/module-admin-usability/actions/runs/50109746533) with 186 PHP unit tests, 143 browser specs, three archive tests and 48 XML validations. The installed pilot passed nine integration tests. The full suite passed 20 including those nine.
+
+For the release candidate, verify the generated distribution on both backend themes. Repeat accessibility, permission and rollback checks and [measure tasks T1–T4](../rfc/benchmark-plan.md) with the five-module selection.
 
 ## Manual review
 
