@@ -50,6 +50,7 @@
     <div role="status" class="bulk-category-total" data-bind="visible: changes().add.length || changes().remove.length,
         text: $root.$t('Categories to add: %1 · Categories to remove: %2')
             .replace('%1', changes().add.length).replace('%2', changes().remove.length)"></div>
+    <p class="bulk-message" data-bind="visible: over, text: limitMessage"></p>
     <!-- /ko -->
 </div>
 <!-- /ko -->

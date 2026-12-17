@@ -144,7 +144,7 @@ define([
             dialog.close();
         });
 
-        function categories() {
+        function categories(limit) {
             var load = $.Deferred();
 
             $.ajax.and.returnValues(load, preview, apply);
@@ -152,7 +152,7 @@ define([
             dialog = document.querySelector('dialog.mageos-bulk-edit[open]');
             expect($.ajax.calls.first().args[0].data.operation).toBe('load');
             load.resolve({
-                error: false, revision: 'selection', store: 2,
+                error: false, revision: 'selection', store: 2, limit: limit || 20,
                 items: [
                     {id: 5, name: 'Boots', path: 'Shoes', count: 1},
                     {id: 8, name: 'Bags', path: 'Accessories', count: 3}
@@ -181,6 +181,22 @@ define([
             checks[1].click();
             next.click();
             expect($.ajax.calls.mostRecent().args[0].data.changes).toEqual({add: [], remove: [8]});
+        });
+
+        it('blocks Preview and explains why when too many categories change at once', function () {
+            var checks = categories(1),
+                next = dialog.querySelector('.bulk-preview'),
+                message = dialog.querySelector('.bulk-categories .bulk-message');
+
+            checks[0].click();
+            expect(next.disabled).toBeFalse();
+            expect(message.style.display).toBe('none');
+            checks[1].click();
+            expect(next.disabled).toBeTrue();
+            expect(message.style.display).not.toBe('none');
+            expect(message.textContent).toBe('Change up to 1 categories at a time.');
+            checks[1].click();
+            expect(next.disabled).toBeFalse();
         });
 
         it('keeps focus and the visible label on the mixed row action in both directions', function () {

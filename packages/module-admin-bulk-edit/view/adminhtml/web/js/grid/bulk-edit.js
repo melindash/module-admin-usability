@@ -55,7 +55,8 @@ define([
             ready = ko.pureComputed(function () {
                 var changes = picker() && picker().changes();
 
-                return categoryMode ? !!changes && !!(changes.add.length || changes.remove.length) : !!value();
+                return categoryMode ? !!changes && !!(changes.add.length || changes.remove.length) && !picker().over()
+                    : !!value();
             }),
             checked = ko.pureComputed(function () {
                 return rows().filter(function (row) {

@@ -64,7 +64,12 @@ class ProductBulkCategories
         foreach ($items as $index => $item) {
             $items[$index]['count'] = $counts[$item['id']];
         }
-        return ['items' => $items, 'store' => $store, 'revision' => $this->hash([$ids, $store])];
+        return [
+            'items' => $items,
+            'store' => $store,
+            'revision' => $this->hash([$ids, $store]),
+            'limit' => AssignmentChanges::LIMIT
+        ];
     }
 
     /**
