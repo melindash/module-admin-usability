@@ -19,6 +19,9 @@ use Magento\Framework\Serialize\Serializer\Json;
 /** Temporary, encrypted recovery copies. Never write to an entity or the form data persistor. */
 class EditorDrafts implements SaveListenerInterface
 {
+    public const CACHE_TAG = 'MAGEOS_ADMIN_DRAFT';
+    public const CUSTOMER_TAG = 'MAGEOS_ADMIN_DRAFT_CUSTOMER';
+
     private const ACCESS = [
         'product' => 'Magento_Catalog::products',
         'category' => 'Magento_Catalog::categories',
@@ -202,7 +205,11 @@ class EditorDrafts implements SaveListenerInterface
             }
             $data = ['version' => $writer . ':' . $sequence, 'fields' => $fields, 'time' => time()];
             $encrypted = $this->encryptor->encrypt($this->json->serialize($data));
-            if (!$this->cache->save($encrypted, $key, [], self::TTL)) {
+            $tags = [self::CACHE_TAG];
+            if ($type === 'customer') {
+                $tags[] = self::CUSTOMER_TAG;
+            }
+            if (!$this->cache->save($encrypted, $key, $tags, self::TTL)) {
                 throw new \RuntimeException();
             }
             return true;

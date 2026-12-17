@@ -37,6 +37,7 @@ PLATFORM = {
     "magento/module-store": "101.0.0",
     "magento/module-ui": "101.0.0",
     "psr/log": "3.0.0",
+    "symfony/console": "6.4.0",
 }
 
 

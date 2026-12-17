@@ -173,6 +173,8 @@ Drafts cover standard single-value fields and the main Content field on CMS page
 
 Each admin has one encrypted recovery copy per editor, record and store view in Magento's server cache. Draft values stay out of browser storage. Copies expire 24 hours after the last backup and can disappear earlier if the cache is cleared or evicted. A backup can contain up to 150 fields. Standard fields share a 48 KiB limit. CMS drafts can include up to 1 MiB of JSON in total, including the original and edited content. If a backup fails, keep the tab open and choose **Retry**. Recovery compares against the values loaded into this form. It cannot detect saves by someone else after the form opened.
 
+See [Delete recovery copies](packages/module-admin-drafts/README.md#delete-recovery-copies) for individual, customer-only and site-wide deletion.
+
 #### Recover CMS content
 
 On a CMS page or block, **Review draft** shows excerpts from the current and draft content. Expand **Compare HTML** to inspect the full source, including formatting, links and Magento directives. The comparison displays markup as text. Select **Content** to restore the entire body, independently of the title, URL key or other fields. Check the result in the editor before saving.

@@ -28,6 +28,23 @@ Wait for **Recovery copy updated** before leaving. Reopen the same record in the
 
 Backups use the encrypted Magento server cache and expire 24 hours after the last update. Cache eviction or cleaning can remove them earlier. Drafts checks the signed-in user and editor permissions on each request. Customer backups cover only name fields and email. Passwords, file uploads and address dialogs are excluded. A successful native save clears the matching draft. Failed validation and unrelated grid edits leave it available.
 
+## Delete recovery copies
+
+For a single draft, reopen the record in the original store view with the same admin account. Choose **Review draft → Discard draft** and confirm. Reopen the record to verify that the review prompt is gone.
+
+For site-wide deletion, keep the module enabled until the purge finishes. Ask admins to save any work they want to keep, close affected tabs and let outstanding backup requests finish. For customer data, turn off **Allow Customer Drafts** and refresh the configuration cache first. An open editor with backup permission can create a new copy after deletion.
+
+Choose one command from the application root. Each command deletes unsaved recovery data immediately for **every admin account** on this installation.
+
+| Scope | Command |
+| --- | --- |
+| Customer form copies only | `bin/magento mageos:admin-drafts:purge customer` |
+| Recovery copies for all supported forms | `bin/magento mageos:admin-drafts:purge all` |
+
+The command cleans tagged entries in Magento’s active cache. It leaves saved records and unrelated cache entries alone. A customer-only purge targets the customer editor. It cannot identify customer details entered in unrelated fields such as CMS content. Retention policies for infrastructure snapshots and backups still apply.
+
+Check the command exit status. In a disposable environment, create a customer copy and a product copy using synthetic data. After a customer-only purge, verify that the product copy remains and the customer prompt stays absent even after re-enabling customer recovery. After a full purge, verify that neither prompt reappears. Use the same account, record and store view for each check. Return customer recovery to its intended setting.
+
 ## Disable and verify
 
 Save or discard outstanding work before disabling recovery. Run `bin/magento module:disable MageOS_AdminDrafts`, refresh caches and generated assets, and reload open tabs. This removes the backup initializer, endpoint and save listener. It does not immediately purge existing cache entries. Verify that Find a field and undo still work and that the browser sends no draft requests.

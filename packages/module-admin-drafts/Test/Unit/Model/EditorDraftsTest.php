@@ -34,6 +34,8 @@ class EditorDraftsTest extends TestCase
     private EditorDrafts $drafts;
     /** @var array */
     private array $cache = [];
+    /** @var array */
+    private array $tags = [];
     /** @var int */
     private int $admin = 7;
     /** @var string */
@@ -64,6 +66,7 @@ class EditorDraftsTest extends TestCase
         $cache->method('save')->willReturnCallback(function ($value, $key, $tags, $ttl) {
             self::assertSame(86400, $ttl);
             self::assertStringStartsWith('encrypted:', $value);
+            $this->tags[$key] = $tags;
             $this->cache[$key] = $value;
             return true;
         });
@@ -115,6 +118,17 @@ class EditorDraftsTest extends TestCase
         $this->customerEnabled = false;
         $this->expectException(\InvalidArgumentException::class);
         $this->drafts->read('customer', $this->scope);
+    }
+
+    public function testCustomerCopiesHaveAnIndependentDeletionTag(): void
+    {
+        $this->customerEnabled = true;
+        $this->drafts->write('customer', $this->scope, '', $this->writer, 1, '[]');
+        $this->drafts->write('product', $this->scope, '', $this->writer, 1, self::CHANGES);
+        self::assertSame([
+            [EditorDrafts::CACHE_TAG, EditorDrafts::CUSTOMER_TAG],
+            [EditorDrafts::CACHE_TAG]
+        ], array_values($this->tags));
     }
 
     public function testCustomerBackupCannotWriteWithoutOptIn(): void
