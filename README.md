@@ -19,7 +19,7 @@ See the [Community Edition pilot](docs/submission/pilot.md) and [rollout plan](d
 
 ## Install
 
-The commands below install all eight modules and the library. For the navigation and forms pilot, select only Core, Navigation and Forms in each step. This keeps recovery storage and grid editing disabled. For smaller installations, see the [Forms guide](packages/module-admin-forms/README.md) or [Quick Look guide](packages/module-admin-quick-look/README.md).
+The commands below install all eight modules and the library. For the initial Community Edition pilot, install Core, Navigation, Forms, Categories and Grids with the Admin Catalog library. Enable only those five modules. Leave out Quick Look, Bulk Edit and Drafts. For smaller installations, see the [Forms guide](packages/module-admin-forms/README.md) or [Quick Look guide](packages/module-admin-quick-look/README.md).
 
 **Manual install.** Copy each directory into its own module root under `app/code/MageOS/`. Use the module name without the `MageOS_` prefix as the directory name, for example `app/code/MageOS/AdminForms`. For Quick Look, Bulk Edit or Categories, copy `packages/admin-catalog` to `app/code/MageOS/AdminCatalog`. Copy only the selected package directories.
 
@@ -311,7 +311,7 @@ dev/node_modules/.bin/playwright install --with-deps chromium
 bash dev/check.sh
 ```
 
-Set `CHROMIUM_PATH` to use an existing browser instead of downloading Chromium. The runner loads Magento’s source assets in an isolated document with an empty translation dictionary. It needs no database or signed-in session. The Composer checks use synthetic platform versions to exercise package boundaries independently, the three-package pilot and the full suite. Run `python3 dev/dependencies.py` for those checks alone.
+Set `CHROMIUM_PATH` to use an existing browser instead of downloading Chromium. The runner loads Magento’s source assets in an isolated document with an empty translation dictionary. It needs no database or signed-in session. The Composer checks use synthetic platform versions to exercise package boundaries independently, the five-module pilot with Admin Catalog and the full suite. Run `python3 dev/dependencies.py` for those checks alone.
 
 ### Checks in an installed application
 

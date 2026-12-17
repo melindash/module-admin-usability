@@ -2,7 +2,7 @@
 
 ## 1 · Reach the right field
 
-**Status key.** The [current packages](../../README.md) implement these capabilities. The numbers indicate proposed rollout order. Acceptance for distribution is pending.
+**Status key.** The [current packages](../../README.md) implement these capabilities. The numbers match the benchmark phases. The initial pilot includes both 1 and 2. Acceptance for distribution is pending.
 
 ![Find a field lists matching product fields, their attribute codes and their sections.](../screenshots/find-a-field.png)
 
@@ -13,8 +13,11 @@
 | [Find a field](../screenshots/find-a-field-focus.png) | Press Alt+Shift+F and enter `meta_title`. | Hidden fields and dynamic rows are excluded. Inherited values stay inherited. |
 | [Favorite fields](../screenshots/product-favorite-fields.png) | Hover over a label or use keyboard focus to reveal the star. | Preferences are specific to the admin, browser and form type. |
 | [Validation](../screenshots/product-error-review.png) | Attempt an invalid save and [step through errors](../screenshots/product-error-navigation.png). | Native rules determine validity. General server errors retain their usual location. |
+| [Layout](../screenshots/product-form-layout.png) and [field undo](../screenshots/product-field-undo.png) | Reorder sections, choose defaults and compact spacing. | Undo resets tracked scalar values to the opening value. [Customer comparisons](../screenshots/customer-compare.png) require an explicit reveal. |
 
 **Form coverage.** Products, [categories](../screenshots/category-field-search.png), customers, [CMS pages](../screenshots/cms-page-field-search.png) and CMS blocks. Customer account tabs and collapsed sections are supported. Separate address dialogs keep their own controls.
+
+**Other layouts.** Inspect [customer tab order](../screenshots/customer-tab-layout.png) and [CMS block field order](../screenshots/cms-block-layout.png).
 
 ## 2 · Move between categories and rows
 
@@ -27,7 +30,7 @@
 | Deferred product grid | Open Products in Category only when needed. | Product assignments must survive an unrelated category save. |
 | [Filter shortcuts](../screenshots/filter-shortcuts.png) | Search for a filter or select a recent field. | Searching for a filter must leave applied values alone. |
 | Pinning and row return | Pin an eligible column. Open a full record and return. | The saved view must still contain the row. The temporary position expires after 30 minutes. |
-| [Keyboard navigation](../screenshots/product-keyboard-editing.png) | Use arrows, Home and End in editable product cells. | Current page only. Today editing and navigation share code. The pilot separates movement from writes. |
+| Keyboard navigation | Use the keyboard to reach native grid actions and return to a row. | Grids provides movement between eligible cell controls. Editable product cells require Quick Look. |
 
 **Local check.** In one Chromium run, six transitions through tree clicks, search, Back and Forward produced six category editor requests and zero full-page navigations after initial load. We checked the active category ID and name each time. This establishes how switching works. A controlled timing comparison is still needed.
 
@@ -38,14 +41,11 @@
 | Implemented capability | Current scope and safeguards |
 | --- | --- |
 | [Quick Look](../screenshots/product-quick-look.png) and Save and Next | Product, CMS page and CMS block edits. Customers, orders, invoices, shipments and credit memos are read-only. CMS shortcuts cover title and enabled status. |
-| Product cell editing | Visible Name, Price, Visibility and Status cells where eligible. Keep editing can save on Tab or Enter. Earlier saves survive Escape. |
+| [Product cell editing](../screenshots/product-keyboard-editing.png) | Visible Name, Price, Visibility and Status cells where eligible. Keep editing can save on Tab or Enter. Earlier saves survive Escape. |
 | [Category assignments](../screenshots/product-categories.png) | Product and category access required. Store selection limits the tree. Assignments apply across store views. |
 | [Bulk attributes](../screenshots/product-bulk-edit.png) and [bulk categories](../screenshots/bulk-category-assignments.png) | Up to 200 products. Preview one attribute or category changes, exclude rows and apply. Single-use previews expire in 15 minutes. Recheck permissions, scope and conflicts server-side. |
-| [Layout](../screenshots/product-form-layout.png) and [field undo](../screenshots/product-field-undo.png) | Reorder sections, choose defaults and compact spacing. Undo resets tracked scalar values to the opening value. [Customer comparisons](../screenshots/customer-compare.png) require an explicit reveal. |
 
 **Check scope before saving.** Name and visibility follow the store view. Status applies to a website. Price follows catalog scope. Fixed price edits cover eligible simple, virtual and downloadable products. Keep the full editor available for complex pricing.
-
-**Other layouts.** Inspect [customer tab order](../screenshots/customer-tab-layout.png) and [CMS block field order](../screenshots/cms-block-layout.png).
 
 ## 4 · Recover interrupted work
 

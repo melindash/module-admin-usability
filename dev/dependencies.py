@@ -13,6 +13,9 @@ FORMS = "module-admin-forms"
 GRIDS = "module-admin-grids"
 CATALOG = "admin-catalog"
 NAVIGATION = "module-admin-navigation"
+CATEGORIES = "module-admin-categories"
+PILOT = {CORE, NAVIGATION, FORMS, CATEGORIES, GRIDS}
+
 # This is the intended install contract, independent of the manifests under test.
 REQUIRES = {
     CORE: set(),
@@ -21,7 +24,7 @@ REQUIRES = {
     FORMS: {CORE},
     GRIDS: {CORE},
     "module-admin-drafts": {CORE, FORMS},
-    "module-admin-categories": {CORE, CATALOG},
+    CATEGORIES: {CORE, CATALOG},
     "module-admin-bulk-edit": {CORE, CATALOG, GRIDS},
     "module-admin-quick-look": {CORE, CATALOG, GRIDS},
 }
@@ -122,5 +125,5 @@ if __name__ == "__main__":
     check_packages()
     repo = {"type": "path", "url": str(PACKAGES / "*"),
             "options": {"versions": {"mage-os/" + name: "1.0.0" for name in REQUIRES}}}
-    for selection in [*({name} for name in REQUIRES), {CORE, FORMS, NAVIGATION}, set(REQUIRES)]:
+    for selection in [*({name} for name in REQUIRES), {CORE, FORMS, NAVIGATION}, PILOT, set(REQUIRES)]:
         install(repo, selection, "1.0.0")

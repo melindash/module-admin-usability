@@ -16,11 +16,15 @@ From a disposable Mage-OS application next to this checkout, run
 ```sh
 composer config repositories.admin-preview composer "file://$(realpath ../module-admin-usability/dist/preview)"
 composer require mage-os/module-admin-experience-core:1.0.0 \
-    mage-os/module-admin-navigation:1.0.0 mage-os/module-admin-forms:1.0.0
-bin/magento module:enable MageOS_AdminExperienceCore MageOS_AdminNavigation MageOS_AdminForms
+    mage-os/module-admin-navigation:1.0.0 mage-os/module-admin-forms:1.0.0 \
+    mage-os/module-admin-categories:1.0.0 mage-os/module-admin-grids:1.0.0
+bin/magento module:enable MageOS_AdminExperienceCore MageOS_AdminNavigation MageOS_AdminForms \
+    MageOS_AdminCategories MageOS_AdminGrids
 bin/magento setup:upgrade
 bin/magento cache:clean
 ```
+
+Verify that the lockfile includes the five modules above and the Admin Catalog library required by Categories. The library has no module enable step. Quick Look, Bulk Edit and Drafts stay outside the pilot.
 
 The local index uses absolute file URLs. Keep its directory in place for the trial. Never commit a trial application's local repository setting or lockfile to a deployment. For a different selection, use the package names in the [module list](../README.md). Draft recovery requires a separate install of `mage-os/module-admin-drafts`.
 

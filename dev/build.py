@@ -8,7 +8,7 @@ import subprocess
 from urllib.parse import urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from dependencies import CORE, FORMS, NAVIGATION, PACKAGES, REQUIRES, check_packages, install
+from dependencies import PACKAGES, PILOT, REQUIRES, check_packages, install
 
 ROOT = PACKAGES.parent
 LICENSES = ["COPYING.txt", "LICENSE.txt", "LICENSE_AFL.txt"]
@@ -53,7 +53,7 @@ def build(output, version, base_url):
     index.write_bytes(encode({"packages": packages}))
 
     local = {"type": "composer", "url": output.as_uri()}
-    for requested in [{CORE, NAVIGATION, FORMS}, set(REQUIRES)]:
+    for requested in [PILOT, set(REQUIRES)]:
         install(local, requested, version)
 
     if base_url:

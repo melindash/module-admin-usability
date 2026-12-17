@@ -2,9 +2,9 @@
 
 ## A pilot for everyday admin work
 
-**Implementation plan · 16 December 2026 · Revision 0.3**
+**Implementation plan · 17 December 2026 · Revision 0.4**
 
-**Start with navigation and forms.** The pilot tests how quickly admins can reach the right record, find a field and resolve validation errors.
+**Start with navigation, forms, categories and grids.** The pilot tests whether admins can find the right record, correct an error, switch categories and return to a grid without losing their place.
 
 ### The problem
 
@@ -14,14 +14,13 @@ The proposed workflow keeps the person in one tab. They search by name, check th
 
 ### The first deliverable
 
-Start with **Go to**, menu favorites, recently edited records, **Find a field**, favorite fields and validation navigation. Install Core, Navigation and Forms to try the pilot without enabling shortcut writes or storing recovery copies. Verify that form favorites still work when menu search is absent.
+Install Core, Navigation, Forms, Categories and Grids together. Categories brings in the Admin Catalog library. This first release proposal covers both the Find and Move workflows in the [benchmark plan](benchmark-plan.md). Quick Look, Bulk Edit and Drafts stay optional.
 
-| Proposed step | What to verify |
+| Proposed inclusion | What to verify |
 | --- | --- |
-| 1. Navigation and forms | Can people reach the right record and field with fewer detours? |
-| 2. Categories and grids | Can people move through a catalog without losing context? |
-| 3. Editing | Can people safely make and verify single and bulk changes? |
-| 4. Recovery | Is temporary storage acceptable under an explicit merchant policy? |
+| Initial pilot · Navigation, Forms, Categories and Grids with Core | Can people reach a field, switch categories safely and return to the correct row in a filtered grid? |
+| Optional · Quick Look and Bulk Edit | Can people safely make and verify single and bulk changes? |
+| Opt-in · Drafts | Is temporary storage acceptable under an explicit merchant policy? |
 
 **Available today.** The [current checkout](../../README.md) separates Core, Navigation, Forms, optional Drafts, Grids, Quick Look, Bulk Edit, Categories and the shared Admin Catalog library. Feature switches, distribution inclusion and performance targets remain proposals. No release or official sponsorship is assumed.
 
@@ -42,7 +41,7 @@ Ship accepted, tagged packages as first-party dependencies of Community Edition.
 ### Decisions to record during implementation
 
 1. Confirm the package names and release process. Target Community Edition and keep Minimal Edition unchanged.
-2. Who can sponsor the navigation and forms pilot, review accessibility and integrations, and maintain releases across supported versions?
+2. Who can sponsor the five-module pilot, review accessibility and integrations, and maintain releases across supported versions?
 3. Which pilot results would justify enabling a feature on a fresh install? Should existing stores have to opt in after an upgrade?
 4. What restrictions should apply to customer drafts, retention and Page Builder compatibility before recovery can ship?
 

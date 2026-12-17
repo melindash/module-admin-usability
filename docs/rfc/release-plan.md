@@ -2,13 +2,13 @@
 
 ## Start with a reviewable pilot
 
-Compare the pilot with the same Mage-OS build without the suite. Collect feedback through issues and pull requests as work progresses. The checks below apply to shipping each phase. The current Forms package already includes layout and undo. Drafts is available separately for testing and can stay out of the pilot.
+The initial Community Edition pilot combines phases 1 and 2 in one installation. Test Core, Navigation, Forms, Categories and Grids together with the Admin Catalog library against the same Mage-OS build without the suite. Keep the phase numbers for comparing earlier test results. Quick Look, Bulk Edit and Drafts remain separate decisions.
 
-| Phase | Candidate scope | Evidence needed before promotion |
+| Test phase | Candidate scope | Evidence needed before promotion |
 | --- | --- | --- |
-| 1 · Find | Pilot Core, Navigation and the field discovery and validation parts of Forms. Keep changes to recent edits and favorites independently controllable. | Run T1–T2. Verify access restrictions, keyboard shortcuts and focus, including with Navigation disabled. |
-| 2 · Move | Verify Categories with Core and the shared catalog library. Test the standalone Grids package with and without editing commands. | Run T3–T4. Verify tree moves, dirty forms, history, lazy loading, custom grids and native fallback. |
-| 3 · Edit | Test Bulk Edit independently of Quick Look and cell editing. Enable optional layout and undo capabilities within Forms. | Run T5–T6. Verify native actions, store and website scopes, indexing, stale previews, concurrency, exclusions and failures partway through a batch. |
+| 1 · Find | Pilot Core, Navigation and Forms, including layout and undo. | Run T1–T2. Verify access restrictions, keyboard shortcuts and focus, including with Navigation disabled. |
+| 2 · Move | Pilot Categories and Grids alongside the phase 1 tools. Verify native grid actions without editing shortcuts. | Run T3–T4. Verify tree moves, dirty forms, history, lazy loading, custom grids and native fallback. |
+| 3 · Edit | Test optional Bulk Edit independently of Quick Look and cell editing. | Run T5–T6. Verify native actions, store and website scopes, indexing, stale previews, concurrency, exclusions and failures partway through a batch. |
 | 4 · Recover | Add Drafts under explicit opt-in. Require a separate decision on customer name and email retention. | Run T7 and the fault cases. Require privacy and security sign-off, recovery documentation and a tested deletion procedure. |
 
 ### Suggested defaults after acceptance

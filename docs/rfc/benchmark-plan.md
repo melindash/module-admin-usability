@@ -7,7 +7,7 @@
 ### Compare two configurations
 
 - **A · Baseline.** A clean, supported Mage-OS Community Edition installation with the suite absent. Use the best native workflow available, including existing mass actions and browser shortcuts.
-- **B · Candidate.** The same release, data snapshot, roles, theme, browser, host and cache conditions with only the proposed phase and its dependencies enabled. Record the exact Git SHA, package versions, feature flags and patches for both.
+- **B · Candidate.** The same release, data snapshot, roles, theme, browser, host and cache conditions with the candidate packages enabled. For the first pilot, run T1–T4 with Core, Navigation, Forms, Categories, Grids and the Admin Catalog library installed together. Score T1 and T3 separately as the two primary tasks. Record the exact Git SHA, package versions, feature flags and patches for both.
 - **C · Disabled check.** Install the candidate and disable the feature. Compare with A for missing native actions, UI errors, unexpected requests, residual writes and load regressions.
 
 ### Proposed decision criteria
