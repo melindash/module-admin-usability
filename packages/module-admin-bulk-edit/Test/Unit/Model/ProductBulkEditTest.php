@@ -18,6 +18,7 @@ use Magento\Framework\Exception\LocalizedException;
 use Magento\Store\Model\StoreManagerInterface;
 use MageOS\AdminBulkEdit\Model\ProductBulkEdit;
 use MageOS\AdminCatalog\Model\ProductEditContext;
+use MageOS\AdminCatalog\Model\ProductEditTransaction;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,6 +40,9 @@ class ProductBulkEditTest extends TestCase
     /** @var string */
     private string $currency = 'EUR';
 
+    /** @var \Closure|null */
+    private ?\Closure $onLock = null;
+
     protected function setUp(): void
     {
         $this->action = $this->createMock(Action::class);
@@ -58,10 +62,18 @@ class ProductBulkEditTest extends TestCase
             'price' => ['id' => 'global:' . $this->currency, 'scope' => $this->currency, 'decimal' => ','],
             'status' => ['id' => 'website:1', 'scope' => 'Main Website']
         ]);
+        $transaction = $this->createStub(ProductEditTransaction::class);
+        $transaction->method('run')->willReturnCallback(function ($ids, $fields, $save): void {
+            if ($this->onLock) {
+                ($this->onLock)($ids, $fields);
+            }
+            $save();
+        });
         $this->editor = new ProductBulkEdit(
             $factory,
             $this->createStub(StoreManagerInterface::class),
             $context,
+            $transaction,
             $session,
             $this->action,
             $this->indexer,
@@ -102,6 +114,21 @@ class ProductBulkEditTest extends TestCase
         self::assertSame(['updated' => 1], $this->editor->apply($preview['token'], [2]));
         $this->expectException(LocalizedException::class);
         $this->editor->apply($preview['token'], [2]);
+    }
+
+    public function testOverlappingChangeAfterPreviewRejectsAllCheckedRows(): void
+    {
+        $this->items = [1 => $this->item('4'), 2 => $this->item('4')];
+        $draft = $this->editor->preview([1, 2], 0, 'visibility', '2');
+        $this->onLock = function ($ids, $fields): void {
+            self::assertSame([1, 2], $ids);
+            self::assertSame(['visibility'], $fields);
+            $this->items[2] = $this->item('3');
+        };
+        $this->action->expects(self::never())->method('updateAttributes');
+        $this->indexer->expects(self::never())->method('reindexList');
+        $this->expectException(LocalizedException::class);
+        $this->editor->apply($draft['token'], [1, 2]);
     }
 
     public function testStatusUsesNumericConstantsAndOneUpdate(): void

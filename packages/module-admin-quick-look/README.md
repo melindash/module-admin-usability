@@ -12,6 +12,8 @@ In the product grid, focus an editable cell and use the arrow keys to move. Pres
 
 Quick Look adds cell editing to standard product columns. When an extension supplies a custom column or cell template, its renderer stays in place. Use the eye button to open the row preview and edit supported fields there.
 
+If another editor changes the same product field while you save, Quick Look keeps your proposed changes open and asks you to refresh. Copy any text you want to keep before refreshing.
+
 ## Install Quick Look independently
 
 Copy the four directories from the same checkout. The catalog library provides PHP classes and has no enable step.

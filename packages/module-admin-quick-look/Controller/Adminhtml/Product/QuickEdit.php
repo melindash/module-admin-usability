@@ -21,6 +21,7 @@ use Magento\Framework\Controller\Result\JsonFactory;
 use Magento\Framework\Exception\LocalizedException;
 use MageOS\AdminQuickLook\Model\ProductCategories;
 use MageOS\AdminCatalog\Model\ProductEditContext;
+use MageOS\AdminCatalog\Model\ProductEditTransaction;
 use MageOS\AdminExperienceCore\Model\EditorSaves;
 use Psr\Log\LoggerInterface;
 
@@ -37,6 +38,7 @@ class QuickEdit extends Action implements HttpPostActionInterface
      * @param ProductAction $productAction
      * @param JsonFactory $jsonFactory
      * @param ProductEditContext $editContext
+     * @param ProductEditTransaction $transaction
      * @param Processor $priceIndexer
      * @param ProductCategories $categories
      * @param LoggerInterface $logger
@@ -48,6 +50,7 @@ class QuickEdit extends Action implements HttpPostActionInterface
         private readonly ProductAction $productAction,
         private readonly JsonFactory $jsonFactory,
         private readonly ProductEditContext $editContext,
+        private readonly ProductEditTransaction $transaction,
         private readonly Processor $priceIndexer,
         private readonly ProductCategories $categories,
         private readonly LoggerInterface $logger,
@@ -79,35 +82,11 @@ class QuickEdit extends Action implements HttpPostActionInterface
                 throw new LocalizedException(__('Choose a valid product and editable fields.'));
             }
 
-            /** @var Product $product */
-            $product = $this->products->getById($id, true, $store);
-            if ($product->isReadonly() || ($store && !in_array($store, $product->getStoreIds()))) {
-                throw new LocalizedException(__('This product cannot be edited in the selected store view.'));
-            }
-
-            $hasCategories = array_key_exists('category_ids', $changes);
-            $categoryDraft = $changes['category_ids'] ?? null;
-            unset($changes['category_ids']);
-            $this->validateChanges($product, $changes, $original, (array)$request->getParam('scopes'), $store);
-            if (isset($changes['status'])) {
-                $changes['status'] = $this->validateStatus($product, $changes['status']);
-            }
-            $saveAttributes = function () use ($id, $changes, $store): void {
-                if ($changes) {
-                    $this->productAction->updateAttributes([$id], $changes, $store);
-                }
-            };
-            if ($hasCategories) {
-                $this->categories->save(
-                    $product,
-                    $store,
-                    $categoryDraft,
-                    $original['category_ids'] ?? null,
-                    $saveAttributes
-                );
-            } else {
-                $saveAttributes();
-            }
+            $scopes = (array)$request->getParam('scopes');
+            $fields = array_diff(array_keys($changes), ['category_ids']);
+            $this->transaction->run([$id], $fields, function () use ($id, $store, $changes, $original, $scopes): void {
+                $this->saveProduct($id, $store, $changes, $original, $scopes);
+            });
             $this->saves->notify('catalog_product', $id, $store);
             if (isset($changes['price']) || isset($changes['status'])) {
                 try {
@@ -123,6 +102,49 @@ class QuickEdit extends Action implements HttpPostActionInterface
         } catch (\Exception $e) {
             $this->logger->critical($e);
             return $result->setData(['error' => true, 'messages' => [__('Could not save the product.')]]);
+        }
+    }
+
+    /**
+     * Reload under the attribute locks even when the repository has a cached product.
+     *
+     * @param int $id
+     * @param int $store
+     * @param array $changes
+     * @param array $original
+     * @param array $scopes
+     * @throws LocalizedException
+     */
+    private function saveProduct(int $id, int $store, array $changes, array $original, array $scopes): void
+    {
+        /** @var Product $product */
+        $product = $this->products->getById($id, true, $store, true);
+        if ($product->isReadonly() || ($store && !in_array($store, $product->getStoreIds()))) {
+            throw new LocalizedException(__('This product cannot be edited in the selected store view.'));
+        }
+
+        $hasCategories = array_key_exists('category_ids', $changes);
+        $categoryDraft = $changes['category_ids'] ?? null;
+        unset($changes['category_ids']);
+        $this->validateChanges($product, $changes, $original, $scopes, $store);
+        if (isset($changes['status'])) {
+            $changes['status'] = $this->validateStatus($product, $changes['status']);
+        }
+        $saveAttributes = function () use ($id, $changes, $store): void {
+            if ($changes) {
+                $this->productAction->updateAttributes([$id], $changes, $store);
+            }
+        };
+        if ($hasCategories) {
+            $this->categories->save(
+                $product,
+                $store,
+                $categoryDraft,
+                $original['category_ids'] ?? null,
+                $saveAttributes
+            );
+        } else {
+            $saveAttributes();
         }
     }
 

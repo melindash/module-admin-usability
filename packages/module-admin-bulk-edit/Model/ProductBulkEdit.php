@@ -17,6 +17,7 @@ use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Store\Model\StoreManagerInterface;
 use MageOS\AdminCatalog\Model\ProductEditContext;
+use MageOS\AdminCatalog\Model\ProductEditTransaction;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -31,6 +32,7 @@ class ProductBulkEdit
      * @param CollectionFactory $collections
      * @param StoreManagerInterface $stores
      * @param ProductEditContext $context
+     * @param ProductEditTransaction $transaction
      * @param Session $session
      * @param Action $action
      * @param Processor $indexer
@@ -40,6 +42,7 @@ class ProductBulkEdit
         private readonly CollectionFactory $collections,
         private readonly StoreManagerInterface $stores,
         private readonly ProductEditContext $context,
+        private readonly ProductEditTransaction $transaction,
         private readonly Session $session,
         private readonly Action $action,
         private readonly Processor $indexer,
@@ -118,13 +121,18 @@ class ProductBulkEdit
         if ($scope !== $draft['scope']) {
             throw new LocalizedException(__('The edit scope has changed. Preview your changes again.'));
         }
-        $current = $this->rows($ids, $store, $field, $value, $scope);
-        foreach ($ids as $id) {
-            if ($this->fingerprint($current[$id]) !== $draft['rows'][$id]) {
-                throw new LocalizedException(__('Product #%1 changed. Nothing was saved. Review a new preview.', $id));
+        $this->transaction->run($ids, [$field], function () use ($ids, $store, $field, $value, $scope, $draft): void {
+            $current = $this->rows($ids, $store, $field, $value, $scope);
+            foreach ($ids as $id) {
+                if ($this->fingerprint($current[$id]) !== $draft['rows'][$id]) {
+                    throw new LocalizedException(
+                        __('Product #%1 changed. Nothing was saved. Review a new preview.', $id)
+                    );
+                }
             }
-        }
-        $this->action->updateAttributes($ids, [$field => $field === 'price' ? $value : (int)$value], $store);
+            $attributes = [$field => $field === 'price' ? $value : (int)$value];
+            $this->action->updateAttributes($ids, $attributes, $store);
+        });
         $result = ['updated' => count($ids)];
         if ($field === 'price' || $field === 'status') {
             try {

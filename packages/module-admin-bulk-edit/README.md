@@ -6,6 +6,8 @@ The server resolves active filters and exclusions, checks permissions and rechec
 
 The preview actions appear on the standard product mass-action menu. A replacement menu keeps its own actions. If the preview commands are missing, check both the admin role and the grid’s mass-action component.
 
+If a checked product changes while the update is waiting to save, Bulk Edit stops the entire batch. Create a fresh preview and review the changed values before applying again.
+
 ## Install independently
 
 Copy these directories from one revision. Admin Catalog is a PHP library with no enable step.

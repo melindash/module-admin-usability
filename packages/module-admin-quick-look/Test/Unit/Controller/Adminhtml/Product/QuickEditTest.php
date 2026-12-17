@@ -12,6 +12,7 @@ use Magento\Catalog\Api\ProductRepositoryInterface;
 use MageOS\AdminQuickLook\Controller\Adminhtml\Product\QuickEdit;
 use MageOS\AdminQuickLook\Model\ProductCategories;
 use MageOS\AdminCatalog\Model\ProductEditContext;
+use MageOS\AdminCatalog\Model\ProductEditTransaction;
 use MageOS\AdminExperienceCore\Model\EditorSaves;
 use Magento\Catalog\Model\Indexer\Product\Price\Processor;
 use Magento\Catalog\Model\Product;
@@ -53,9 +54,14 @@ class QuickEditTest extends TestCase
         $product->method('getData')->willReturnCallback(static fn ($key) => [
             'name' => 'Hat', 'visibility' => 4, 'price' => '49.000000', 'status' => 2
         ][$key]);
+        $lockedForSave = false;
         $repository = $this->createMock(ProductRepositoryInterface::class);
         $repository->expects($allowed ? self::once() : self::atMost(1))->method('getById')
-            ->with(8, true, (int)$params['store'])->willReturn($product);
+            ->with(8, true, (int)$params['store'], true)
+            ->willReturnCallback(static function () use (&$lockedForSave, $product) {
+                self::assertTrue($lockedForSave);
+                return $product;
+            });
         $action = $this->createMock(Action::class);
         $changes = $params['items'][8];
         $draft = $changes['category_ids'] ?? null;
@@ -100,12 +106,23 @@ class QuickEditTest extends TestCase
         $saves = $this->createMock(EditorSaves::class);
         $saves->expects($allowed ? self::once() : self::never())->method('notify')
             ->with('catalog_product', 8, (int)$params['store']);
+        $transaction = $this->createStub(ProductEditTransaction::class);
+        $transaction->method('run')->willReturnCallback(
+            static function ($ids, $fields, $save) use ($changes, &$lockedForSave): void {
+                self::assertSame([8], $ids);
+                self::assertSame(array_keys($changes), array_values($fields));
+                $lockedForSave = true;
+                $save();
+                $lockedForSave = false;
+            }
+        );
         $controller = new QuickEdit(
             $context,
             $repository,
             $action,
             $factory,
             $editContext,
+            $transaction,
             $indexer,
             $categories,
             $logger,
