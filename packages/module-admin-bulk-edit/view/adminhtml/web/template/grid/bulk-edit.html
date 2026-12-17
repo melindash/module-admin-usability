@@ -41,12 +41,10 @@
             </label>
             <strong class="bulk-category-change" data-bind="visible: change,
                     text: change() === 'add' ? $root.$t('Add') : $root.$t('Remove')"></strong>
-            <button type="button" class="action-tertiary" data-bind="visible: mixed, click: remove,
-                    disable: $root.busy, i18n: 'Remove from all',
-                    attr: {'aria-label': $root.$t('Remove all selected products from %1').replace('%1', name)}"></button>
-            <button type="button" class="action-tertiary bulk-category-undo" data-bind="visible: change, click: undo,
-                    disable: $root.busy, i18n: 'Undo',
-                    attr: {'aria-label': $root.$t('Undo change to %1').replace('%1', name)}"></button>
+            <button type="button" class="action-tertiary" data-bind="visible: mixed() || change(),
+                    click: toggleChange, disable: $root.busy, text: actionLabel,
+                    css: {'bulk-category-undo': change()},
+                    attr: {'aria-label': actionLabel() + ' · ' + name}"></button>
         </li>
     </ul>
     <div role="status" class="bulk-category-total" data-bind="visible: changes().add.length || changes().remove.length,

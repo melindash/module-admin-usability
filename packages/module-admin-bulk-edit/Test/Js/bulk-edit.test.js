@@ -183,6 +183,27 @@ define([
             expect($.ajax.calls.mostRecent().args[0].data.changes).toEqual({add: [], remove: [8]});
         });
 
+        it('keeps focus and the visible label on the mixed row action in both directions', function () {
+            var checks = categories(),
+                action = dialog.querySelector('li button');
+
+            action.focus();
+            expect(action.getAttribute('aria-label')).toBe('Remove from all · Boots');
+            action.click();
+            expect(document.activeElement).toBe(action);
+            expect(action.textContent).toBe('Undo');
+            expect(action.getAttribute('aria-label')).toBe('Undo · Boots');
+            action.click();
+            expect(document.activeElement).toBe(action);
+            expect(action.textContent).toBe('Remove from all');
+            expect(checks[0].indeterminate).toBeTrue();
+            checks[1].click();
+            action = dialog.querySelector('li:nth-child(2) button');
+            action.focus();
+            action.click();
+            expect(document.activeElement).toBe(checks[1]);
+        });
+
         it('reviews individual category differences and sends only the checked products on Apply', function () {
             var checks = categories(), rows;
 

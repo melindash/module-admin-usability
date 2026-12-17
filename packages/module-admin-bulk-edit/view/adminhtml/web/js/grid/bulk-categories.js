@@ -38,11 +38,18 @@ define([
                     change(checked ? (count === total ? '' : 'add') : (count ? 'remove' : ''));
                 }
             }),
-            remove: function () {
-                change('remove');
-            },
-            undo: function () {
-                change('');
+            actionLabel: ko.pureComputed(function () {
+                return change() ? $t('Undo') : $t('Remove from all');
+            }),
+            toggleChange: function (item, event) {
+                var row = event.currentTarget.closest('li'),
+                    search = row.closest('.bulk-categories').querySelector('.bulk-category-search');
+
+                change(change() ? '' : 'remove');
+                // A mixed row keeps the same button. Other rows lose it, or disappear on Undo.
+                if (!mixed) {
+                    (row.isConnected ? row.querySelector('input') : search).focus();
+                }
             }
         };
     }

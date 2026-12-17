@@ -33,4 +33,4 @@ Refresh generated code and admin static content for your deployment. Reload open
 
 ## Verify and disable
 
-Test both previews with Quick Look and the category switcher absent. Check a selection with exclusions and verify that a changed value blocks stale updates. Run `bin/magento module:disable MageOS_AdminBulkEdit` and refresh caches and assets. The two extra actions disappear. Native mass actions and any separately installed Quick Look tools remain available.
+Test both previews with Quick Look and the category switcher absent. On a partially assigned category, use **Remove from all** and **Undo**. Verify that focus stays on the same row. Check a selection with exclusions and verify that a changed value blocks stale updates. Run `bin/magento module:disable MageOS_AdminBulkEdit` and refresh caches and assets. The two extra actions disappear. Native mass actions and any separately installed Quick Look tools remain available.
