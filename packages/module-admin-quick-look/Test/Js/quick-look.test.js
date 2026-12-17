@@ -6,11 +6,40 @@ define([
     'jquery',
     'MageOS_AdminQuickLook/js/grid/quick-look',
     'MageOS_AdminQuickLook/js/grid/columns/quick-look',
-    'MageOS_AdminQuickLook/js/grid/columns/escaped-text'
-], function ($, openPanel, QuickLook, EscapedText) {
+    'Magento_Ui/js/grid/columns/column'
+], function ($, openPanel, QuickLook, Column) {
     'use strict';
 
     describe('Product cell edit shortcuts', function () {
+        it('enhances native cells and leaves extension templates and components alone', function () {
+            var standard = new Column({
+                    index: 'name',
+                    name: 'test.name',
+                    component: 'Magento_Ui/js/grid/columns/column',
+                    bodyTmpl: 'Magento_Catalog/grid/cells/preserved'
+                }),
+                custom = new Column({
+                    index: 'name',
+                    name: 'test.custom',
+                    component: standard.component,
+                    bodyTmpl: 'Vendor_Module/grid/cells/hint'
+                }),
+                row = {name: '&lt;strong&gt;Sale&lt;/strong&gt;'};
+
+            QuickLook.prototype.enableCell(standard);
+            QuickLook.prototype.enableCell(custom);
+            expect(standard.getBody()).toBe('MageOS_AdminQuickLook/grid/cells/quick-edit');
+            expect(standard.fieldClass['grid-editable-cell']).toBeTrue();
+            expect(custom.getBody()).toBe('Vendor_Module/grid/cells/hint');
+            expect(custom.fieldClass['grid-editable-cell']).toBeUndefined();
+            expect(custom.getLabelUnsanitizedHtml(row)).toBe(row.name);
+            expect(QuickLook.prototype.cellLabel(custom, row)).toBe('<strong>Sale</strong>');
+            custom.component = 'Vendor_Module/js/name';
+            custom.bodyTmpl = 'Magento_Catalog/grid/cells/preserved';
+            QuickLook.prototype.enableCell(custom);
+            expect(custom.getBody()).toBe('Magento_Catalog/grid/cells/preserved');
+        });
+
         it('distinguishes normal, continuous and replacement edits and respects composition', function () {
             var column = {index: 'name'},
                 row = {},
@@ -281,7 +310,7 @@ define([
         });
 
         it('uses plain text for the draft and conflict check when the listing escapes product names', function () {
-            var name = new EscapedText({index: 'name', name: 'test.name', label: 'Name'});
+            var name = new Column({index: 'name', name: 'test.name', label: 'Name'});
 
             listing.rows[0].name = 'Kids&#039; &quot;Trail&quot; &amp; Camp';
             openCell(name);

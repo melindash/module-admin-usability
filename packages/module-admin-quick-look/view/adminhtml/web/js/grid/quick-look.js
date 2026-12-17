@@ -7,11 +7,12 @@ define([
     'ko',
     'mage/translate',
     'uiRegistry',
+    './columns/escaped-text',
     'MageOS_AdminGrids/js/grid/cell-navigation',
     'MageOS_AdminQuickLook/js/grid/product-categories',
     'text!MageOS_AdminQuickLook/template/grid/quick-look.html',
     'text!MageOS_AdminQuickLook/template/grid/quick-edit.html'
-], function ($, ko, $t, registry, navigation, productCategories, template, cellTemplate) {
+], function ($, ko, $t, registry, plainText, navigation, productCategories, template, cellTemplate) {
     'use strict';
 
     /** Use visible column labels, never the unfiltered data source or a cell's active markup. */
@@ -40,11 +41,17 @@ define([
         if ((type === 'price' || column.index === 'status') && !context) {
             return null;
         }
+        if (type === 'text' && column.index === 'name') {
+            initial = plainText(initial);
+        }
         if (type === 'price') {
             initial = context.value;
         }
 
         if (type === 'select') {
+            if (typeof column.flatOptions !== 'function') {
+                return null;
+            }
             options = column.flatOptions(column.options).map(function (option) {
                 return {label: option.label, value: String(option.value)};
             });
@@ -89,6 +96,9 @@ define([
             }
             if (key === actions.titleField) {
                 title = displayValue(column, row);
+                if (actions.ns === 'product_listing') {
+                    title = plainText(title);
+                }
             }
             if (editable && action.index === 'edit' && type && row[key] != null) {
                 field = editField(column, row, type);

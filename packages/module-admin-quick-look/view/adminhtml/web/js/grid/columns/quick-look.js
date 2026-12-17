@@ -6,15 +6,52 @@ define([
     'MageOS_AdminGrids/js/grid/columns/actions',
     'mage/translate',
     'uiRegistry',
+    './escaped-text',
     'MageOS_AdminGrids/js/grid/cell-navigation',
     'MageOS_AdminQuickLook/js/grid/quick-look'
-], function (Actions, $t, registry, navigation, openPanel) {
+], function (Actions, $t, registry, plainText, navigation, openPanel) {
     'use strict';
 
     return Actions.extend({
         defaults: {
             extraActionsTmpl: 'MageOS_AdminQuickLook/grid/cells/quick-look',
             quickEditFields: {}
+        },
+
+        initialize: function () {
+            this._super();
+
+            // Apply the enhancement only when this actions component actually owns the grid.
+            if (this.ns === 'product_listing' && this.quickSaveUrl) {
+                Object.keys(this.quickEditFields).forEach(function (key) {
+                    registry.get(this.parentName + '.' + key, this.enableCell.bind(this));
+                }, this);
+            }
+
+            return this;
+        },
+
+        enableCell: function (column) {
+            var select = ['status', 'visibility'].includes(column.index),
+                component = 'Magento_Ui/js/grid/columns/' + (select ? 'select' : 'column'),
+                template = column.index === 'name' ? 'Magento_Catalog/grid/cells/preserved' : 'ui/grid/cells/text';
+
+            if (column.component === component && column.getBody() === template) {
+                column.bodyTmpl = 'MageOS_AdminQuickLook/grid/cells/quick-edit';
+                column.fieldClass['grid-editable-cell'] = true;
+            }
+        },
+
+        recordTitle: function (row) {
+            var title = this._super(row);
+
+            return this.ns === 'product_listing' ? plainText(title) : title;
+        },
+
+        cellLabel: function (column, row) {
+            var value = column.getLabel(row);
+
+            return column.index === 'name' ? plainText(value) : value;
         },
 
         isInlineEditing: function () {
