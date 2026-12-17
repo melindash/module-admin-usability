@@ -11,7 +11,32 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_RANDOM_ROOT_PASSWORD: 'yes'
+          MARIADB_DATABASE: admin_experience_integration
+          MARIADB_USER: integration
+          MARIADB_PASSWORD: integration
+        ports:
+          - '127.0.0.1:3306:3306'
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+      opensearch:
+        image: opensearchproject/opensearch:2.19.3
+        env:
+          discovery.type: single-node
+          DISABLE_INSTALL_DEMO_CONFIG: 'true'
+          DISABLE_SECURITY_PLUGIN: 'true'
+          OPENSEARCH_JAVA_OPTS: '-Xms512m -Xmx512m'
+        ports:
+          - '127.0.0.1:9200:9200'
+        options: >-
+          --health-cmd "curl -fsS http://localhost:9200/"
+          --health-interval 5s --health-timeout 5s --health-retries 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,3 +77,20 @@ jobs:
             mage-os/module-admin-categories:1.0.0 mage-os/module-admin-grids:1.0.0
           php bin/magento module:enable --all
           php -d memory_limit=2G bin/magento setup:di:compile
+      - name: Run integration tests on the pilot
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y mariadb-client
+          cp dev/Test/Integration/ci-config.php platform/dev/tests/integration/etc/install-config-mysql.php
+          MAGENTO_ROOT=platform bash dev/integration.sh pilot
+      - name: Install and compile the remaining optional modules
+        working-directory: platform
+        env:
+          COMPOSER_DISABLE_NETWORK: '1'
+        run: |
+          composer require --no-plugins --no-scripts --no-audit --no-interaction \
+            mage-os/module-admin-quick-look:1.0.0 mage-os/module-admin-bulk-edit:1.0.0 mage-os/module-admin-drafts:1.0.0
+          php bin/magento module:enable --all
+          php -d memory_limit=2G bin/magento setup:di:compile
+      - name: Run integration tests on the full suite
+        run: MAGENTO_ROOT=platform bash dev/integration.sh full
