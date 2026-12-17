@@ -193,6 +193,22 @@ define([
             expect(source.reload).not.toHaveBeenCalled();
         });
 
+        it('handles Escape in an empty category search without a native cancel event', function () {
+            var input, escape = new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true});
+
+            enableCategories();
+            open();
+            dialog.querySelector('.category-picker-toggle').click();
+            request.resolve({revision: 'initial', items: []});
+            input = dialog.querySelector('.category-picker-search');
+            input.focus();
+            input.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, isComposing: true}));
+            expect(dialog.open).toBeTrue();
+            input.dispatchEvent(escape);
+            expect(escape.defaultPrevented).toBeTrue();
+            expect(dialog.open).toBeFalse();
+        });
+
         it('keeps search additions when Escape returns to assigned categories', function () {
             var search, checkbox, lookup = $.Deferred();
 
@@ -223,6 +239,21 @@ define([
             } finally {
                 jasmine.clock().uninstall();
             }
+        });
+
+        it('keeps unsaved edits when closing from category search is canceled', function () {
+            var input;
+
+            enableCategories();
+            open();
+            changeInput('Updated boots');
+            dialog.querySelector('.category-picker-toggle').click();
+            request.resolve({revision: 'initial', items: []});
+            input = dialog.querySelector('.category-picker-search');
+            spyOn(window, 'confirm').and.returnValue(false);
+            input.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}));
+            expect(window.confirm).toHaveBeenCalled();
+            expect(dialog.open).toBeTrue();
         });
 
         it('aborts an outstanding category request on switching products', function () {

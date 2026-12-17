@@ -509,6 +509,13 @@ define([
 
                 return;
             }
+            // WebKit consumes Escape in search fields without sending the dialog a cancel event.
+            if (event.key === 'Escape' && event.target.matches('.category-picker-search')) {
+                event.preventDefault();
+                close();
+
+                return;
+            }
             if (column && continuous() && event.target.matches('.grid-cell-value') &&
                 !event.ctrlKey && !event.metaKey && !event.altKey && ['Enter', 'Tab'].includes(event.key)) {
                 step(event);

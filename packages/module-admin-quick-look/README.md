@@ -10,6 +10,8 @@ Use the eye button to preview a record without leaving its grid. **Save and Next
 
 In the product grid, focus an editable cell and use the arrow keys to move. Press Enter or F2 to edit, Shift+Enter to keep editing, or Escape to cancel. Check the scope beside the field before saving. Category assignments apply across store views. The category picker requires category access and loads assignments on demand.
 
+In the category picker, press **Escape** to clear the current search and review pending assignments. With the search box empty, **Escape** closes Quick Look. If there are unsaved edits, you can cancel the discard prompt and keep working.
+
 Quick Look adds cell editing to standard product columns. When an extension supplies a custom column or cell template, its renderer stays in place. Use the eye button to open the row preview and edit supported fields there.
 
 If another editor changes the same product field while you save, Quick Look keeps your proposed changes open and asks you to refresh. Copy any text you want to keep before refreshing.
