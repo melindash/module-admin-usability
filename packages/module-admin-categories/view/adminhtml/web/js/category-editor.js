@@ -38,6 +38,8 @@ define([
         lifecycle.disposeWithin(actions, true);
         form.destroyAdapter();
         ko.cleanNode(editor);
+        // The shared spinner module caches the original nodes for the document lifetime.
+        $(editor).find('[data-role="spinner"]').remove();
         form.destroy();
         registry.get(providerName).destroy();
 
@@ -104,6 +106,18 @@ define([
             }
             if (!editor || !actions || !form) {
                 window.location.assign(url);
+
+                return;
+            }
+
+            // An opened Page Builder stage owns document-wide listeners without a
+            // teardown API. Let a document navigation release those subscriptions.
+            if (form.source && form.source.get && (form.source.get('pageBuilderInstances') || []).length) {
+                if (target === undefined) {
+                    window.location.assign(url);
+                } else {
+                    window.location.replace(url);
+                }
 
                 return;
             }

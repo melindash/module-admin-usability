@@ -9,6 +9,7 @@ namespace MageOS\AdminCategories\Test\Unit\Plugin;
 
 use MageOS\AdminCategories\Plugin\CategoryEditor;
 use MageOS\AdminCategories\Plugin\LazyProducts;
+use MageOS\AdminCategories\Plugin\ListenerScope;
 use MageOS\AdminCategories\Plugin\StoreRoot;
 use MageOS\AdminCategories\Plugin\TreePath;
 use MageOS\AdminCategories\ViewModel\RecentCategories;
@@ -25,6 +26,7 @@ use Magento\Framework\Controller\Result\Json;
 use Magento\Framework\Controller\Result\JsonFactory;
 use Magento\Framework\Data\Tree\Node;
 use Magento\Framework\View\Element\Template;
+use Magento\Framework\View\Helper\SecureHtmlRenderer;
 use Magento\Framework\View\Layout;
 use Magento\Framework\View\Result\Page;
 use Magento\Store\Model\Store;
@@ -33,6 +35,25 @@ use PHPUnit\Framework\TestCase;
 
 class CategoryTest extends TestCase
 {
+    public function testGeneratedListenerReferencesStayLocalToTheCategoryDocument(): void
+    {
+        $request = $this->createStub(Http::class);
+        $request->method('getFullActionName')->willReturn('catalog_category_edit', 'catalog_product_edit');
+        $plugin = new ListenerScope($request);
+        $renderer = $this->createStub(SecureHtmlRenderer::class);
+        $attributes = ['type' => 'text/javascript'];
+        $script = 'function eventListenerAb1 () { save(); }'
+            . ' var listenedElementAb1Array = document.querySelectorAll("#save");';
+
+        self::assertSame(
+            ['script', $attributes, "(function () {\n" . $script . "\n})();", false],
+            $plugin->beforeRenderTag($renderer, 'script', $attributes, $script, false)
+        );
+        self::assertNull($plugin->beforeRenderTag($renderer, 'script', $attributes, $script, false));
+        self::assertNull($plugin->beforeRenderTag($renderer, 'script', [], 'window.startEditor();'));
+        self::assertNull($plugin->beforeRenderTag($renderer, 'style', [], $script));
+    }
+
     public function testSaveUsesTheSelectedStoreRootWithoutLoadingTheTree(): void
     {
         $category = $this->createStub(Category::class);

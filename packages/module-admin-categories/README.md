@@ -2,6 +2,8 @@
 
 Find a category by name or ID, check its parent path and switch editors in the same tab. The tree, search results and recent links all use the selected store view. Browser Back and Forward follow category changes. The editor asks before discarding unsaved changes. Opening **Products in Category** loads the assignment grid on demand.
 
+The Page Builder preview loads when you open its section. Once a Page Builder stage has started, the next switch uses a full page load in the same tab so the browser can release the stage and its document-wide listeners. The unsaved changes check still runs first.
+
 ## Install independently
 
 Copy these directories from one revision. Admin Catalog is a PHP library with no enable step. Categories works without Grids, Forms, Drafts or either product editing module.
