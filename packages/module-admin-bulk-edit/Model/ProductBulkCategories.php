@@ -14,6 +14,7 @@ use Magento\Catalog\Model\ResourceModel\Category as CategoryResource;
 use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory;
 use Magento\Framework\Exception\LocalizedException;
 use MageOS\AdminCatalog\Model\Category\AssignmentChanges;
+use MageOS\AdminCatalog\Model\Category\AssignmentPositions;
 use MageOS\AdminCatalog\Model\Category\NavigationSearch;
 
 /**
@@ -31,6 +32,7 @@ class ProductBulkCategories
      * @param Session $session
      * @param CategoryRepositoryInterface $repository
      * @param CategoryResource $resource
+     * @param AssignmentPositions $positions
      */
     public function __construct(
         private readonly CollectionFactory $collections,
@@ -38,7 +40,8 @@ class ProductBulkCategories
         private readonly AssignmentChanges $categories,
         private readonly Session $session,
         private readonly CategoryRepositoryInterface $repository,
-        private readonly CategoryResource $resource
+        private readonly CategoryResource $resource,
+        private readonly AssignmentPositions $positions
     ) {
     }
 
@@ -83,7 +86,7 @@ class ProductBulkCategories
         $labels = $this->labels($add, $remove, $store);
         $rows = [];
         $eligible = [];
-        foreach ($this->products($ids, $store) as $id => $product) {
+        foreach ($this->products($ids, $store, $remove) as $id => $product) {
             $insert = array_diff($add, $product['links']);
             $delete = array_intersect($remove, $product['links']);
             $reason = $product['locked'] ? (string)__('Locked') : '';
@@ -142,7 +145,7 @@ class ProductBulkCategories
                 throw new LocalizedException(__('A category changed. Review a new preview.'));
             }
             $updates = [];
-            foreach ($this->products($ids, $store) as $id => $product) {
+            foreach ($this->products($ids, $store, $draft['remove'], true) as $id => $product) {
                 if ($this->hash($product) !== $draft['rows'][$id]) {
                     throw new LocalizedException(
                         __('Product #%1 changed. Nothing was saved. Review a new preview.', $id)
@@ -193,10 +196,12 @@ class ProductBulkCategories
      *
      * @param int[] $ids
      * @param int $store
+     * @param int[] $remove
+     * @param bool $lock
      * @return array
      * @throws LocalizedException
      */
-    private function products(array $ids, int $store): array
+    private function products(array $ids, int $store, array $remove = [], bool $lock = false): array
     {
         $collection = $this->collections->create();
         $collection->setStoreId($store);
@@ -204,20 +209,21 @@ class ProductBulkCategories
         $collection->addIdFilter($ids);
         $collection->addAttributeToSelect('name');
         $products = $collection->getItems();
-        $collection->addCategoryIds();
+        $positions = $this->positions->forProducts($ids, $lock);
+        $removals = array_flip($remove);
         $rows = [];
         foreach ($ids as $id) {
             if (!isset($products[$id])) {
                 throw new LocalizedException(__('Product #%1 is unavailable in this scope. Refresh the grid.', $id));
             }
             $product = $products[$id];
-            $links = array_map('intval', $product->getCategoryIds());
-            sort($links, SORT_NUMERIC);
             $rows[$id] = [
                 'sku' => (string)$product->getSku(),
                 'name' => (string)$product->getName(),
                 'locked' => $product->isReadonly() || $product->isLockedAttribute('category_ids'),
-                'links' => $links
+                'links' => array_keys($positions[$id]),
+                // Only a removal would discard a concurrent change to a position.
+                'positions' => array_intersect_key($positions[$id], $removals)
             ];
         }
         return $rows;

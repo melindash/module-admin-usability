@@ -14,6 +14,7 @@ use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\DB\Adapter\AdapterInterface;
 use Magento\Framework\Exception\LocalizedException;
 use MageOS\AdminCatalog\Model\Category\AssignmentChanges;
+use MageOS\AdminCatalog\Model\Category\AssignmentPositions;
 use MageOS\AdminCatalog\Model\Category\NavigationSearch;
 use MageOS\AdminQuickLook\Model\ProductCategories;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -23,6 +24,9 @@ class ProductCategoriesTest extends TestCase
 {
     /** @var int[] */
     private array $ids = [8, 4, 26];
+
+    /** @var int */
+    private int $position = 10;
 
     /** @var Product */
     private Product $product;
@@ -39,7 +43,7 @@ class ProductCategoriesTest extends TestCase
     protected function setUp(): void
     {
         $this->product = $this->createStub(Product::class);
-        $this->product->method('getCategoryIds')->willReturnCallback(fn () => $this->ids);
+        $this->product->method('getId')->willReturn(7);
         $this->product->method('getSku')->willReturn('ITEM-1');
         $this->product->method('getStoreIds')->willReturn([2]);
         $this->links = $this->createMock(CategoryLinkManagementInterface::class);
@@ -53,7 +57,18 @@ class ProductCategoriesTest extends TestCase
             self::assertSame(2, $store);
             return array_map(static fn ($id) => ['id' => $id], array_intersect($ids, [4, 5, 8]));
         });
-        $this->editor = new ProductCategories($auth, $search, $this->links, $resources, new AssignmentChanges());
+        $positions = $this->createStub(AssignmentPositions::class);
+        $positions->method('forProducts')->willReturnCallback(
+            fn () => [7 => array_fill_keys($this->ids, $this->position)]
+        );
+        $this->editor = new ProductCategories(
+            $auth,
+            $search,
+            $this->links,
+            $resources,
+            new AssignmentChanges(),
+            $positions
+        );
     }
 
     public function testMixedEditPreservesLinksOutsideTheSelectedTree(): void
@@ -76,6 +91,22 @@ class ProductCategoriesTest extends TestCase
             }
         );
         self::assertTrue($attributesSaved);
+    }
+
+    public function testReorderedProductBlocksCategoryAndAttributeChanges(): void
+    {
+        $snapshot = $this->editor->load($this->product, 2);
+        $this->position++;
+        $this->connection->expects(self::once())->method('rollBack');
+        $this->links->expects(self::never())->method('assignProductToCategories');
+        $this->expectException(LocalizedException::class);
+        $this->editor->save(
+            $this->product,
+            2,
+            ['remove' => [4]],
+            $snapshot['revision'],
+            static fn () => self::fail('Unexpected attribute write')
+        );
     }
 
     public function testAttributeFailureRollsBackCategoryChanges(): void
@@ -103,7 +134,7 @@ class ProductCategoriesTest extends TestCase
         if ($conflict) {
             $this->ids[] = 38;
         }
-        $this->connection->expects(self::never())->method('beginTransaction');
+        $this->connection->expects(self::never())->method('commit');
         $this->links->expects(self::never())->method('assignProductToCategories');
         $this->expectException(LocalizedException::class);
         $this->editor->save($this->product, 2, $draft, $revision, static fn () => self::fail('Unexpected write'));
@@ -137,7 +168,8 @@ class ProductCategoriesTest extends TestCase
             $this->createStub(NavigationSearch::class),
             $this->links,
             $this->createStub(ResourceConnection::class),
-            new AssignmentChanges()
+            new AssignmentChanges(),
+            $this->createStub(AssignmentPositions::class)
         );
         try {
             $editor->load($this->product, 2);

@@ -17,6 +17,7 @@ use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory;
 use Magento\Framework\DataObject;
 use Magento\Framework\Exception\LocalizedException;
 use MageOS\AdminCatalog\Model\Category\AssignmentChanges;
+use MageOS\AdminCatalog\Model\Category\AssignmentPositions;
 use MageOS\AdminCatalog\Model\Category\NavigationSearch;
 use MageOS\AdminBulkEdit\Model\ProductBulkCategories;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -26,6 +27,9 @@ class ProductBulkCategoriesTest extends TestCase
 {
     /** @var array<int, int[]> */
     private array $links = [1 => [5, 99], 2 => [4], 3 => [5], 6 => []];
+
+    /** @var int */
+    private int $position = 10;
 
     /** @var array<int, string> */
     private array $names = [4 => 'Boots', 5 => 'Bags'];
@@ -44,9 +48,8 @@ class ProductBulkCategoriesTest extends TestCase
         $collection = $this->createStub(Collection::class);
         $collection->method('getItems')->willReturnCallback(function () {
             $products = [];
-            foreach ($this->links as $id => $links) {
+            foreach (array_keys($this->links) as $id) {
                 $product = $this->createStub(Product::class);
-                $product->method('getCategoryIds')->willReturn($links);
                 $product->method('getSku')->willReturn('SKU' . $id);
                 $product->method('getName')->willReturn('Item ' . $id);
                 $product->method('isLockedAttribute')->willReturn($id === 3);
@@ -80,13 +83,22 @@ class ProductBulkCategoriesTest extends TestCase
                 ->willReturn($id === 4 ? [2 => 42, 8 => 51] : [1 => 10, 3 => 15, 8 => 34]);
             return $category;
         });
+        $positions = $this->createStub(AssignmentPositions::class);
+        $positions->method('forProducts')->willReturnCallback(function ($ids) {
+            $result = [];
+            foreach ($ids as $id) {
+                $result[$id] = array_fill_keys($this->links[$id] ?? [], $this->position);
+            }
+            return $result;
+        });
         $this->editor = new ProductBulkCategories(
             $factory,
             $search,
             new AssignmentChanges(),
             $this->session,
             $repository,
-            $this->resource
+            $this->resource,
+            $positions
         );
     }
 
@@ -127,6 +139,17 @@ class ProductBulkCategoriesTest extends TestCase
         self::assertSame([[2 => 42, 8 => 51, 1 => 0, 6 => 0], [3 => 15, 8 => 34]], $positions);
         $this->expectException(LocalizedException::class);
         $this->editor->apply($token, [1]);
+    }
+
+    public function testReorderingAnUntouchedLinkDoesNotBlockAnAddition(): void
+    {
+        $revision = $this->editor->load([1], 2)['revision'];
+        $token = $this->editor->preview([1], 2, ['add' => [4]], $revision)['token'];
+        $this->position++;
+        $this->resource->expects(self::once())->method('save')->with(self::callback(
+            static fn ($category) => $category->getPostedProducts() === [2 => 42, 8 => 51, 1 => 0]
+        ));
+        self::assertSame(['updated' => 1], $this->editor->apply($token, [1]));
     }
 
     public function testOnlyCheckedRowsAreValidatedAndSaved(): void
@@ -171,6 +194,9 @@ class ProductBulkCategoriesTest extends TestCase
             case 'unchanged':
                 $ids[] = 2;
                 break;
+            case 'reordered':
+                $this->position++;
+                break;
             case 'stale':
                 $this->links[6][] = 99;
                 break;
@@ -196,7 +222,9 @@ class ProductBulkCategoriesTest extends TestCase
 
     public static function conflicts(): array
     {
-        return [['locked'], ['unchanged'], ['stale'], ['renamed'], ['deleted'], ['expired'], ['replaced']];
+        return [
+            ['locked'], ['unchanged'], ['reordered'], ['stale'], ['renamed'], ['deleted'], ['expired'], ['replaced']
+        ];
     }
 
     public function testFailureRollsBackBatch(): void

@@ -13,6 +13,7 @@ use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\Exception\LocalizedException;
 use MageOS\AdminCatalog\Model\Category\AssignmentChanges;
+use MageOS\AdminCatalog\Model\Category\AssignmentPositions;
 use MageOS\AdminCatalog\Model\Category\NavigationSearch;
 
 /**
@@ -26,13 +27,15 @@ class ProductCategories
      * @param CategoryLinkManagementInterface $links
      * @param ResourceConnection $resources
      * @param AssignmentChanges $changes
+     * @param AssignmentPositions $positions
      */
     public function __construct(
         private readonly AuthorizationInterface $authorization,
         private readonly NavigationSearch $categories,
         private readonly CategoryLinkManagementInterface $links,
         private readonly ResourceConnection $resources,
-        private readonly AssignmentChanges $changes
+        private readonly AssignmentChanges $changes,
+        private readonly AssignmentPositions $positions
     ) {
     }
 
@@ -47,10 +50,11 @@ class ProductCategories
     public function load(Product $product, int $store): array
     {
         $this->checkAccess($product, $store);
-        $ids = $product->getCategoryIds();
+        $id = (int)$product->getId();
+        $positions = $this->positions->forProducts([$id])[$id];
         return [
-            'items' => $this->categories->byIds($ids, $store),
-            'revision' => $this->revision($ids)
+            'items' => $this->categories->byIds(array_keys($positions), $store),
+            'revision' => $this->revision($positions)
         ];
     }
 
@@ -68,21 +72,25 @@ class ProductCategories
     {
         $this->checkAccess($product, $store);
         [$add, $remove] = $this->changes->parseDraft($draft);
-        $current = array_map('intval', $product->getCategoryIds());
-        if ($revision !== $this->revision($current)) {
-            throw new LocalizedException(__('Category assignments changed. Reopen Quick Look to review them.'));
-        }
-        $changed = array_merge($add, $remove);
-        if (array_intersect($current, $add) || array_diff($remove, $current)
-            || array_diff($changed, array_column($this->categories->byIds($changed, $store), 'id'))
-        ) {
-            throw new LocalizedException(__('Check that all selected categories are available in this store view.'));
-        }
-
-        $updated = array_values(array_merge(array_diff($current, $remove), $add));
+        $id = (int)$product->getId();
         $connection = $this->resources->getConnection();
         $connection->beginTransaction();
         try {
+            $positions = $this->positions->forProducts([$id], true)[$id];
+            if ($revision !== $this->revision($positions)) {
+                throw new LocalizedException(__('Category assignments changed. Reopen Quick Look to review them.'));
+            }
+            $current = array_keys($positions);
+            $changed = array_merge($add, $remove);
+            if (array_intersect($current, $add) || array_diff($remove, $current)
+                || array_diff($changed, array_column($this->categories->byIds($changed, $store), 'id'))
+            ) {
+                throw new LocalizedException(
+                    __('Check that all selected categories are available in this store view.')
+                );
+            }
+
+            $updated = array_values(array_merge(array_diff($current, $remove), $add));
             if (!$this->links->assignProductToCategories($product->getSku(), $updated)) {
                 throw new LocalizedException(__('Could not save category assignments.'));
             }
@@ -114,12 +122,12 @@ class ProductCategories
     /**
      * Compare all assignments, including those outside the selected tree.
      *
-     * @param array $ids
+     * @param array $positions
      * @return string
      */
-    private function revision(array $ids): string
+    private function revision(array $positions): string
     {
-        sort($ids, SORT_NUMERIC);
-        return hash('sha256', implode(',', $ids));
+        ksort($positions, SORT_NUMERIC);
+        return hash('sha256', json_encode($positions, JSON_THROW_ON_ERROR));
     }
 }
