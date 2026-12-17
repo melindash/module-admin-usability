@@ -11,11 +11,15 @@ define([
     'use strict';
 
     describe('Grid row restoration', function () {
-        var key = 'admin-grid-return', table, cell, link, column, row, previous;
+        var key = 'admin-grid-return', table, cell, link, column, row, previous, context;
 
         beforeEach(function () {
             previous = sessionStorage.getItem(key);
             sessionStorage.removeItem(key);
+            context = document.createElement('span');
+            context.id = 'mageos-admin-context';
+            context.dataset.preferenceScope = 'first';
+            document.body.appendChild(context);
             table = document.createElement('table');
             table.innerHTML = '<tbody><tr><td><div class="grid-record-actions">' +
                 '<a href="#" class="action-menu-item">Edit</a></div></td></tr></tbody>';
@@ -29,11 +33,76 @@ define([
         });
 
         afterEach(function () {
+            context.remove();
             ko.removeNode(table);
             if (previous === null) {
                 sessionStorage.removeItem(key);
             } else {
                 sessionStorage.setItem(key, previous);
+            }
+        });
+
+        it('discards a previous admin’s position even on an unrelated grid', function () {
+            position.remember(column.ns, 42);
+            context.dataset.preferenceScope = 'second';
+            position.restore('customer_listing', cell);
+            expect(sessionStorage.getItem(key)).toBeNull();
+            expect(window.scrollTo).not.toHaveBeenCalled();
+        });
+
+        it('ignores a matching row when the admin changes before deferred focus', function (done) {
+            position.remember(column.ns, 42);
+            position.restore(column.ns, cell);
+            context.dataset.preferenceScope = 'second';
+            resolver(function () {
+                window.requestAnimationFrame(function () {
+                    expect(document.activeElement).not.toBe(link);
+                    expect(window.scrollTo).not.toHaveBeenCalled();
+                    done();
+                });
+            });
+        });
+
+        it('clears unscoped positions and skips storage without an admin', function () {
+            sessionStorage.setItem(key, JSON.stringify({grid: column.ns, id: '42', time: Date.now()}));
+            position.restore('customer_listing', cell);
+            expect(sessionStorage.getItem(key)).toBeNull();
+            context.remove();
+            position.remember(column.ns, 42);
+            expect(sessionStorage.getItem(key)).toBeNull();
+        });
+
+        it('clears the position when the sign-out link is used', function () {
+            link.className = 'account-signout';
+            link.addEventListener('click', function (event) {
+                event.preventDefault();
+            });
+            position.remember(column.ns, 42);
+            link.click();
+            expect(sessionStorage.getItem(key)).toBeNull();
+        });
+
+        it('expires a position without waiting for a matching grid', function () {
+            jasmine.clock().install();
+            try {
+                jasmine.clock().mockDate();
+                position.remember(column.ns, 42);
+                jasmine.clock().tick(30 * 60 * 1000);
+                expect(sessionStorage.getItem(key)).toBeNull();
+            } finally {
+                jasmine.clock().uninstall();
+            }
+        });
+
+        it('leaves navigation available if storage is blocked', function () {
+            var storage = spyOnProperty(window, 'sessionStorage', 'get').and.throwError('blocked');
+
+            try {
+                position.remember(column.ns, 42);
+                position.restore(column.ns, cell);
+                expect(window.scrollTo).not.toHaveBeenCalled();
+            } finally {
+                storage.and.callThrough();
             }
         });
 

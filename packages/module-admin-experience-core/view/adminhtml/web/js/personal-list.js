@@ -59,5 +59,5 @@ define([], function () {
         return values;
     }
 
-    return {create: create, swap: swap};
+    return {currentScope: currentScope, create: create, swap: swap};
 });

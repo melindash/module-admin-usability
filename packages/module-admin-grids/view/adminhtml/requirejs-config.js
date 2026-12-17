@@ -3,6 +3,8 @@
  * See COPYING.txt for license details.
  */
 var config = {
+    // A return position can expire on an edit screen or the login page.
+    deps: ['MageOS_AdminGrids/js/grid/return-position'],
     config: {
         mixins: {
             'Magento_Ui/js/grid/columns/column': {

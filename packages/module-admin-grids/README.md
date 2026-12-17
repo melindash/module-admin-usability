@@ -27,7 +27,7 @@ Products, customers, CMS pages, CMS blocks, orders, invoices, shipments and cred
 
 - In **Columns**, choose a field under **Pin column** or select **None**. The choice follows the column when it moves and is saved with the grid view.
 - Focus **Edit**, **View** or **Select** in the actions column. Use **↑** and **↓** to move between rows or **Home** and **End** to reach the first and last available controls on the current page. An open actions menu retains its own keyboard behavior.
-- Open an Edit or View link in the same tab. Return to the listing with the record still on the page to restore the scroll position and focus. The row is highlighted briefly. The tab keeps the listing name, record ID, scroll coordinates and timestamp in session storage. Positions expire after 30 minutes. Blocked storage leaves normal navigation available.
+- Open an Edit or View link in the same tab. Return to the listing with the record still on the page to restore the scroll position and focus. The row is highlighted briefly. The tab keeps the admin ID, listing name, record ID, scroll coordinates and timestamp in session storage. It clears the position on return, sign-out, account change or after 30 minutes. Suspended tabs recheck the owner and expiry before restoring focus. Blocked storage leaves normal navigation available.
 
 Standard Magento UI filter panels with more than five visible fields also offer search and up to three shortcuts. The shortcuts favor recently applied fields. Searching the field list leaves your filter values intact.
 
