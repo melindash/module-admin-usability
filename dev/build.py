@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import time
 from urllib.parse import urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -19,6 +20,9 @@ def encode(data):
 
 
 def archive(directory, destination, version):
+    # Preserve reproducibility without giving PHP files from every revision the same OPcache timestamp.
+    timestamp = int(subprocess.check_output(["git", "show", "-s", "--format=%ct", "HEAD"], cwd=directory))
+    date_time = time.gmtime(timestamp)[:6]
     files = subprocess.check_output(["git", "ls-files", "-z"], cwd=directory, text=True)
     sources = {name: directory / name for name in files.split("\0") if name and not name.startswith("Test/")}
     sources.update({name: ROOT / name for name in LICENSES})
@@ -32,7 +36,7 @@ def archive(directory, destination, version):
             if source.is_symlink() or not source.is_file():
                 raise ValueError(f"Unexpected source: {source}")
             data = encode(manifest) if name == "composer.json" else source.read_bytes()
-            entry = ZipInfo(name)  # Stable timestamp and permissions across checkouts.
+            entry = ZipInfo(name, date_time)
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
             package.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=9)

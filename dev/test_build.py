@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 import unittest
 from zipfile import ZipFile
 
@@ -12,6 +13,19 @@ from dependencies import CORE, GRIDS, PACKAGES, PLATFORM, REQUIRES
 
 
 class ArchiveTest(unittest.TestCase):
+    def test_archive_entries_use_the_source_revision_time(self):
+        source = PACKAGES / CORE
+        timestamp = int(subprocess.check_output(["git", "log", "-1", "--format=%ct"], cwd=source))
+        # ZIP stores time with two-second precision.
+        expected = time.gmtime(timestamp - timestamp % 2)[:6]
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = [Path(tmp) / name for name in ("first.zip", "second.zip")]
+            for path in paths:
+                archive(source, path, "1.0.1")
+                with ZipFile(path) as package:
+                    self.assertEqual({expected}, {entry.date_time for entry in package.infolist()})
+            self.assertEqual(paths[0].read_bytes(), paths[1].read_bytes())
+
     def test_only_suite_dependencies_follow_the_release(self):
         with tempfile.TemporaryDirectory() as tmp:
             for name, dependencies in REQUIRES.items():
