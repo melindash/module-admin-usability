@@ -3,11 +3,11 @@
  * See COPYING.txt for license details.
  */
 define([
-    'jquery',
+    'jquery', 'ko',
     'uiRegistry',
     'MageOS_AdminBulkEdit/js/grid/bulk-actions',
     'MageOS_AdminBulkEdit/js/grid/bulk-edit'
-], function ($, registry, BulkActions, open) {
+], function ($, ko, registry, BulkActions, open) {
     'use strict';
 
     describe('Product mass action menu', function () {
@@ -26,6 +26,47 @@ define([
 
             expect(grid.actions().length).toBe(1);
             expect(grid.getAction('attributes').type).toBe('attributes');
+        });
+
+        it('exposes only the authorized bulk commands and restores focus before activation', function () {
+            var grid = menu(jasmine.createSpy()),
+                wrap = document.createElement('div'),
+                trigger, native, item;
+
+            wrap.innerHTML = '<button data-bind="click: toggleOpened">Actions</button>' +
+                '<ul data-bind="foreach: actions"><li><span class="action-menu-item" ' +
+                'data-bind="click: $parent.applyAction.bind($parent, type)"></span></li></ul>';
+            document.body.append(wrap);
+            spyOn(grid, 'getSelections').and.returnValue({total: 1});
+            ko.applyBindings(grid, wrap);
+            try {
+                trigger = wrap.querySelector('button');
+                native = wrap.querySelector('span');
+                item = wrap.querySelectorAll('span')[1];
+                trigger.click();
+                expect(native.hasAttribute('tabindex')).toBeFalse();
+                expect(item.tabIndex).toBe(0);
+                expect(item.getAttribute('role')).toBe('button');
+                trigger.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowDown', bubbles: true}));
+                expect(document.activeElement).toBe(item);
+                item.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+                expect(document.activeElement).toBe(trigger);
+                expect(grid.opened()).toBeFalse();
+                expect(item.hasAttribute('tabindex')).toBeFalse();
+                trigger.click();
+                item.focus();
+                item.dispatchEvent(new KeyboardEvent('keydown', {key: ' ', bubbles: true}));
+                expect(grid.openBulkEdit).toHaveBeenCalledTimes(1);
+                expect(document.activeElement).toBe(trigger);
+                expect(trigger.getAttribute('aria-expanded')).toBe('false');
+                trigger.click();
+                item.focus();
+                item.click();
+                expect(document.activeElement).toBe(trigger);
+                expect(grid.openBulkEdit).toHaveBeenCalledTimes(2);
+            } finally {
+                ko.removeNode(wrap);
+            }
         });
 
         it('binds authorized actions to the menu that owns the selection', function () {

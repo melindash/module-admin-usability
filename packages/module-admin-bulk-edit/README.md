@@ -2,6 +2,8 @@
 
 In **Catalog → Products**, select up to 200 products across pages. Choose **Actions → Bulk edit with preview** to change status, visibility or a fixed base price. Choose **Actions → Edit categories** to add or remove direct assignments. Review the scope and proposed changes, uncheck any rows you want to skip and choose **Apply**. Cancel keeps the grid selection.
 
+With focus on **Actions**, press Enter to open the menu. Tab or use the arrow keys to reach the available Bulk Edit commands. Press Enter or Space to activate one. Escape closes the menu or dialog and returns focus to **Actions**. If a category search is active, Escape clears the search first.
+
 The server resolves active filters and exclusions, checks permissions and rechecks the selection before writing. Previews expire after 15 minutes and are single use. Review each row in the result before retrying a partial update. Product and mass attribute update permissions are required. Category editing and the category picker also require category access.
 
 The preview actions appear on the standard product mass-action menu. A replacement menu keeps its own actions. If the preview commands are missing, check both the admin role and the grid’s mass-action component.
