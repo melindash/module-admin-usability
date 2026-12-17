@@ -19,13 +19,14 @@ define([
             if (seen.has(key) || !scalar.supported(field)) {
                 return;
             }
+            // Main controls precede linked modal controls, which can start with an empty baseline.
+            seen.add(key);
             before = component.initialValue;
             after = component.value();
             if ((before && typeof before === 'object') || (after && typeof after === 'object') ||
                 scalar.text(before) === scalar.text(after)) {
                 return;
             }
-            seen.add(key);
             changes.push({field: field, before: before, after: after});
         });
 

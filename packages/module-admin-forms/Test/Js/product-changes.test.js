@@ -50,6 +50,22 @@ define(['ko', 'uiRegistry', 'MageOS_AdminForms/js/form/changes'], function (ko, 
             expect(toggle.hidden).toBeTrue();
         });
 
+        it('ignores an empty initial value on a linked inventory control', function () {
+            var qty = field('qty', 0),
+                linked = field('qty', '');
+
+            linked.value(0);
+            form.elems.push(qty, linked);
+            expect(toggle.hidden).toBeTrue();
+            qty.value('5');
+            linked.value('5');
+            toggle.click();
+            expect(panel.querySelectorAll('li').length).toBe(1);
+            panel.querySelector('.undo-field').click();
+            expect(qty.value()).toBe(0);
+            expect(toggle.hidden).toBeTrue();
+        });
+
         it('deduplicates linked controls and omits hidden, disabled or inherited fields', function () {
             var copy = field('price', '12.00');
 

@@ -23,28 +23,35 @@ define(['mage/translate', 'MageOS_AdminForms/js/form/scalar-fields'], function (
 
     /** Read focused text before Knockout's change event, without forcing a blur or validation. */
     function snapshot(entries, customer, typing) {
-        var fields = new Map(), dirty = false;
+        var fields = [], seen = new Set(), dirty = false,
+            focused = typing && entries.find(function (field) {
+                return field.component.uid === typing.input && scalar.supported(field);
+            });
 
         entries.forEach(function (field) {
             var component = field.component,
-                key = component.dataScope,
+                key = component.dataScope || component,
                 before, after;
 
-            if (!scalar.supported(field)) {
+            if (seen.has(key) || !scalar.supported(field)) {
                 return;
             }
+            // A linked modal input can start empty. Use the main control's baseline even
+            // while the admin is typing into the modal before its value has propagated.
+            seen.add(key);
             before = component.initialValue;
-            after = typing && typing.input === component.uid ? typing.value : component.value();
+            after = focused && (focused.component.dataScope || focused.component) === key ?
+                typing.value : component.value();
             if (!simple(before) || !simple(after) || same(before, after)) {
                 return;
             }
             dirty = true;
             if (eligible(field, customer)) {
-                fields.set(key, {key: key, before: before ?? null, after: after ?? null});
+                fields.push({key: key, before: before ?? null, after: after ?? null});
             }
         });
 
-        return {dirty: dirty, fields: Array.from(fields.values())};
+        return {dirty: dirty, fields: fields};
     }
 
     /** Re-evaluate eligibility and the loaded baseline immediately before every write. */

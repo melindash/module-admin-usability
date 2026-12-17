@@ -48,6 +48,30 @@ define([
             expect(drafts.snapshot([field], false).dirty).toBeFalse();
         });
 
+        it('uses the main quantity baseline even when typing in Advanced Inventory', function () {
+            var key = 'data.product.quantity_and_stock_status.qty',
+                main = {...product, dataScope: key, initialValue: 0, value: ko.observable(0)},
+                linked = {...main, uid: 'modal-qty', initialValue: '', value: ko.observable(0)},
+                entries = [{component: main}, {component: linked}],
+                edit = {key: key, before: 0, after: '5'};
+
+            expect(drafts.snapshot(entries, false)).toEqual({dirty: false, fields: []});
+            expect(drafts.snapshot(entries, false, {input: linked.uid, value: '5'}).fields).toEqual([edit]);
+            main.value('5');
+            linked.value('5');
+            expect(drafts.snapshot(entries, false).fields).toEqual([edit]);
+            main.value(0);
+            expect(drafts.inspect(edit, entries, false).reason).toBe('');
+        });
+
+        it('still guards separate inputs without a recoverable data scope', function () {
+            var first = {...product, dataScope: undefined},
+                second = {...first, uid: 'unscoped', value: ko.observable('Changed')};
+
+            expect(drafts.snapshot([{component: first}, {component: second}], false))
+                .toEqual({dirty: true, fields: []});
+        });
+
         it('does not copy secrets, inherited fields or unapproved customer attributes', function () {
             product.value('Changed');
             product.dataScope = 'data.customer.taxvat';
