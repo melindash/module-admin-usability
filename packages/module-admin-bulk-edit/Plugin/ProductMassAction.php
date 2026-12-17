@@ -23,6 +23,31 @@ class ProductMassAction
     }
 
     /**
+     * Only enhance the native product menu, after all listing XML has been merged.
+     *
+     * @param MassAction $subject
+     * @return void
+     */
+    public function beforePrepare(MassAction $subject): void
+    {
+        $actions = $subject->getData('mageosBulkActions');
+        $config = $subject->getConfiguration();
+        if (!$actions || ($config['component'] ?? null) !== 'Magento_Ui/js/grid/tree-massactions') {
+            return;
+        }
+
+        foreach ($actions as $type => $action) {
+            if ($subject->isActionAllowed($type)) {
+                $config['mageosBulkActions'][] = ['type' => $type] + $action;
+            }
+        }
+        if (!empty($config['mageosBulkActions'])) {
+            $config['component'] = 'MageOS_AdminBulkEdit/js/grid/bulk-actions';
+            $subject->setData('config', $config);
+        }
+    }
+
+    /**
      * Show the additional option only when Update Attributes is available.
      *
      * @param MassAction $subject

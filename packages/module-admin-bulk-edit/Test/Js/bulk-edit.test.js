@@ -5,9 +5,40 @@
 define([
     'jquery',
     'uiRegistry',
+    'MageOS_AdminBulkEdit/js/grid/bulk-actions',
     'MageOS_AdminBulkEdit/js/grid/bulk-edit'
-], function ($, registry, open) {
+], function ($, registry, BulkActions, open) {
     'use strict';
+
+    describe('Product mass action menu', function () {
+        function menu(handler) {
+            var Menu = BulkActions.extend({openBulkEdit: handler});
+
+            return new Menu({
+                name: 'test.menu',
+                actions: [{type: 'attributes'}],
+                mageosBulkActions: [{type: 'mageos_bulk_edit', url: '/bulk'}]
+            });
+        }
+
+        it('keeps native actions available without a preview handler', function () {
+            var grid = menu(null);
+
+            expect(grid.actions().length).toBe(1);
+            expect(grid.getAction('attributes').type).toBe('attributes');
+        });
+
+        it('binds authorized actions to the menu that owns the selection', function () {
+            var handler = jasmine.createSpy(),
+                grid = menu(handler),
+                action = grid.getAction('mageos_bulk_edit'),
+                selection = {selected: [3]};
+
+            action.callback(action, selection);
+            expect(handler).toHaveBeenCalledWith(action, selection);
+            expect(handler.calls.first().object).toBe(grid);
+        });
+    });
 
     describe('Product bulk edit', function () {
         var dialog, ids, source, preview, apply, selection;

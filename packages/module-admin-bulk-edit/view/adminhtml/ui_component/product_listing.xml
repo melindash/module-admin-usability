@@ -8,34 +8,20 @@
 <listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
     <listingToolbar name="listing_top">
-        <massaction name="listing_massaction" component="MageOS_AdminBulkEdit/js/grid/bulk-actions">
+        <massaction name="listing_massaction">
             <argument name="data" xsi:type="array">
-                <item name="config" xsi:type="array">
-                    <item name="categorySearchUrl" xsi:type="url" path="adminbulkedit/category/search"/>
+                <item name="mageosBulkActions" xsi:type="array">
+                    <item name="mageos_bulk_edit" xsi:type="array">
+                        <item name="label" xsi:type="string" translate="true">Bulk edit with preview</item>
+                        <item name="url" xsi:type="url" path="adminbulkedit/product/bulkEdit"/>
+                    </item>
+                    <item name="mageos_bulk_categories" xsi:type="array">
+                        <item name="label" xsi:type="string" translate="true">Edit categories</item>
+                        <item name="url" xsi:type="url" path="adminbulkedit/product/bulkCategories"/>
+                        <item name="categorySearchUrl" xsi:type="url" path="adminbulkedit/category/search"/>
+                    </item>
                 </item>
             </argument>
-            <action name="mageos_bulk_edit">
-                <settings>
-                    <callback>
-                        <target>openBulkEdit</target>
-                        <provider>product_listing.product_listing.listing_top.listing_massaction</provider>
-                    </callback>
-                    <url path="adminbulkedit/product/bulkEdit"/>
-                    <type>mageos_bulk_edit</type>
-                    <label translate="true">Bulk edit with preview</label>
-                </settings>
-            </action>
-            <action name="mageos_bulk_categories">
-                <settings>
-                    <callback>
-                        <target>openBulkEdit</target>
-                        <provider>product_listing.product_listing.listing_top.listing_massaction</provider>
-                    </callback>
-                    <url path="adminbulkedit/product/bulkCategories"/>
-                    <type>mageos_bulk_categories</type>
-                    <label translate="true">Edit categories</label>
-                </settings>
-            </action>
         </massaction>
     </listingToolbar>
 </listing>

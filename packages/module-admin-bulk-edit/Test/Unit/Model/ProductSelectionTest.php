@@ -23,6 +23,41 @@ use PHPUnit\Framework\TestCase;
 
 class ProductSelectionTest extends TestCase
 {
+    public function testLeavesReplacementMenusAlone(): void
+    {
+        $menu = $this->createMock(MassAction::class);
+        $menu->method('getData')->with('mageosBulkActions')->willReturn(['mageos_bulk_edit' => []]);
+        $menu->method('getConfiguration')->willReturn(['component' => 'Vendor_Module/js/custom-actions']);
+        $menu->expects(self::never())->method('isActionAllowed');
+        $menu->expects(self::never())->method('setData');
+
+        (new ProductMassAction($this->createStub(AuthorizationInterface::class)))->beforePrepare($menu);
+    }
+
+    public function testOnlyAuthorizedActionsReachTheNativeMenu(): void
+    {
+        $menu = $this->createMock(MassAction::class);
+        $menu->method('getData')->with('mageosBulkActions')->willReturn([
+            'mageos_bulk_edit' => ['url' => '/edit'],
+            'mageos_bulk_categories' => ['url' => '/categories']
+        ]);
+        $menu->method('getConfiguration')->willReturn([
+            'component' => 'Magento_Ui/js/grid/tree-massactions',
+            'displayArea' => 'toolbar'
+        ]);
+        $menu->method('isActionAllowed')->willReturnMap([
+            ['mageos_bulk_edit', true],
+            ['mageos_bulk_categories', false]
+        ]);
+        $menu->expects(self::once())->method('setData')->with('config', [
+            'component' => 'MageOS_AdminBulkEdit/js/grid/bulk-actions',
+            'displayArea' => 'toolbar',
+            'mageosBulkActions' => [['type' => 'mageos_bulk_edit', 'url' => '/edit']]
+        ]);
+
+        (new ProductMassAction($this->createStub(AuthorizationInterface::class)))->beforePrepare($menu);
+    }
+
     public function testPermissionFollowsMassAttributeEditing(): void
     {
         $menu = $this->createMock(MassAction::class);

@@ -4,6 +4,8 @@ In **Catalog → Products**, select up to 200 products across pages. Choose **Ac
 
 The server resolves active filters and exclusions, checks permissions and rechecks the selection before writing. Previews expire after 15 minutes and are single use. Review each row in the result before retrying a partial update. Product and mass attribute update permissions are required. Category editing and the category picker also require category access.
 
+The preview actions appear on the standard product mass-action menu. A replacement menu keeps its own actions. If the preview commands are missing, check both the admin role and the grid’s mass-action component.
+
 ## Install independently
 
 Copy these directories from one revision. Admin Catalog is a PHP library with no enable step.
