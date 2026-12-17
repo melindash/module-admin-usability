@@ -77,15 +77,20 @@ async function test() {
                 require(names, () => resolve(), reject);
             });
             let count = 0;
+            const pending = [];
             const env = jasmine.getEnv();
+            env.configure({failSpecWithNoExpectations: true});
             env.addReporter({
                 specDone(spec) {
                     count++;
+                    if (spec.status === 'pending') pending.push(spec.fullName);
                     for (const failure of spec.failedExpectations) console.error(spec.fullName, failure.stack);
                 }
             });
             const run = await env.execute();
-            return {count, status: run.overallStatus, failures: run.failedExpectations.map(e => e.message)};
+            pending.forEach(name => console.error('Pending spec', name));
+            const status = pending.length ? 'pending' : run.overallStatus;
+            return {count, status, failures: run.failedExpectations.map(e => e.message)};
         }, specs).finally(() => errors.forEach(error => console.error(error)));
         console.log('Jasmine', result);
         await require('./accessibility.cjs')(page, platform, assets);
