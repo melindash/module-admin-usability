@@ -43,6 +43,11 @@ class EditorDraftsTest extends TestCase
     /** @var string */
     private string $writer;
 
+    /** @var array<int, array{int, string}> */
+    private array $saves = [];
+    /** @var string[] */
+    private array $configPaths = [];
+
     /** @var bool */
     private bool $customerEnabled = false;
     /** @var bool */
@@ -64,8 +69,8 @@ class EditorDraftsTest extends TestCase
         $cache = $this->createStub(CacheInterface::class);
         $cache->method('load')->willReturnCallback(fn ($key) => $this->cache[$key] ?? false);
         $cache->method('save')->willReturnCallback(function ($value, $key, $tags, $ttl) {
-            self::assertSame(86400, $ttl);
-            self::assertStringStartsWith('encrypted:', $value);
+            // EditorDrafts catches \Exception around saves, so check recorded calls after the test instead.
+            $this->saves[] = [$ttl, $value];
             $this->tags[$key] = $tags;
             $this->cache[$key] = $value;
             return true;
@@ -77,10 +82,21 @@ class EditorDraftsTest extends TestCase
         $locks->method('lock')->willReturn(true);
         $config = $this->createStub(ScopeConfigInterface::class);
         $config->method('isSetFlag')->willReturnCallback(function ($path) {
-            self::assertSame('admin/mageos_drafts/customer_enabled', $path);
+            $this->configPaths[] = $path;
             return $this->customerEnabled;
         });
         $this->drafts = new EditorDrafts($session, $auth, $cache, $encryptor, new Json(), $locks, $config);
+    }
+
+    protected function assertPostConditions(): void
+    {
+        foreach ($this->saves as [$ttl, $value]) {
+            self::assertSame(86400, $ttl);
+            self::assertStringStartsWith('encrypted:', $value);
+        }
+        foreach ($this->configPaths as $path) {
+            self::assertSame('admin/mageos_drafts/customer_enabled', $path);
+        }
     }
 
     public function testOnlySameAdminAndEditorCanAccessSameStoreAndRecord(): void
