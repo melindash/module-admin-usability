@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 MAGENTO_ROOT="$(realpath "${MAGENTO_ROOT:?Set MAGENTO_ROOT to a Mage-OS source checkout with dev dependencies}")"
 export MAGENTO_ROOT
 python3 dev/dependencies.py
+python3 dev/test_build.py
 find packages -name '*.js' -print0 | xargs -0 -n1 node --check
 find packages dev -name node_modules -prune -o \( -name '*.php' -o -name '*.phtml' \) -print0 | xargs -0 php -l | sed '/^No syntax errors detected/d'
 php dev/schema.php

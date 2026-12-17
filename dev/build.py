@@ -24,6 +24,9 @@ def archive(directory, destination, version):
     sources.update({name: ROOT / name for name in LICENSES})
     manifest = json.loads(sources["composer.json"].read_text())
     manifest["version"] = version
+    # Shared JavaScript and its controllers must use the same release contract.
+    for dependency in REQUIRES[directory.name]:
+        manifest["require"]["mage-os/" + dependency] = version
     with ZipFile(destination, "x") as package:
         for name, source in sorted(sources.items()):
             if source.is_symlink() or not source.is_file():

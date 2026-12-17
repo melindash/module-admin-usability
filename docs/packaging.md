@@ -9,6 +9,12 @@ python3 dev/build.py 1.0.0 dist/preview
 
 Use a fresh directory for every build. Each archive contains the tracked runtime files from one package, its own versioned Composer manifest, README and the distribution licenses. The builder excludes tests, fixes ZIP order, timestamps and permissions, and checks both the pilot and the full suite with offline Composer installs. It uses the same synthetic platform constraints as the source checks. A successful build ends with a checksum file. Discard incomplete output.
 
+## Upgrading or rolling back
+
+Release archives require the exact same version of their Admin Experience dependencies. For example, Grids uses Core’s browser API and shares the category search client with Quick Look and Bulk Edit. Composer rejects incompatible partial updates. The source manifests retain their development ranges. Install development packages from one checkout.
+
+Change the versions of all directly required suite packages together. Allow Composer to update their shared dependencies with `--with-dependencies`. Review the lockfile before deployment, then run the normal Magento upgrade, regenerate code and deploy matching admin assets. For rollback, restore the previous lockfile, code, module configuration and assets together. See the [withdrawal procedure](rfc/release-plan.md#withdrawal-procedure).
+
 ## Try the pilot
 
 From a disposable Mage-OS application next to this checkout, run
