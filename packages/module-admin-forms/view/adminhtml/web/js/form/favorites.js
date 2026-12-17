@@ -139,6 +139,7 @@ define([
             frame = requestAnimationFrame(decorate);
         }
 
+        panel.toggle.setAttribute('aria-label', $t('Favorite fields'));
         finder.querySelector('[role=status]').after(selected);
         select();
         observer = new MutationObserver(function (records) {

@@ -88,6 +88,7 @@ async function test() {
             return {count, status: run.overallStatus, failures: run.failedExpectations.map(e => e.message)};
         }, specs).finally(() => errors.forEach(error => console.error(error)));
         console.log('Jasmine', result);
+        await require('./accessibility.cjs')(page, platform, assets);
         if (errors.length || !result.count || result.status !== 'passed') process.exitCode = 1;
     } finally {
         await browser.close();

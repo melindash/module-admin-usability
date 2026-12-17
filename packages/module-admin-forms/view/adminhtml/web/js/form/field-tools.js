@@ -44,9 +44,9 @@ define(['ko', 'mage/translate'], function (ko, $t) {
             }
             status.textContent = '';
             render();
-            dialog.style.top = Math.max(8, Math.min(rect.bottom + 6, window.innerHeight * 0.25)) + 'px';
-            dialog.style.left = Math.max(8, Math.min(rect.left, window.innerWidth -
-                Math.min(500, window.innerWidth - 16) - 8)) + 'px';
+            // Keep the original anchor, but let CSS re-evaluate the limits on resize and zoom.
+            dialog.style.setProperty('--anchor-bottom', rect.bottom + 6 + 'px');
+            dialog.style.setProperty('--anchor-left', rect.left + 'px');
             dialog.showModal();
             (list.querySelector('button:enabled') || header.querySelector('button')).focus();
         }
@@ -65,6 +65,8 @@ define(['ko', 'mage/translate'], function (ko, $t) {
             }
         });
         document.body.appendChild(dialog);
+        // Use the visible caption as the accessible name, even when the count changes.
+        toggle.removeAttribute('aria-label');
         toggle.setAttribute('aria-haspopup', 'dialog');
         trigger.before(toggle);
         ko.utils.domNodeDisposal.addDisposeCallback(trigger, function () {

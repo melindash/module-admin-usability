@@ -29,4 +29,4 @@ To remove the field tools, save open edits and disable Drafts first if enabled. 
 
 ## Verify
 
-With only Core and Forms enabled, open each supported editor. Confirm there is one **Find a field** button. Search for a field, change its value and undo the change. Verify that a starred field survives a reload and the browser made no draft requests. Enable Drafts and repeat to check that only one recovery notice appears.
+With only Core and Forms enabled, open each supported editor. Confirm there is one **Find a field** button. Search for a field, change its value and undo the change. Narrow the window while **Layout**, **Favorite fields** or the change list is open. The dialog and focused button should stay in view. Verify that a starred field survives a reload and the browser made no draft requests. Enable Drafts and repeat to check that only one recovery notice appears.

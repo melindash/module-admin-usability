@@ -51,7 +51,6 @@ define([
 
             panel.toggle.hidden = !length;
             panel.toggle.textContent = label;
-            panel.toggle.setAttribute('aria-label', $t('Review unsaved field changes: %1').replace('%1', length));
         }
 
         function undo(change, index) {

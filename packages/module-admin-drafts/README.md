@@ -2,6 +2,8 @@
 
 Optional recovery for products, categories, CMS pages and CMS blocks. Install this package only if your organization permits temporary storage of unsaved edits. Customer recovery requires a separate opt-in.
 
+Open **Review draft** and narrow the browser window. The dialog should stay in view with focus inside it. Escape returns to **Review draft**.
+
 ## Install
 
 Install matching versions of `MageOS_AdminExperienceCore` and `MageOS_AdminForms`. Copy `packages/module-admin-drafts` to `app/code/MageOS/AdminDrafts` and run these commands from the application root.

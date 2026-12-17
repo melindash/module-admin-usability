@@ -102,6 +102,18 @@ define([
             expect(drafts.inspect(row, [field], false).field).toBeUndefined();
         });
 
+        it('uses Review draft as the accessible name and keeps the dialog description', function () {
+            var toggle;
+
+            settings.pending = true;
+            start();
+            toggle = document.querySelector('.mageos-draft-toggle');
+            expect(toggle.textContent).toBe('Review draft');
+            expect(toggle.hasAttribute('aria-label')).toBeFalse();
+            expect(document.querySelector('dialog.mageos-draft').getAttribute('aria-label'))
+                .toBe('Recover unsaved changes');
+        });
+
         it('guards dirty exits and releases the guard when the editor is replaced', function () {
             function blocked() {
                 var event = new Event('beforeunload', {cancelable: true});

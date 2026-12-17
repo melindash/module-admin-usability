@@ -69,17 +69,21 @@
 }
 
 .mageos-field-tools {
+    @panel-width: 500px;
+
     background: @color-white;
     border: 1px solid @color-mageos-stroke;
     border-radius: .8rem;
     box-shadow: 0 1rem 4rem fade(@color-mageos-dark, 20%);
     box-sizing: border-box;
     color: @color-mageos-dark;
+    left: ~'clamp(8px, var(--anchor-left), 100vw - @{panel-width} - 8px)';
     margin: 0;
     max-height: 70vh;
     max-width: calc(~'100vw - 16px');
     padding: 0;
-    width: 500px;
+    top: ~'clamp(8px, var(--anchor-bottom), 25vh)';
+    width: @panel-width;
 
     &::backdrop {
         background: fade(@color-mageos-dark, 12%);

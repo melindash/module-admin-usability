@@ -115,6 +115,18 @@ define([
             });
         });
 
+        it('uses the visible change count as the button name and keeps the icon named', function () {
+            var toggle;
+
+            mount('cms_page_form.cms_page_form', [field]);
+            field.value('Revised');
+            toggle = document.querySelector('.mageos-changes-toggle');
+            expect(toggle.textContent).toBe('1 change');
+            expect(toggle.hasAttribute('aria-label')).toBeFalse();
+            expect(document.querySelector('.mageos-favorites-toggle').getAttribute('aria-label'))
+                .toBe('Favorite fields');
+        });
+
         it('only renders customer values on request and supports undo for email controls', function () {
             var dialog;
 
