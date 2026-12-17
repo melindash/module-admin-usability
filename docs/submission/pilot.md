@@ -22,7 +22,7 @@ Admins can search the menu, reopen recently saved records and jump to fields or 
 
 ## Deployment impact
 
-The pilot adds admin assets and module configuration without new tables. Navigation keeps up to ten distinct saved record identifiers with type and store context in the admin session. Favorites and layout preferences use browser storage scoped to the admin. Grid return positions expire after 30 minutes in tab storage. Review custom headers, form components, category trees, grid templates and keyboard shortcuts in third-party themes. Confirm the enablement policy for new installations and upgrades before release.
+The pilot adds admin assets and module configuration without new tables. Navigation keeps up to ten distinct saved record identifiers with type and store context in the admin session. Favorites and layout preferences use browser storage scoped to the admin. Grid return positions expire after 30 minutes in tab storage. Review custom headers, form components, category trees, grid templates and keyboard shortcuts in third-party themes. The [proposed deployment defaults](../rfc/release-plan.md#deployment-defaults) distinguish new installs from upgrades. The current pilot uses explicit module enablement.
 
 ## Verification
 

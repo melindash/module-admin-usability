@@ -15,7 +15,7 @@ Choose the admin tools you need. Navigation, Forms and Grids each work with Admi
 
 Quick Look, Bulk Edit and Categories require the [Admin Catalog PHP library](packages/admin-catalog/README.md). It provides category lookup, assignment validation and product pricing and status scope. It registers no Magento module.
 
-See the [Community Edition pilot](docs/submission/pilot.md) and [rollout plan](docs/rfc/README.md). The packages are available for local testing. Distribution inclusion is proposed.
+See the [Community Edition pilot](docs/submission/pilot.md), [verification results](docs/submission/verification.md) and [package changelog](CHANGELOG.md). The packages are available for local testing. Distribution inclusion is proposed.
 
 ## Install
 
@@ -147,7 +147,7 @@ Opening or closing a section outside Layout affects the current form only. **Res
 
 ### Review and undo unsaved changes
 
-After editing a tracked field, select the **changes** count in the form toolbar. For customer accounts, the summary omits values until you choose **Compare** beside a field. Choose **Hide** to conceal them again. Choose a field to jump to it, or **Undo** to restore its value when the form opened. Magento still applies its normal field dependencies and validation. Choose **Save** to apply the changes to the record. The module also keeps a temporary recovery copy of supported fields.
+After editing a tracked field, select the **changes** count in the form toolbar. For customer accounts, the summary omits values until you choose **Compare** beside a field. Choose **Hide** to conceal them again. Choose a field to jump to it, or **Undo** to restore its value when the form opened. Magento still applies its normal field dependencies and validation. Choose **Save** to apply the changes to the record. With the optional Drafts module enabled, supported fields also have a temporary recovery copy.
 
 ![Unsaved field changes compares the original and draft values for Product Name, Price and Meta Title, with Undo beside each field.](docs/screenshots/product-field-undo.png)
 

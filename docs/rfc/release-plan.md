@@ -11,15 +11,35 @@ The initial Community Edition pilot combines phases 1 and 2 in one installation.
 | 3 · Edit | Test optional Bulk Edit independently of Quick Look and cell editing. | Run T5–T6. Verify native actions, store and website scopes, indexing, stale previews, concurrency, exclusions and failures partway through a batch. |
 | 4 · Recover | Add Drafts under explicit opt-in. Require a separate decision on customer name and email retention. | Run T7 and the fault cases. Require privacy and security sign-off, recovery documentation and a tested deletion procedure. |
 
-### Suggested defaults after acceptance
+## Deployment defaults
 
-**Fresh installs.** Enable accepted navigation, form discovery, validation, category switching and grid navigation. Offer layout and favorites as personal choices. Keep editing shortcuts and bulk writes opt-in during evaluation. Review each write capability separately before enabling it by default.
+**Current behavior.** Magento module state controls these features. The [pilot installation](../packaging.md#try-the-pilot) explicitly enables five modules. The [full installation](../../README.md#install) enables all eight. Neither the Composer dependency list nor the suite distinguishes fresh installations from upgrades. The suite has no global feature switch. Check the deployed module configuration and verify each workflow on staging.
 
-**Upgrades.** Preserve existing preferences and native behavior unless an administrator opts in. Implement explicit installation and upgrade state before promising different defaults. Give the merchant a documented way to disable one capability. A package dependency alone does not establish the runtime policy.
+| Situation | Proposed Community Edition policy | What to verify |
+| --- | --- | --- |
+| New installation | Enable the five pilot modules. Leave Quick Look, Bulk Edit and Drafts out of the distribution. | One menu search, one form toolbar, native grid Edit links and no draft requests. |
+| Upgrade | Preserve the existing module state and admin preferences. Offer the pilot to existing stores by explicit opt-in. | Test an upgrade from an installation without the suite and one with a custom selection. Confirm that deployment tooling preserves the intended state before advertising this policy. |
+| Optional features | Let merchants install and enable each optional module with its prerequisites. Customer recovery stays off by default even with Drafts enabled. | Verify write permissions and scope. Review retention and the [draft deletion procedure](../../packages/module-admin-drafts/README.md) before enabling customer recovery. |
+
+The proposed split between new installations and upgrades requires a distribution decision and a tested deployment mechanism. Until then, describe the pilot as an explicit installation.
+
+To withdraw one module, check its [dependencies](architecture.md) first. For example, in the pilot, run `bin/magento module:disable MageOS_AdminCategories` on staging. Run the normal upgrade, compilation, static deployment and cache refresh steps. Reload the admin and verify native tree navigation and editing. Keep Core enabled for the remaining modules. Avoid forced disablement.
+
+## Maintenance and supported versions
+
+The suite targets the [tested Mage-OS source revision](../submission/verification.md) with PHP 8.4 for the pilot. All nine manifests allow PHP `^8.3`. That constraint describes dependency resolution. Record results on each additional PHP and Mage-OS release combination before listing it as supported. The project has yet to select a Community Edition release line.
+
+| Proposed responsibility | Scope |
+| --- | --- |
+| Suite maintainers | Triage issues, review changes across package boundaries, maintain regression tests and the [shared package changelog](../../CHANGELOG.md), and coordinate fixes across dependent packages. |
+| Mage-OS release maintainers | Select the target release, agree on installation defaults, publish accepted packages, verify the generated lockfile and coordinate rollback. |
+| Independent reviewers | Reproduce compatibility, accessibility and performance checks on the release candidate. Review permissions and data handling before expanding the pilot. |
+
+These responsibilities are proposed. Confirm named maintainers, review coverage and the support period with Mage-OS before publishing a release. Follow the [contribution guide](../../CONTRIBUTING.md) for reports, including private security disclosures.
 
 ## From source to a distribution build
 
-1. **Develop in one repository.** Give each component tests, Composer metadata and a changelog. Each Magento module owns its registration and configuration. Declare versioned dependencies explicitly. Confirm publishing rights under `mage-os` before releasing packages.
+1. **Develop in one repository.** Give each component tests, Composer metadata and an entry in the shared changelog. Each Magento module owns its registration and configuration. Declare versioned dependencies explicitly. Confirm publishing rights under `mage-os` before releasing packages.
 2. **Prove publication works.** Follow the [archive build guide](../packaging.md) for the selected tag. Test them in a clean Composer project without path repositories. If the project needs one Git URL per package, publish split repositories or adopt the maintainers' preferred workflow. Do not point multiple package definitions at a single manifest.
 3. **Submit focused changes.** Link related issues and include a compatibility matrix. Provide one focused change per pull request, with tests, screenshots, release notes and applicable DevDocs changes. Propose an upstream-derived code change only if a necessary extension point is missing. Keep core naming and target `main` for any such change.
 4. **Request distribution inclusion.** After independent package acceptance, propose the approved package entries in the [Community Edition product dependency template](https://github.com/mage-os/generate-mirror-repo-js/blob/c648016eb58d72d2ae3b222ca473aaccbb18d289/resource/composer-templates/mage-os/product-community-edition/dependencies-template.json). Coordinate [tag resolution and pins](https://github.com/mage-os/generate-mirror-repo-js/blob/c648016eb58d72d2ae3b222ca473aaccbb18d289/src/build-config/mage-os-release-refs/README.md) with the release team. Test an actual generated build. Leave the merchant's project template and minimal edition unchanged.

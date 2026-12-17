@@ -9,6 +9,10 @@ python3 dev/build.py 1.0.0 dist/preview
 
 Use a fresh directory for every build. Each archive contains the tracked runtime files from one package, its own versioned Composer manifest, README and the distribution licenses. The builder excludes tests, fixes ZIP order and permissions, and uses the source commit time in UTC for every entry. It checks both the pilot and the full suite with offline Composer installs. It uses the same synthetic platform constraints as the source checks. A successful build ends with a checksum file. Discard incomplete output.
 
+## Package metadata and licenses
+
+Each of the eight modules declares Composer type `magento2-module`. Admin Catalog declares type `library` and has no Magento registration. Each package declares `OSL-3.0` and `AFL-3.0`. The builder includes [COPYING.txt](../COPYING.txt), [LICENSE.txt](../LICENSE.txt) and [LICENSE_AFL.txt](../LICENSE_AFL.txt) in each ZIP. Keep those notices and the per-package Composer manifest intact when publishing. Consult the [changelog](../CHANGELOG.md) for the contents of each package.
+
 ## Upgrading or rolling back
 
 Release archives require the exact same version of their Admin Experience dependencies. For example, Grids uses Core’s browser API and shares the category search client with Quick Look and Bulk Edit. Composer rejects incompatible partial updates. The source manifests retain their development ranges. Install development packages from one checkout.
