@@ -239,6 +239,19 @@ define([
             expect(ids.deselectAll).toHaveBeenCalledTimes(1);
         });
 
+        it('handles Escape in an empty category search without a native cancel event', function () {
+            var input, escape = new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true});
+
+            categories();
+            input = dialog.querySelector('.bulk-category-search');
+            input.focus();
+            input.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, isComposing: true}));
+            expect(dialog.open).toBeTrue();
+            input.dispatchEvent(escape);
+            expect(escape.defaultPrevented).toBeTrue();
+            expect(dialog.open).toBeFalse();
+        });
+
         it('retains new category choices across searches and Back', function () {
             var input, checkbox;
 

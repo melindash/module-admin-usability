@@ -215,11 +215,17 @@ define([
             close: close
         }, dialog);
         dialog.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && !event.isComposing && picker() && !preview() && !success() &&
-                picker().lookup.query()) {
+            if (event.key !== 'Escape' || event.isComposing || event.keyCode === 229) {
+                return;
+            }
+            if (picker() && !preview() && !success() && picker().lookup.query()) {
                 event.preventDefault();
                 picker().lookup.clear();
                 dialog.querySelector('.bulk-category-search').focus();
+            } else if (event.target.matches('.bulk-category-search')) {
+                // WebKit consumes Escape in search fields without sending the dialog a cancel event.
+                event.preventDefault();
+                close();
             }
         });
         dialog.addEventListener('cancel', function (event) {
