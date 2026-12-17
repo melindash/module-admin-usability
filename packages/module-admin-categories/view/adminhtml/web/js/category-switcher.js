@@ -85,8 +85,8 @@ define(['jquery', 'mage/translate'], function ($, $t) {
             timer = setTimeout(function () {
                 pending = $.ajax({
                     url: element.dataset.searchUrl,
-                    type: 'GET',
-                    data: {q: query, store: store},
+                    type: 'POST',
+                    data: {q: query, store: store, form_key: window.FORM_KEY, isAjax: true},
                     dataType: 'json'
                 }).done(render).fail(function (xhr, reason) {
                     if (reason !== 'abort') {

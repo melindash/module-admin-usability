@@ -249,7 +249,11 @@ define([
                 input.value = '#9';
                 input.dispatchEvent(new Event('input', {bubbles: true}));
                 jasmine.clock().tick(250);
-                expect($.ajax.calls.mostRecent().args[0].data).toEqual({q: '#9', store: 2, isAjax: true});
+                expect($.ajax.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({
+                    type: 'POST',
+                    url: '/find/',
+                    data: {q: '#9', store: 2, form_key: window.FORM_KEY, isAjax: true}
+                }));
                 preview.resolve({items: [{id: 9, name: 'Sale', path: 'Outlet'}]});
                 checkbox = dialog.querySelector('li input');
                 checkbox.click();

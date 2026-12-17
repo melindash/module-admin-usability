@@ -9,5 +9,5 @@ find packages dev -name node_modules -prune -o \( -name '*.php' -o -name '*.phtm
 php dev/schema.php
 "$MAGENTO_ROOT/vendor/bin/phpcs" -q --standard=Magento2 --extensions=php,phtml packages
 "$MAGENTO_ROOT/vendor/bin/phpunit" -c "$MAGENTO_ROOT/dev/tests/unit/phpunit.xml.dist" \
-    --bootstrap dev/bootstrap.php --no-extensions --do-not-cache-result --fail-on-empty-test-suite packages/*/Test/Unit
+    --bootstrap dev/bootstrap.php --no-extensions --do-not-cache-result --fail-on-empty-test-suite dev/Test/Unit packages/*/Test/Unit
 node dev/browser.cjs

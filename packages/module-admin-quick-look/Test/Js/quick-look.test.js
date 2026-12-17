@@ -207,7 +207,11 @@ define([
                 search.value = 'boo';
                 search.dispatchEvent(new Event('input', {bubbles: true}));
                 jasmine.clock().tick(250);
-                expect($.ajax.calls.mostRecent().args[0].data.q).toBe('boo');
+                expect($.ajax.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({
+                    type: 'POST',
+                    url: '/find/',
+                    data: {q: 'boo', store: 0, form_key: window.FORM_KEY, isAjax: true}
+                }));
                 lookup.resolve({items: [{id: 8, name: 'Boots', path: 'Shoes'}]});
                 checkbox = dialog.querySelector('.category-picker input[type=checkbox]');
                 checkbox.click();

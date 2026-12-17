@@ -53,8 +53,11 @@ define([
             search('Boots');
             jasmine.clock().tick(300);
             expect($.ajax).toHaveBeenCalledTimes(1);
-            expect($.ajax.calls.first().args[0].type).toBe('GET');
-            expect($.ajax.calls.first().args[0].data).toEqual({q: 'Boots', store: 2});
+            expect($.ajax.calls.first().args[0]).toEqual(jasmine.objectContaining({
+                type: 'POST',
+                url: '/category/search/',
+                data: {q: 'Boots', store: 2, form_key: window.FORM_KEY, isAjax: true}
+            }));
             search('');
             expect(request.abort).toHaveBeenCalled();
             expect(element.querySelector('.category-recent').hidden).toBeFalse();

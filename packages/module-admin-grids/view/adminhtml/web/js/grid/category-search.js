@@ -37,9 +37,9 @@ define(['jquery', 'ko', 'mage/translate'], function ($, ko, $t) {
             hint($t('Searching…'));
             timer = setTimeout(function () {
                 searching = $.ajax({
-                    type: 'GET',
+                    type: 'POST',
                     url: url,
-                    data: {q: term, store: store, isAjax: true},
+                    data: {q: term, store: store, form_key: window.FORM_KEY, isAjax: true},
                     dataType: 'json'
                 }).done(function (data) {
                     if (disposed || query().trim() !== term) {
