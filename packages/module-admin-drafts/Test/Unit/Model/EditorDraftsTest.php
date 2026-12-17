@@ -217,7 +217,8 @@ class EditorDraftsTest extends TestCase
                 . '{"key":"data.content","before":"","after":"two"}]'],
             ['cms_block', '[{"key":"data.title","before":"","after":"' . str_repeat('x', 49153) . '"}]'],
             ['cms_page', '[{"key":"data.content","before":"","after":"' . str_repeat('x', 1048576) . '"}]'],
-            ['category', str_repeat('x', 49153)]
+            ['category', '[{"key":"data.name","before":"","after":"' . str_repeat('x', 49152) . '"}]'],
+            ['category', '[{"key":"data.name"']
         ];
     }
 
