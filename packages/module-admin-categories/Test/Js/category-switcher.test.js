@@ -112,11 +112,23 @@ define([
     describe('Switching the active category', function () {
         var fixture, switcher, editor, navigate, select, form;
 
-        beforeEach(function () {
-            fixture = document.createElement('div');
-            fixture.innerHTML = '<div class="page-main-actions"><div class="page-actions-buttons"></div></div>' +
-                '<div id="category-editor"><input value="Draft"></div>' +
+        function createFixture() {
+            var root = document.createElement('div'),
+                input = document.createElement('input');
+
+            root.innerHTML = '<div class="page-main-actions"><div class="page-actions-buttons"></div></div>' +
+                '<div id="category-editor"></div>' +
                 '<div data-store="2" data-current="7"><span role="status"></span></div>';
+
+            // WebKit can reuse a live input value when parsing the same fixture markup again.
+            input.defaultValue = 'Draft';
+            root.querySelector('#category-editor').appendChild(input);
+
+            return root;
+        }
+
+        beforeEach(function () {
+            fixture = createFixture();
             document.body.appendChild(fixture);
             editor = fixture.querySelector('#category-editor');
             switcher = fixture.lastElementChild;
@@ -136,6 +148,18 @@ define([
 
         afterEach(function () {
             fixture.remove();
+        });
+
+        it('starts a fresh editor with its own value after a focused edit', function () {
+            var input = editor.querySelector('input');
+
+            input.focus();
+            input.value = 'Unsaved edit';
+            fixture.remove();
+            fixture = createFixture();
+            document.body.appendChild(fixture);
+
+            expect(fixture.querySelector('input').value).toBe('Draft');
         });
 
         it('restores the original selection when discarding changes is canceled', async function () {
