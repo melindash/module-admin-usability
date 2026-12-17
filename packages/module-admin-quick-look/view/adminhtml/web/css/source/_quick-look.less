@@ -338,3 +338,14 @@
         margin-top: 1.2rem;
     }
 }
+
+dialog.grid-quick-look .quick-look-actions a,
+dialog.grid-quick-look .action-tertiary,
+dialog.grid-cell-editor .action-tertiary {
+    color: darken(@link__color, 8%);
+
+    &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 1px;
+    }
+}

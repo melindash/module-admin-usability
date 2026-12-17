@@ -45,4 +45,4 @@ Save open work before running `bin/magento module:disable MageOS_AdminQuickLook`
 
 ## Verify
 
-Test Save and Next on two products, reopen the first and confirm its values. Check a stale edit, a store-specific price, an account without category access, a CMS title edit and a read-only customer preview. Repeat with Bulk Edit absent. Then disable Quick Look and verify that native row navigation and both bulk previews work with Bulk Edit enabled.
+Check that **Cancel** in the cell editor and **Open full record** in Quick Look remain readable on hover and show a focus ring with the keyboard. Test Save and Next on two products, reopen the first and confirm its values. Check a stale edit, a store-specific price, an account without category access, a CMS title edit and a read-only customer preview. Repeat with Bulk Edit absent. Then disable Quick Look and verify that native row navigation and both bulk previews work with Bulk Edit enabled.
