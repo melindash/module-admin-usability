@@ -385,6 +385,7 @@ define([
             var item = current(),
                 next = !column && advance && rows[position() + 1],
                 values = changes(item),
+                original = {},
                 payload = {items: {}, isAjax: true};
 
             if (saving() || !dirty()) {
@@ -403,21 +404,23 @@ define([
 
                 return;
             }
+            item.fields.forEach(function (field) {
+                if (field.key in values) {
+                    original[field.key] = field.initial;
+                    if (field.scopeId) {
+                        payload.scopes = payload.scopes || {};
+                        payload.scopes[field.key] = field.scopeId;
+                    }
+                }
+            });
             if (actions.quickSaveUrl) {
                 payload.store = store;
-                payload.original = {};
+                payload.original = original;
                 if (values.category_ids) {
-                    payload.original.category_ids = item.categories.revision();
+                    original.category_ids = item.categories.revision();
                 }
-                item.fields.forEach(function (field) {
-                    if (field.key in values) {
-                        payload.original[field.key] = field.initial;
-                        if (field.scopeId) {
-                            payload.scopes = payload.scopes || {};
-                            payload.scopes[field.key] = field.scopeId;
-                        }
-                    }
-                });
+            } else {
+                payload.mageos_quick_look = original;
             }
             payload.items[item.id] = values;
             saving(true);

@@ -443,6 +443,42 @@ define([
             expect($.ajax).not.toHaveBeenCalled();
         });
 
+        it('keeps the proposed CMS title on the same row when Save and Next detects a conflict', function () {
+            var editor = {clientConfig: {saveUrl: '/cms/inlineEdit/'}};
+
+            actions.quickSaveUrl = null;
+            actions.titleField = 'title';
+            actions.quickEditFields = {title: 'text', is_active: 'select'};
+            listing.rows = [{id: 4, title: 'Sale & offers', is_active: 1}, {id: 6, title: 'Other', is_active: 0}];
+            listing.visibleColumns = [{
+                index: 'title',
+                label: 'Title',
+                getLabel: function (row) {
+                    return row.title;
+                }
+            }, {
+                index: 'is_active',
+                label: 'Enabled',
+                flatOptions: function () {
+                    return [{value: 0, label: 'No'}, {value: 1, label: 'Yes'}];
+                }
+            }];
+            openPanel(actions, listing, editor, listing.rows[0], button);
+            dialog = document.querySelector('dialog.grid-quick-look[open]');
+            changeInput('Summer offers');
+            dialog.querySelector('.quick-look-save .action-secondary').click();
+            expect($.ajax.calls.first().args[0].data).toEqual({
+                items: {4: {title: 'Summer offers'}},
+                mageos_quick_look: {title: 'Sale & offers'},
+                isAjax: true
+            });
+            request.resolve({error: true, messages: ['Record changed']});
+            expect(dialog.querySelector('[role=alert]').textContent).toBe('Record changed');
+            expect(dialog.querySelector('input').value).toBe('Summer offers');
+            expect(dialog.querySelector('h2').textContent).toBe('Sale & offers');
+            expect(source.reload).not.toHaveBeenCalled();
+        });
+
         it('posts only the current record and reloads the grid after a confirmed save', function () {
             open();
             dialog.querySelector('.quick-look-nav button:last-child').click();

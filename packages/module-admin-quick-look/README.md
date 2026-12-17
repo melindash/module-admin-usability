@@ -14,6 +14,8 @@ Quick Look adds cell editing to standard product columns. When an extension supp
 
 If another editor changes the same product field while you save, Quick Look keeps your proposed changes open and asks you to refresh. Copy any text you want to keep before refreshing.
 
+CMS page and block edits check the title or enabled status you changed. If someone else saved a different value first, Save and Next stays on the current record with your proposed edits intact. Copy your changes before refreshing the grid. Reload open grids after deploying the updated JavaScript.
+
 ## Install Quick Look independently
 
 Copy the four directories from the same checkout. The catalog library provides PHP classes and has no enable step.
