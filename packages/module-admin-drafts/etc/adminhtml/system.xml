@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Mage-OS. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="admin">
+            <group id="mageos_drafts" translate="label" sortOrder="2050" showInDefault="1">
+                <label>Draft Recovery</label>
+                <field id="customer_enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Allow Customer Drafts</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Allow encrypted recovery copies of customer names and email addresses for up to 24 hours. Turning this off blocks access to existing copies but does not delete them.</comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

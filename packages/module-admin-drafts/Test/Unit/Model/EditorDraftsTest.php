@@ -12,6 +12,7 @@ use MageOS\AdminExperienceCore\Observer\NativeSave;
 use MageOS\AdminDrafts\Model\EditorDrafts;
 use Magento\Backend\Model\Auth\Session;
 use Magento\Framework\App\CacheInterface;
+use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\Request\Http;
 use Magento\Framework\DataObject;
 use Magento\Framework\Event;
@@ -40,6 +41,11 @@ class EditorDraftsTest extends TestCase
     /** @var string */
     private string $writer;
 
+    /** @var bool */
+    private bool $customerEnabled = false;
+    /** @var bool */
+    private bool $customerAccess = false;
+
     protected function setUp(): void
     {
         $this->scope = hash('sha256', 'product:8:store:1');
@@ -49,7 +55,10 @@ class EditorDraftsTest extends TestCase
         $session = $this->createStub(Session::class);
         $session->method('__call')->willReturn($user);
         $auth = $this->createStub(AuthorizationInterface::class);
-        $auth->method('isAllowed')->willReturnCallback(static fn ($acl) => $acl === 'Magento_Catalog::products');
+        $auth->method('isAllowed')->willReturnCallback(
+            fn ($acl) => $acl === 'Magento_Catalog::products'
+                || ($acl === 'Magento_Customer::manage' && $this->customerAccess)
+        );
         $cache = $this->createStub(CacheInterface::class);
         $cache->method('load')->willReturnCallback(fn ($key) => $this->cache[$key] ?? false);
         $cache->method('save')->willReturnCallback(function ($value, $key, $tags, $ttl) {
@@ -63,7 +72,12 @@ class EditorDraftsTest extends TestCase
         $encryptor->method('decrypt')->willReturnCallback(static fn ($value) => substr($value, 10));
         $locks = $this->createStub(LockManagerInterface::class);
         $locks->method('lock')->willReturn(true);
-        $this->drafts = new EditorDrafts($session, $auth, $cache, $encryptor, new Json(), $locks);
+        $config = $this->createStub(ScopeConfigInterface::class);
+        $config->method('isSetFlag')->willReturnCallback(function ($path) {
+            self::assertSame('admin/mageos_drafts/customer_enabled', $path);
+            return $this->customerEnabled;
+        });
+        $this->drafts = new EditorDrafts($session, $auth, $cache, $encryptor, new Json(), $locks, $config);
     }
 
     public function testOnlySameAdminAndEditorCanAccessSameStoreAndRecord(): void
@@ -78,6 +92,35 @@ class EditorDraftsTest extends TestCase
         self::assertSame([], $this->drafts->read('category', $this->scope)['fields']);
         $this->admin = 8;
         self::assertSame([], $this->drafts->read('product', $this->scope)['fields']);
+    }
+
+    public function testCustomerRequiresConsentAndPermissionOnEveryRequest(): void
+    {
+        $this->customerAccess = true;
+        self::assertFalse($this->drafts->allowed('customer', 7));
+        $this->customerEnabled = true;
+        self::assertTrue($this->drafts->allowed('customer', 7));
+        self::assertFalse($this->drafts->allowed('customer', 8));
+        $this->customerAccess = false;
+        self::assertFalse($this->drafts->allowed('customer', 7));
+        self::assertTrue($this->drafts->allowed('product', 7));
+    }
+
+    public function testOptingOutBlocksReadsOfEarlierCustomerDrafts(): void
+    {
+        $this->customerEnabled = true;
+        $payload = '[{"key":"data.customer.firstname","before":"A","after":"B"}]';
+        $this->drafts->write('customer', $this->scope, '', $this->writer, 1, $payload);
+        self::assertSame('B', $this->drafts->read('customer', $this->scope)['fields'][0]['after']);
+        $this->customerEnabled = false;
+        $this->expectException(\InvalidArgumentException::class);
+        $this->drafts->read('customer', $this->scope);
+    }
+
+    public function testCustomerBackupCannotWriteWithoutOptIn(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->drafts->write('customer', $this->scope, '', $this->writer, 1, '[]');
     }
 
     public function testSaveAndDiscardRejectLateBackupsAndOtherWriters(): void
@@ -167,6 +210,7 @@ class EditorDraftsTest extends TestCase
     #[DataProvider('invalidPayloads')]
     public function testRejectsSensitiveOrMalformedFields(string $type, string $payload): void
     {
+        $this->customerEnabled = true;
         $this->expectException(\InvalidArgumentException::class);
         $this->drafts->write($type, $this->scope, '', $this->writer, 1, $payload);
     }

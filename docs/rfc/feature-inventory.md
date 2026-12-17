@@ -56,7 +56,7 @@
 | Exit and session warnings | Warn on tracked unsaved work. Stay signed in makes an authenticated request. There is no idle polling. |
 | [Selective recovery](../screenshots/draft-recovery.png) | Review changed fields after reopening. Skip changed baselines and newer local edits. Restoring updates the form. Save remains explicit. |
 | CMS body recovery | Compare inert HTML and restore the whole main Content field in rich text, HTML source or Page Builder. Apply open settings and wait for rendering and backup. Uploads are excluded. |
-| Private copies | Encrypted server cache, up to 24 hours. Eviction can end recovery earlier. Customer drafts cover names and email only. Review retention and access before any rollout. |
+| Private copies | Encrypted server cache, up to 24 hours. Eviction can end recovery earlier. Customer drafts are off by default and cover names and email only when enabled. Review retention and access before any rollout. |
 
 **Verification.** See the [pilot test results](../submission/pilot.md#verification) for automated coverage and release checks still needed.
 

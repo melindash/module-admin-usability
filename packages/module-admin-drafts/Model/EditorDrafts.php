@@ -10,6 +10,7 @@ namespace MageOS\AdminDrafts\Model;
 use Magento\Backend\Model\Auth\Session;
 use MageOS\AdminExperienceCore\Api\SaveListenerInterface;
 use Magento\Framework\App\CacheInterface;
+use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\Encryption\EncryptorInterface;
 use Magento\Framework\Lock\LockManagerInterface;
@@ -25,6 +26,7 @@ class EditorDrafts implements SaveListenerInterface
         'cms_page' => 'Magento_Cms::save',
         'cms_block' => 'Magento_Cms::block'
     ];
+    private const CUSTOMER_ENABLED = 'admin/mageos_drafts/customer_enabled';
     private const TTL = 86400;
     private const FIELD_LIMIT = 49152;
     private const CMS_LIMIT = 1048576;
@@ -36,6 +38,7 @@ class EditorDrafts implements SaveListenerInterface
      * @param EncryptorInterface $encryptor
      * @param Json $json
      * @param LockManagerInterface $locks
+     * @param ScopeConfigInterface $config
      */
     public function __construct(
         private readonly Session $session,
@@ -43,7 +46,8 @@ class EditorDrafts implements SaveListenerInterface
         private readonly CacheInterface $cache,
         private readonly EncryptorInterface $encryptor,
         private readonly Json $json,
-        private readonly LockManagerInterface $locks
+        private readonly LockManagerInterface $locks,
+        private readonly ScopeConfigInterface $config
     ) {
     }
 
@@ -57,7 +61,19 @@ class EditorDrafts implements SaveListenerInterface
     public function allowed(string $type, int $owner): bool
     {
         return $owner > 0 && $owner === (int)$this->session->getUser()?->getId()
-            && isset(self::ACCESS[$type]) && $this->authorization->isAllowed(self::ACCESS[$type]);
+            && $this->enabled($type) && $this->authorization->isAllowed(self::ACCESS[$type]);
+    }
+
+    /**
+     * Customer contact details require a separate site-wide opt-in.
+     *
+     * @param string $type
+     * @return bool
+     */
+    private function enabled(string $type): bool
+    {
+        return isset(self::ACCESS[$type])
+            && ($type !== 'customer' || $this->config->isSetFlag(self::CUSTOMER_ENABLED));
     }
 
     /**
@@ -69,7 +85,7 @@ class EditorDrafts implements SaveListenerInterface
      */
     private function key(string $type, string $scope): string
     {
-        if (!preg_match('/^[a-f0-9]{64}$/D', $scope) || !isset(self::ACCESS[$type])) {
+        if (!preg_match('/^[a-f0-9]{64}$/D', $scope) || !$this->enabled($type)) {
             throw new \InvalidArgumentException();
         }
         return 'mageos_draft_' . hash('sha256', $this->session->getUser()->getId() . ':' . $type . ':' . $scope);

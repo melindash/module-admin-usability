@@ -1,6 +1,6 @@
 # MageOS_AdminDrafts
 
-Optional recovery for products, categories, customers, CMS pages and CMS blocks. Install this package only if your organization permits temporary storage of unsaved edits, including customer names and email addresses.
+Optional recovery for products, categories, CMS pages and CMS blocks. Install this package only if your organization permits temporary storage of unsaved edits. Customer recovery requires a separate opt-in.
 
 ## Install
 
@@ -13,6 +13,14 @@ bin/magento cache:clean
 ```
 
 Rebuild generated code and admin static assets as required by your deployment. Reload open tabs so they use the signed `admindrafts/draft/index` route.
+
+## Customer privacy
+
+**Allow Customer Drafts** defaults to **No**. Find a Field and per-field undo still work on customer forms. Review who has access to customer accounts, the encrypted cache and its backups before allowing temporary storage of customer names and email addresses.
+
+To opt in for all store views, go to **Stores → Configuration → Advanced → Admin → Draft Recovery**, set **Allow Customer Drafts** to **Yes** and save the configuration. The corresponding configuration path is `admin/mageos_drafts/customer_enabled`. Refresh the configuration cache and reopen the customer editor.
+
+Set the option back to **No** to stop new customer backups and block access to existing ones. Refresh the configuration cache and reload open forms. Unexpired copies can become available again if you turn recovery back on.
 
 ## Recover an edit
 

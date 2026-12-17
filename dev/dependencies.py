@@ -31,6 +31,7 @@ PLATFORM = {
     "magento/module-backend": "102.0.0",
     "magento/module-catalog": "104.0.0",
     "magento/module-cms": "104.0.0",
+    "magento/module-config": "101.0.0",
     "magento/module-customer": "103.0.0",
     "magento/module-sales": "103.0.0",
     "magento/module-store": "101.0.0",
