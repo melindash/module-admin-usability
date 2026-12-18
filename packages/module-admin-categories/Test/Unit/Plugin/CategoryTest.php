@@ -160,4 +160,37 @@ class CategoryTest extends TestCase
         $plugin = new CategoryEditor($factory, $recent, $session);
         self::assertSame($json, $plugin->aroundExecute($controller, static fn () => $page));
     }
+
+    public static function removedEditorBlocks(): array
+    {
+        return [['category.tree'], ['page.actions.toolbar'], ['category.edit']];
+    }
+
+    #[DataProvider('removedEditorBlocks')]
+    public function testPartialRequestConflictsWhenALayoutUpdateRemovedAnEditorBlock(string $removed): void
+    {
+        $request = $this->createStub(Http::class);
+        $request->method('getHeader')->willReturn('1');
+        $controller = $this->createStub(Edit::class);
+        $controller->method('getRequest')->willReturn($request);
+        $layout = $this->createStub(Layout::class);
+        $layout->method('renderElement')->willReturn('html');
+        $blocks = [
+            'category.tree' => $this->createStub(TreeBlock::class),
+            'page.actions.toolbar' => $this->createStub(Template::class),
+            'category.edit' => $this->createStub(EditBlock::class)
+        ];
+        $blocks[$removed] = false;
+        $layout->method('getBlock')->willReturnCallback(static fn (string $name) => $blocks[$name]);
+        $page = $this->createStub(Page::class);
+        $page->method('getLayout')->willReturn($layout);
+        $json = $this->createMock(Json::class);
+        $json->expects(self::once())->method('setHttpResponseCode')->with(409)->willReturnSelf();
+        $json->expects(self::once())->method('setData')->with(['error' => true])->willReturnSelf();
+        $factory = $this->createStub(JsonFactory::class);
+        $factory->method('create')->willReturn($json);
+        $recent = $this->createStub(RecentCategories::class);
+        $plugin = new CategoryEditor($factory, $recent, $this->createStub(Session::class));
+        self::assertSame($json, $plugin->aroundExecute($controller, static fn () => $page));
+    }
 }

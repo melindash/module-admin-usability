@@ -57,7 +57,9 @@ class CategoryEditor
         $layout = $page->getLayout();
         $form = $layout->renderElement('category_form');
         $tree = $layout->getBlock('category.tree');
-        if (!$tree || !$form) {
+        $toolbar = $layout->getBlock('page.actions.toolbar');
+        $edit = $layout->getBlock('category.edit');
+        if (!$tree || !$form || !$toolbar || !$edit) {
             return $this->jsonFactory->create()->setHttpResponseCode(409)->setData(['error' => true]);
         }
         $category = $tree->getCategory();
@@ -73,9 +75,9 @@ class CategoryEditor
             'path' => $category->getPathIds(),
             'title' => $title,
             'form' => $form,
-            'actions' => $layout->getBlock('page.actions.toolbar')->getChildHtml(),
+            'actions' => $toolbar->getChildHtml(),
             'switcher' => $layout->renderElement('category.store.switcher'),
-            'refreshUrl' => $layout->getBlock('category.edit')->getRefreshPathUrl(),
+            'refreshUrl' => $edit->getRefreshPathUrl(),
             'canAdd' => $tree->canAddSubCategory(),
             'recent' => $recent
         ]);
