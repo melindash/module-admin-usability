@@ -59,6 +59,15 @@ define([
             expect(name.initialValue).toBe('Sale');
         });
 
+        it('keeps one listener per move notification across category switches', function () {
+            categoryForm(original)({refreshUrl: '/refresh/9'});
+            categoryForm(original)({refreshUrl: '/refresh/10'});
+            tree.triggerHandler('TreeConfig.categoryMove.jstree');
+            $('body').triggerHandler('categoryMove.tree');
+            expect(requests.length).toBe(2);
+            expect(original).not.toHaveBeenCalled();
+        });
+
         it('ignores late replies after another move or a switch', function () {
             categoryForm(original)({refreshUrl: '/refresh/9'});
             tree.triggerHandler('TreeConfig.categoryMove.jstree');

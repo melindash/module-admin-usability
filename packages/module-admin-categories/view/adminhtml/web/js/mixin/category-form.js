@@ -56,9 +56,13 @@ define(['jquery', 'ko', 'Magento_Ui/js/modal/alert'], function ($, ko, alert) {
                 });
             }
 
+            // Core's handler keeps the refresh URL of the first category, so after an in-place switch it would
+            // write the previous category's id and path. Each switch initializes the form again, so replace the
+            // previous editor's listeners rather than adding to them.
             // jsTree dispatches move success directly on the tree without bubbling.
-            $('#tree-div').on('TreeConfig.categoryMove.jstree', refreshPath);
-            $('body').on('categoryMove.tree.mageosCategory', refreshPath);
+            $('#tree-div').off('TreeConfig.mageosCategory')
+                .on('TreeConfig.categoryMove.jstree.mageosCategory', refreshPath);
+            $('body').off('categoryMove.mageosCategory').on('categoryMove.tree.mageosCategory', refreshPath);
         };
     };
 });
