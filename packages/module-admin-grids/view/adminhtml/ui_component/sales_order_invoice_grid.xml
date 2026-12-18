@@ -8,9 +8,10 @@
 <listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
     <columns name="sales_order_invoice_columns">
-        <actionsColumn name="actions" component="MageOS_AdminGrids/js/grid/columns/actions">
+        <actionsColumn name="actions">
             <argument name="data" xsi:type="array">
                 <item name="config" xsi:type="array">
+                    <item name="mageosComponent" xsi:type="string">MageOS_AdminGrids/js/grid/columns/actions</item>
                     <item name="titleField" xsi:type="string">increment_id</item>
                 </item>
             </argument>
