@@ -26,6 +26,8 @@ use Magento\Framework\Controller\Result\Json;
 use Magento\Framework\Controller\Result\JsonFactory;
 use Magento\Framework\Data\Tree\Node;
 use Magento\Framework\View\Element\Template;
+use Magento\Framework\Math\Random;
+use Magento\Framework\View\Helper\SecureHtmlRender\HtmlRenderer;
 use Magento\Framework\View\Helper\SecureHtmlRenderer;
 use Magento\Framework\View\Layout;
 use Magento\Framework\View\Result\Page;
@@ -52,6 +54,35 @@ class CategoryTest extends TestCase
         self::assertNull($plugin->beforeRenderTag($renderer, 'script', $attributes, $script, false));
         self::assertNull($plugin->beforeRenderTag($renderer, 'script', [], 'window.startEditor();'));
         self::assertNull($plugin->beforeRenderTag($renderer, 'style', [], $script));
+    }
+
+    /**
+     * ListenerScope matches core-generated script text, so a core format change must fail here, not in the browser.
+     */
+    public function testCoreGeneratedListenerStillMatchesTheScopePattern(): void
+    {
+        $request = $this->createStub(Http::class);
+        $request->method('getFullActionName')->willReturn('catalog_category_edit');
+        $random = $this->createStub(Random::class);
+        $random->method('getRandomString')->willReturn('Xy12ab34Cd');
+        $core = $this->getMockBuilder(SecureHtmlRenderer::class)
+            ->setConstructorArgs([$this->createStub(HtmlRenderer::class), $random])
+            ->onlyMethods(['renderTag'])
+            ->getMock();
+        $rendered = null;
+        $core->expects(self::once())->method('renderTag')->willReturnCallback(
+            function (string $tag, array $attributes, ?string $content, bool $text) use (&$rendered): string {
+                $rendered = [$tag, $attributes, $content, $text];
+
+                return '';
+            }
+        );
+
+        $core->renderEventListenerAsTag('onclick', 'save()', '#save');
+        $scoped = (new ListenerScope($request))->beforeRenderTag($core, ...$rendered);
+
+        self::assertIsArray($scoped, 'Core listener script format changed; update ListenerScope.');
+        self::assertSame("(function () {\n" . $rendered[2] . "\n})();", $scoped[2]);
     }
 
     public function testSaveUsesTheSelectedStoreRootWithoutLoadingTheTree(): void
