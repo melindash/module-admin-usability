@@ -11,8 +11,11 @@
         <sequence>
             <module name="MageOS_AdminExperienceCore"/>
             <module name="MageOS_AdminGrids"/>
+            <module name="Magento_AsynchronousOperations"/>
+            <module name="Magento_Authorization"/>
             <module name="Magento_Backend"/>
             <module name="Magento_Catalog"/>
+            <module name="Magento_MessageQueue"/>
             <module name="Magento_Store"/>
             <module name="Magento_Ui"/>
         </sequence>

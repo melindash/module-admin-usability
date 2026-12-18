@@ -31,11 +31,15 @@ REQUIRES = {
 # Synthetic lower bounds, not a substitute for installing the distribution.
 PLATFORM = {
     "magento/framework": "103.0.0",
+    "magento/framework-message-queue": "100.4.0",
+    "magento/module-asynchronous-operations": "100.4.0",
+    "magento/module-authorization": "100.4.0",
     "magento/module-backend": "102.0.0",
     "magento/module-catalog": "104.0.0",
     "magento/module-cms": "104.0.0",
     "magento/module-config": "101.0.0",
     "magento/module-customer": "103.0.0",
+    "magento/module-message-queue": "100.4.0",
     "magento/module-sales": "103.0.0",
     "magento/module-store": "101.0.0",
     "magento/module-ui": "101.0.0",
@@ -77,7 +81,7 @@ def check_packages():
                 raise ValueError(f"Inconsistent registration for {name}")
             sequence = {item.get("name") for item in entry.findall("sequence/module")}
             expected = {module(dep) for dep in dependencies - {CATALOG}}
-            expected.update("Magento_" + key.split("-")[-1].title()
+            expected.update("Magento_" + "".join(map(str.title, key.removeprefix("magento/module-").split("-")))
                             for key in data["require"] if key.startswith("magento/module-"))
             if sequence != expected:
                 raise ValueError(f"Sequence mismatch for {name}: {sequence ^ expected}")

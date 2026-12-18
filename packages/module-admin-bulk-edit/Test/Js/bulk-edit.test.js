@@ -251,8 +251,11 @@ define([
             expect($.ajax.calls.mostRecent().args[0].data).toEqual({
                 operation: 'apply', ids: [2], token: 'categories', isAjax: true
             });
-            apply.resolve({error: false, updated: 1});
+            apply.resolve({error: false, scheduled: 2, updated: 1});
             expect(ids.deselectAll).toHaveBeenCalledTimes(1);
+            expect(dialog.querySelector('.bulk-message[role=status]').textContent).toBe(
+                'Category changes for 1 products are scheduled. Track them under System > Action Logs > Bulk Actions.'
+            );
         });
 
         it('handles Escape in an empty category search without a native cancel event', function () {
