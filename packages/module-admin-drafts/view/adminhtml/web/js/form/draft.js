@@ -165,7 +165,10 @@ define([
                     }
                 });
             } catch (error) {
-                panel.status.textContent = $t('Content could not be restored. Your recovery copy is still available.');
+                panel.status.textContent = error && error.reload ?
+                    $t('Content could not be restored and the editor could not be reset. Reload the page. ' +
+                        'Your recovery copy is still available.') :
+                    $t('Content could not be restored. Your recovery copy is still available.');
 
                 return;
             } finally {

@@ -65,6 +65,47 @@ define([
             expect(editor.off).toHaveBeenCalledWith(jasmine.any(String), onInput);
         });
 
+        function pageBuilder(build, editor) {
+            var modules = {
+                'Magento_PageBuilder/js/stage-builder': build,
+                'Magento_PageBuilder/js/utils/editor': editor
+            };
+
+            Object.keys(modules).forEach(function (name) {
+                require.undef(name);
+                define(name, function () {
+                    return modules[name];
+                });
+            });
+            component.initPageBuilder = function () {};
+            component.pageBuilder = {
+                config: {}, destroy: jasmine.createSpy('destroy'),
+                stage: {loading: ko.observable(false), renderingLocks: [{state: ko.observable('resolved')}]}
+            };
+            adapter = create('cms_block', entries);
+        }
+
+        it('leaves the stage alone when the Page Builder import API changed', async function () {
+            pageBuilder(function () {}, {});
+            await expectAsync(adapter.restore(row)).toBeRejected();
+            expect(component.pageBuilder.destroy).not.toHaveBeenCalled();
+            require.undef('Magento_PageBuilder/js/stage-builder');
+            require.undef('Magento_PageBuilder/js/utils/editor');
+        });
+
+        it('asks for a reload when the previous content cannot be rebuilt', async function () {
+            pageBuilder(function () {
+                return Promise.reject(new Error('import failed'));
+            }, {
+                escapeDoubleQuoteWithinWidgetDirective: function (markup) {
+                    return markup;
+                }
+            });
+            await expectAsync(adapter.restore(row)).toBeRejectedWith(jasmine.objectContaining({reload: true}));
+            require.undef('Magento_PageBuilder/js/stage-builder');
+            require.undef('Magento_PageBuilder/js/utils/editor');
+        });
+
         it('skips Page Builder startup markup and guards pending renders', function () {
             var first = ko.observable('pending'), second = ko.observable('pending'),
                 locks = [{state: first}];
