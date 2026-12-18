@@ -13,6 +13,7 @@ use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\Controller\Result\Json;
 use Magento\Framework\Controller\Result\JsonFactory;
 use MageOS\AdminDrafts\Model\EditorDrafts;
+use Psr\Log\LoggerInterface;
 
 /** Authenticated form-key protected draft operations. */
 class Index extends Action implements HttpPostActionInterface
@@ -21,11 +22,13 @@ class Index extends Action implements HttpPostActionInterface
      * @param Context $context
      * @param JsonFactory $jsonFactory
      * @param EditorDrafts $drafts
+     * @param LoggerInterface $logger
      */
     public function __construct(
         Context $context,
         private readonly JsonFactory $jsonFactory,
-        private readonly EditorDrafts $drafts
+        private readonly EditorDrafts $drafts,
+        private readonly LoggerInterface $logger
     ) {
         parent::__construct($context);
     }
@@ -48,28 +51,59 @@ class Index extends Action implements HttpPostActionInterface
         $request = $this->getRequest();
         $result = $this->jsonFactory->create();
         $result->setHeader('Cache-Control', 'no-store, private', true);
-        $type = $request->getParam('type');
-        $scope = $request->getParam('scope');
+        $operation = $request->getParam('operation');
+        if (!in_array($operation, ['extend', 'read', 'write'], true)) {
+            return $result->setHttpResponseCode(400)->setData(['ok' => false]);
+        }
         try {
             // A normal authenticated backend request already refreshes the session.
-            $data = match ($request->getParam('operation')) {
+            $data = match ($operation) {
                 'extend' => [],
-                'read' => $this->drafts->read($type, $scope),
+                'read' => $this->drafts->read($this->text('type'), $this->text('scope')),
                 'write' => ['accepted' => $this->drafts->write(
-                    $type,
-                    $scope,
-                    $request->getParam('base'),
-                    $request->getParam('writer'),
-                    (int)$request->getParam('sequence'),
-                    $request->getParam('fields')
-                )],
-                default => throw new \InvalidArgumentException()
+                    $this->text('type'),
+                    $this->text('scope'),
+                    $this->text('base'),
+                    $this->text('writer'),
+                    $this->sequence(),
+                    $this->text('fields')
+                )]
             };
             return $result->setData(['ok' => true] + $data);
-        } catch (\InvalidArgumentException | \TypeError) {
+        } catch (\InvalidArgumentException) {
             return $result->setHttpResponseCode(400)->setData(['ok' => false]);
-        } catch (\Exception) {
+        } catch (\Throwable $exception) {
+            $this->logger->warning('Admin draft request failed.', ['exception_type' => $exception::class]);
             return $result->setHttpResponseCode(503)->setData(['ok' => false]);
         }
+    }
+
+    /**
+     * Read a required string parameter.
+     *
+     * @param string $name
+     * @return string
+     */
+    private function text(string $name): string
+    {
+        $value = $this->getRequest()->getParam($name);
+        if (!is_string($value)) {
+            throw new \InvalidArgumentException();
+        }
+        return $value;
+    }
+
+    /**
+     * Read the writer sequence without casting arrays or decimals.
+     *
+     * @return int
+     */
+    private function sequence(): int
+    {
+        $value = filter_var($this->getRequest()->getParam('sequence'), FILTER_VALIDATE_INT);
+        if ($value === false) {
+            throw new \InvalidArgumentException();
+        }
+        return $value;
     }
 }
