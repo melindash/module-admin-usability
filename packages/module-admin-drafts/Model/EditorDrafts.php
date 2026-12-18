@@ -15,6 +15,7 @@ use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\Encryption\EncryptorInterface;
 use Magento\Framework\Lock\LockManagerInterface;
 use Magento\Framework\Serialize\Serializer\Json;
+use Psr\Log\LoggerInterface;
 
 /** Temporary, encrypted recovery copies. Never write to an entity or the form data persistor. */
 class EditorDrafts implements SaveListenerInterface
@@ -42,6 +43,7 @@ class EditorDrafts implements SaveListenerInterface
      * @param Json $json
      * @param LockManagerInterface $locks
      * @param ScopeConfigInterface $config
+     * @param LoggerInterface $logger
      */
     public function __construct(
         private readonly Session $session,
@@ -50,7 +52,8 @@ class EditorDrafts implements SaveListenerInterface
         private readonly EncryptorInterface $encryptor,
         private readonly Json $json,
         private readonly LockManagerInterface $locks,
-        private readonly ScopeConfigInterface $config
+        private readonly ScopeConfigInterface $config,
+        private readonly LoggerInterface $logger
     ) {
     }
 
@@ -232,9 +235,11 @@ class EditorDrafts implements SaveListenerInterface
         }
         try {
             $this->write($type, $parts[1], $parts[3], $parts[2], PHP_INT_MAX, '[]');
-        } catch (\Exception) {
+        } catch (\Exception $exception) {
             // Cache failure must never turn a successful entity save into a failed one.
-            return;
+            $this->logger->warning('Admin draft could not be cleared after save.', [
+                'exception_type' => $exception::class
+            ]);
         }
     }
 

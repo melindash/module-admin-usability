@@ -24,6 +24,7 @@ use Magento\Framework\Serialize\Serializer\Json;
 use Magento\User\Model\User;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\AbstractLogger;
 use Psr\Log\NullLogger;
 
 class EditorDraftsTest extends TestCase
@@ -53,6 +54,12 @@ class EditorDraftsTest extends TestCase
     /** @var bool */
     private bool $customerAccess = false;
 
+    /** @var bool */
+    private bool $lockAvailable = true;
+
+    /** @var array<int, array> */
+    private array $logged = [];
+
     protected function setUp(): void
     {
         $this->scope = hash('sha256', 'product:8:store:1');
@@ -79,13 +86,24 @@ class EditorDraftsTest extends TestCase
         $encryptor->method('encrypt')->willReturnCallback(static fn ($value) => 'encrypted:' . $value);
         $encryptor->method('decrypt')->willReturnCallback(static fn ($value) => substr($value, 10));
         $locks = $this->createStub(LockManagerInterface::class);
-        $locks->method('lock')->willReturn(true);
+        $locks->method('lock')->willReturnCallback(fn () => $this->lockAvailable);
         $config = $this->createStub(ScopeConfigInterface::class);
         $config->method('isSetFlag')->willReturnCallback(function ($path) {
             $this->configPaths[] = $path;
             return $this->customerEnabled;
         });
-        $this->drafts = new EditorDrafts($session, $auth, $cache, $encryptor, new Json(), $locks, $config);
+        $logged = &$this->logged;
+        $logger = new class ($logged) extends AbstractLogger {
+            public function __construct(private array &$records)
+            {
+            }
+
+            public function log($level, \Stringable|string $message, array $context = []): void
+            {
+                $this->records[] = [$level, (string)$message, $context];
+            }
+        };
+        $this->drafts = new EditorDrafts($session, $auth, $cache, $encryptor, new Json(), $locks, $config, $logger);
     }
 
     protected function assertPostConditions(): void
@@ -197,6 +215,16 @@ class EditorDraftsTest extends TestCase
         self::assertNotEmpty($this->drafts->read('product', $this->scope)['fields']);
         $this->drafts->afterSave('catalog_product', 8, 1, $receipt);
         self::assertSame([], $this->drafts->read('product', $this->scope)['fields']);
+    }
+
+    public function testAFailedClearAfterSaveIsLoggedWithoutBlockingTheSave(): void
+    {
+        $this->drafts->write('product', $this->scope, '', $this->writer, 1, self::CHANGES);
+        $this->lockAvailable = false;
+        $this->drafts->afterSave('catalog_product', 8, 1, $this->scope . '.' . $this->writer . '.');
+        self::assertSame([[
+            'warning', 'Admin draft could not be cleared after save.', ['exception_type' => \RuntimeException::class]
+        ]], $this->logged);
     }
 
     public function testNoDraftSurvivesItsLifetimeEvenIfTheCacheReturnsIt(): void
