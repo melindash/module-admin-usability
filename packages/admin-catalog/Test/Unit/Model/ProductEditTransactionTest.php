@@ -20,6 +20,9 @@ class ProductEditTransactionTest extends TestCase
     /** @var AdapterInterface */
     private AdapterInterface $connection;
 
+    /** @var Attribute */
+    private Attribute $attribute;
+
     /** @var ProductEditTransaction */
     private ProductEditTransaction $transaction;
 
@@ -30,10 +33,10 @@ class ProductEditTransactionTest extends TestCase
         $resource->method('getConnection')->willReturn($this->connection);
         $resource->method('getEntityTable')->willReturn('test_product');
         $resource->method('getLinkField')->willReturn('row_id');
-        $attribute = $this->createStub(Attribute::class);
-        $attribute->method('getId')->willReturn(99);
-        $attribute->method('getBackendTable')->willReturn('test_product_int');
-        $resource->method('getAttribute')->willReturn($attribute);
+        $this->attribute = $this->createStub(Attribute::class);
+        $this->attribute->method('getId')->willReturn(99);
+        $this->attribute->method('getBackendTable')->willReturn('test_product_int');
+        $resource->method('getAttribute')->willReturn($this->attribute);
         $this->transaction = new ProductEditTransaction($resource);
     }
 
@@ -44,7 +47,7 @@ class ProductEditTransactionTest extends TestCase
         $select = $this->createMock(Select::class);
         $select->expects(self::exactly(2))->method('from')->willReturnCallback(
             static function ($table, $columns) use (&$steps, $select) {
-                self::assertSame(['row_id'], $columns);
+                self::assertSame($table === 'test_product' ? ['entity_id', 'row_id'] : ['row_id'], $columns);
                 $steps[] = $table;
                 return $select;
             }
@@ -62,30 +65,54 @@ class ProductEditTransactionTest extends TestCase
             ->willReturnCallback(static function () use (&$steps) {
                 $steps[] = 'begin';
             });
-        $this->connection->expects(self::exactly(2))->method('fetchCol')
-            ->with($select)->willReturn([11, 13], [11, 11, 13]);
+        // Product 1 has two staged versions.
+        $this->connection->expects(self::once())->method('fetchAll')->with($select)->willReturn([
+            ['entity_id' => '1', 'row_id' => '11'],
+            ['entity_id' => '1', 'row_id' => '12'],
+            ['entity_id' => '3', 'row_id' => '13']
+        ]);
+        $this->connection->expects(self::once())->method('fetchCol')->with($select)->willReturn([11, 12, 13]);
         $this->connection->expects(self::once())->method('commit')
             ->willReturnCallback(static function () use (&$steps) {
                 $steps[] = 'commit';
             });
-        $this->transaction->run([3, 1], ['visibility'], static function () use (&$steps): void {
+        $this->transaction->run([3, 1, '1'], ['visibility'], static function () use (&$steps): void {
             $steps[] = 'reload and update';
         });
         self::assertSame(['begin', 'test_product', 'test_product_int', 'reload and update', 'commit'], $steps);
         self::assertSame([
             'entity_id IN (?)' => [1, 3],
-            'row_id IN (?)' => [11, 13],
+            'row_id IN (?)' => [11, 12, 13],
             'attribute_id IN (?)' => [99]
         ], $conditions);
     }
 
+    public function testMissingProductRollsBackBeforeSaving(): void
+    {
+        $this->stubSelect();
+        $this->connection->method('fetchAll')->willReturn([['entity_id' => '1', 'row_id' => '11']]);
+        $this->connection->expects(self::once())->method('rollBack');
+        $this->connection->expects(self::never())->method('commit');
+        $this->expectExceptionMessage('The product selection changed.');
+        $this->transaction->run([1, 2], ['visibility'], static function (): void {
+            self::fail('Saved without every product.');
+        });
+    }
+
+    public function testStaticAttributesAreRejectedBeforeLocking(): void
+    {
+        $this->attribute->method('isStatic')->willReturn(true);
+        $this->connection->expects(self::never())->method('beginTransaction');
+        $this->expectException(LocalizedException::class);
+        $this->expectExceptionMessage('The "sku" attribute cannot be edited here.');
+        $this->transaction->run([1], ['sku'], static function (): void {
+        });
+    }
+
     public function testConflictRollsBackWithoutCommit(): void
     {
-        $select = $this->createStub(Select::class);
-        foreach (['from', 'where', 'order', 'forUpdate'] as $method) {
-            $select->method($method)->willReturnSelf();
-        }
-        $this->connection->method('select')->willReturn($select);
+        $this->stubSelect();
+        $this->connection->method('fetchAll')->willReturn([['entity_id' => '1', 'row_id' => '11']]);
         $this->connection->method('fetchCol')->willReturn([11]);
         $this->connection->expects(self::once())->method('rollBack');
         $this->connection->expects(self::never())->method('commit');
@@ -94,5 +121,14 @@ class ProductEditTransactionTest extends TestCase
         $this->transaction->run([1], ['visibility'], static function (): void {
             throw new LocalizedException(__('Changed during save'));
         });
+    }
+
+    private function stubSelect(): void
+    {
+        $select = $this->createStub(Select::class);
+        foreach (['from', 'where', 'order', 'forUpdate'] as $method) {
+            $select->method($method)->willReturnSelf();
+        }
+        $this->connection->method('select')->willReturn($select);
     }
 }
