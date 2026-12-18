@@ -23,6 +23,8 @@ class PageDesign
     /**
      * Restore missing design fields before the controller supplies null defaults.
      *
+     * Runs inside CmsEdit, which has already checked the single Quick Look row exists and locked it.
+     *
      * @param InlineEdit $subject
      * @return void
      */
@@ -30,7 +32,8 @@ class PageDesign
     {
         $request = $subject->getRequest();
         $items = $request->getParam('items');
-        if (!$request->getParam('isAjax') || !is_array($items)) {
+        $quickLook = $request->getParam('mageos_quick_look') !== null;
+        if (!$quickLook || !$request->getParam('isAjax') || !is_array($items)) {
             return;
         }
         foreach ($items as $id => $changes) {
