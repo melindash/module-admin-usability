@@ -57,6 +57,29 @@ define([
             }
         });
 
+        it('still initializes and destroys category fields when core event internals are missing', function () {
+            var destroyed = jasmine.createSpy('destroy'),
+                Field = fieldEvents(Class.extend({
+                    initialize: function () {
+                        return this;
+                    },
+                    destroy: destroyed
+                })),
+                saved = events.arrEvents,
+                field;
+
+            events.arrEvents = undefined;
+            try {
+                field = new Field({name: 'category_form.category_form.image'});
+                field.categoryListeners = [{method: 'broken'}, {handler: null, method: null}];
+                spyOn(events, 'removeEventHandler').and.throwError('changed internals');
+                field.destroy();
+                expect(destroyed).toHaveBeenCalledTimes(1);
+            } finally {
+                events.arrEvents = saved;
+            }
+        });
+
         it('unsubscribes a field observer without removing the same callback on another root', function () {
             var get = jasmine.createSpy(),
                 observer = observe({get: get, off: jasmine.createSpy()}),
