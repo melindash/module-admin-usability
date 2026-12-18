@@ -76,6 +76,31 @@ define([
             expect(JSON.parse(localStorage.getItem(prefix + 'product.fields'))).toEqual(['main:product[name]']);
         });
 
+        it('walks the form once per structure change for every tool and stops once they are released', function () {
+            var walks = 0;
+
+            function extra(index) {
+                return Object.assign({}, field, {
+                    label: index, index: index, uid: 'tools-' + index, inputName: index, value: ko.observable('')
+                });
+            }
+
+            mount('cms_page_form.cms_page_form', [field]);
+            Object.defineProperty(form, 'label', {
+                get: function () {
+                    walks++;
+
+                    return '';
+                }
+            });
+            form.elems.push(extra('sku'));
+            expect(walks).toBe(1);
+            unmount();
+            walks = 0;
+            form.elems.push(extra('weight'));
+            expect(walks).toBe(0);
+        });
+
         it('releases dialogs and listeners before binding the next category', function () {
             var previous;
 

@@ -12,9 +12,7 @@ define([
     function bind(form, trigger, settings, editor) {
         var customer = settings.type === 'customer',
             typing = ko.observable(null),
-            entries = ko.pureComputed(function () {
-                return fields.collect(form);
-            }),
+            entries = fields.observe(form),
             content = cmsContent(settings.type, entries),
             snapshot = ko.pureComputed(function () {
                 var state = drafts.snapshot(entries(), customer, typing()),

@@ -5,6 +5,8 @@
 define(['ko', 'mage/translate', './context'], function (ko, $t, context) {
     'use strict';
 
+    var shared = new WeakMap();
+
     function normalize(text) {
         return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
             .replace(/[_\s-]+/g, ' ').trim();
@@ -95,6 +97,25 @@ define(['ko', 'mage/translate', './context'], function (ko, $t, context) {
         return fields;
     }
 
+    /**
+     * Each editor tool depends on the field list. Sharing one walk per form runs it once per visibility or
+     * child change instead of once per tool. It stays synchronous so a tool never reads a stale list.
+     */
+    function observe(form) {
+        var entries = shared.get(form);
+
+        if (!entries) {
+            entries = ko.pureComputed(function () {
+                return collect(form);
+            });
+            shared.set(form, entries);
+        }
+
+        return ko.pureComputed(function () {
+            return entries();
+        });
+    }
+
     /** Match all terms and keep form order for fields with the same rank. */
     function search(fields, value) {
         var query = normalize(value),
@@ -120,6 +141,7 @@ define(['ko', 'mage/translate', './context'], function (ko, $t, context) {
 
     return {
         collect: collect,
+        observe: observe,
         search: search
     };
 });
