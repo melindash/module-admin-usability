@@ -51,12 +51,16 @@ class NativeSave implements ObserverInterface, ResetAfterRequestInterface
             return;
         }
         $event = $observer->getEvent();
-        $customer = $action === 'customer_index_save';
-        $expected = $customer ? 'adminhtml_customer_save_after' : $type . '_save_commit_after';
+        [$expected, $field] = match ($action) {
+            'customer_index_save' => ['adminhtml_customer_save_after', 'customer'],
+            // Configurable children commit before their parent, so a commit event cannot identify the edited product.
+            'catalog_product_save' => ['controller_action_catalog_product_save_entity_after', 'product'],
+            default => [$type . '_save_commit_after', 'data_object']
+        };
         if ($event->getName() !== $expected) {
             return;
         }
-        $item = $event->getData($customer ? 'customer' : 'data_object');
+        $item = $event->getData($field);
         $id = (int)$item?->getId();
         // A form may also save store copies or duplicate the record. Inline requests can edit several rows.
         $inline = str_ends_with($action, '_inlineedit');
