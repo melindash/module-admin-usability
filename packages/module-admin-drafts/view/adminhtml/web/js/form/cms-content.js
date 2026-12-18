@@ -46,6 +46,33 @@ define(['ko', 'mage/translate', 'mage/adminhtml/events'], function (ko, $t, even
     }
 
     /** Use Page Builder's template import path so its next render retains the restored tree. */
+    // With previews disabled, Page Builder builds its first stage from initialValue, which reset() and
+    // hasChanged() also read as the saved content. Swap it only for that one call.
+    function buildFromValue(component) {
+        var init = component.initPageBuilder,
+            own = Object.prototype.hasOwnProperty.call(component, 'initPageBuilder');
+
+        if (init.mageosDraft) {
+            return;
+        }
+        component.initPageBuilder = function () {
+            var saved = component.initialValue;
+
+            if (own) {
+                component.initPageBuilder = init;
+            } else {
+                delete component.initPageBuilder;
+            }
+            component.initialValue = component.value();
+            try {
+                return init.apply(component, arguments);
+            } finally {
+                component.initialValue = saved;
+            }
+        };
+        component.initPageBuilder.mageosDraft = true;
+    }
+
     async function importLayout(component, html) {
         var stage = component.pageBuilder.stage,
             previous = component.value(),
@@ -198,8 +225,7 @@ define(['ko', 'mage/translate', 'mage/adminhtml/events'], function (ko, $t, even
                 await importLayout(component, row.after);
             } else {
                 if (builder(component)) {
-                    // With previews disabled, the first button click builds from initialValue.
-                    component.initialValue = row.after;
+                    buildFromValue(component);
                 } else if (instance && instance.initialized) {
                     instance.undoManager.transact(function () {
                         instance.setContent(row.after);
