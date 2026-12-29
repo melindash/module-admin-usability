@@ -13,7 +13,7 @@ This is the initial package set proposed for Mage-OS Community Edition. The loca
 | [Forms](packages/module-admin-forms/README.md) | Adds field search, favorites, validation navigation, layout preferences, a list of unsaved changes and per-field undo on supported forms. |
 | [Categories](packages/module-admin-categories/README.md) | Switches categories in the same tab, protects unsaved edits, supports browser history and loads product assignments on demand. Searches by name or ID use POST. |
 | [Grids](packages/module-admin-grids/README.md) | Adds keyboard navigation, filter shortcuts, column pinning and return to the previous row. Clears stored return positions on sign-out and expiry. |
-| [Admin Catalog](packages/admin-catalog/README.md) | Provides category lookup, assignment validation and shared product editing rules. Composer installs this library through Categories. |
+| [Admin Catalog](packages/module-admin-catalog/README.md) | Provides category lookup, assignment validation and shared product editing rules. Composer installs this shared module through Categories. |
 
 ### Optional packages
 

@@ -9,6 +9,7 @@
         xsi:noNamespaceSchemaLocation="urn:magento:framework:Module/etc/module.xsd">
     <module name="MageOS_AdminBulkEdit">
         <sequence>
+            <module name="MageOS_AdminCatalog"/>
             <module name="MageOS_AdminExperienceCore"/>
             <module name="MageOS_AdminGrids"/>
             <module name="Magento_AsynchronousOperations"/>

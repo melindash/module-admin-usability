@@ -14,7 +14,7 @@ Request five first-party module packages in `mage-os/product-community-edition`.
 | `mage-os/module-admin-categories` | [Same-tab category switching](../screenshots/category-switch.png), search by name or ID, history, unsaved edit warnings and deferred product loading |
 | `mage-os/module-admin-grids` | [Filter shortcuts](../screenshots/filter-shortcuts.png), column pinning, keyboard navigation and row restoration |
 
-Composer installs `mage-os/admin-catalog` through Categories. This PHP library needs no module enable step. The pilot excludes Quick Look, Bulk Edit and Drafts, so it adds no product cell editing, bulk preview actions or recovery storage. No upstream-derived source files change.
+Composer installs `mage-os/module-admin-catalog` through Categories. Enable `MageOS_AdminCatalog` with the five modules. The pilot excludes Quick Look, Bulk Edit and Drafts, so it adds no product cell editing, bulk preview actions or recovery storage. No upstream-derived source files change.
 
 ## Release note
 

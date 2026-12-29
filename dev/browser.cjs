@@ -17,6 +17,7 @@ for (const name of fs.readdirSync(packages).sort()) {
     if (manifest.type !== 'magento2-module') continue;
     const id = Object.keys(manifest.autoload['psr-4'])[0].split('\\').filter(Boolean).join('_');
     const view = path.join(dir, 'view/adminhtml');
+    if (!fs.existsSync(view)) continue;
     assets.set(id, [path.join(view, 'web')]);
     const config = path.join(view, 'requirejs-config.js');
     if (fs.existsSync(config)) configs.push(config);

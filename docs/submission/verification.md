@@ -1,6 +1,6 @@
 # Admin Experience verification
 
-The [Community Edition pilot](pilot.md) includes Core, Navigation, Forms, Categories and Grids. Categories requires the Admin Catalog library. The full suite adds Quick Look, Bulk Edit and Drafts. The results below distinguish those installations because the optional packages change the editor and grid workflows.
+The [Community Edition pilot](pilot.md) includes Core, Navigation, Forms, Categories and Grids. Categories requires the shared Admin Catalog module. The full suite adds Quick Look, Bulk Edit and Drafts. The results below distinguish those installations because the optional packages change the editor and grid workflows.
 
 ## Automated checks
 

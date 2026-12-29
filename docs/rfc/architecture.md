@@ -1,8 +1,8 @@
 # Technical architecture
 
-## One project, eight modules
+## One project, eight feature modules
 
-**Dependency graph.** Arrows run from a prerequisite to the module that needs it. The teal dots identify three consumers of a shared PHP library. Each feature has its own module.
+**Dependency graph.** Arrows run from a prerequisite to the module that needs it. The teal dots identify three consumers of the shared Admin Catalog module. Each feature has its own module.
 
 ![Core supports Navigation, Forms, Grids and Categories. Drafts needs Forms. Quick Look and Bulk Edit each need Grids. Categories, Quick Look and Bulk Edit share catalog services.](dependencies.svg)
 
@@ -12,12 +12,12 @@
 | `MageOS_AdminNavigation` | Header, menu search, favorites and recent saves | Core |
 | `MageOS_AdminForms` | Field discovery, reveal, validation, layout and undo | Core |
 | `MageOS_AdminGrids` | Grid mixins, pinning, filters, return position and keyboard movement | Core |
-| `MageOS_AdminCategories` | Editor fragments, search UI, history and deferred product list | Core + catalog library |
-| `MageOS_AdminQuickLook` | Record preview, single edits, product cells and Save and Next | Core + Grids + catalog library |
-| `MageOS_AdminBulkEdit` | Selection, permission checks, previews and apply endpoints | Core + Grids + catalog library |
+| `MageOS_AdminCategories` | Editor fragments, search UI, history and deferred product list | Core + Admin Catalog |
+| `MageOS_AdminQuickLook` | Record preview, single edits, product cells and Save and Next | Core + Grids + Admin Catalog |
+| `MageOS_AdminBulkEdit` | Selection, permission checks, previews and apply endpoints | Core + Grids + Admin Catalog |
 | `MageOS_AdminDrafts` | Leave warnings, recovery, expiry notice and CMS adapters | Core + Forms |
 
-The [Admin Catalog library](../../packages/admin-catalog/README.md) provides PHP services for category lookup, assignment validation and product scope. It registers no Magento module, routes, UI or observers. This keeps the category switcher optional for merchants who use product editing.
+[`MageOS_AdminCatalog`](../../packages/module-admin-catalog/README.md) provides PHP services for category lookup, assignment validation and product scope. It has no routes, UI or observers. This keeps the category switcher optional for merchants who use product editing.
 
 ## How to verify module independence
 

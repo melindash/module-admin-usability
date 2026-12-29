@@ -20,11 +20,11 @@ CMS page and block edits check the title or enabled status you changed. If someo
 
 ## Install Quick Look independently
 
-Copy the four directories from the same checkout. The catalog library provides PHP classes and has no enable step.
+Copy the four directories from the same checkout. Admin Catalog is a shared module without a user interface.
 
 | Source | Destination |
 | --- | --- |
-| `packages/admin-catalog` | `app/code/MageOS/AdminCatalog` |
+| `packages/module-admin-catalog` | `app/code/MageOS/AdminCatalog` |
 | `packages/module-admin-experience-core` | `app/code/MageOS/AdminExperienceCore` |
 | `packages/module-admin-grids` | `app/code/MageOS/AdminGrids` |
 | `packages/module-admin-quick-look` | `app/code/MageOS/AdminQuickLook` |
@@ -32,7 +32,7 @@ Copy the four directories from the same checkout. The catalog library provides P
 From the application root, run
 
 ```sh
-bin/magento module:enable MageOS_AdminExperienceCore MageOS_AdminGrids MageOS_AdminQuickLook
+bin/magento module:enable MageOS_AdminCatalog MageOS_AdminExperienceCore MageOS_AdminGrids MageOS_AdminQuickLook
 bin/magento setup:upgrade
 bin/magento cache:clean
 ```

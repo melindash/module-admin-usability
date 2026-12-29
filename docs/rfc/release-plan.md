@@ -2,7 +2,7 @@
 
 ## Start with a reviewable pilot
 
-The initial Community Edition pilot combines phases 1 and 2 in one installation. Test Core, Navigation, Forms, Categories and Grids together with the Admin Catalog library against the same Mage-OS build without the suite. Keep the phase numbers for comparing earlier test results. Quick Look, Bulk Edit and Drafts remain separate decisions.
+The initial Community Edition pilot combines phases 1 and 2 in one installation. Test Core, Navigation, Forms, Categories and Grids together with the shared Admin Catalog module against the same Mage-OS build without the suite. Keep the phase numbers for comparing earlier test results. Quick Look, Bulk Edit and Drafts remain separate decisions.
 
 | Test phase | Candidate scope | Evidence needed before promotion |
 | --- | --- | --- |
@@ -13,11 +13,11 @@ The initial Community Edition pilot combines phases 1 and 2 in one installation.
 
 ## Deployment defaults
 
-**Current behavior.** Magento module state controls these features. The [pilot installation](../packaging.md#try-the-pilot) explicitly enables five modules. The [full installation](../../README.md#install) enables all eight. Neither the Composer dependency list nor the suite distinguishes fresh installations from upgrades. The suite has no global feature switch. Check the deployed module configuration and verify each workflow on staging.
+**Current behavior.** Magento module state controls these features. The [pilot installation](../packaging.md#try-the-pilot) explicitly enables five modules and the shared Admin Catalog module. The [full installation](../../README.md#install) enables the full suite. Neither the Composer dependency list nor the suite distinguishes fresh installations from upgrades. The suite has no global feature switch. Check the deployed module configuration and verify each workflow on staging.
 
 | Situation | Proposed Community Edition policy | What to verify |
 | --- | --- | --- |
-| New installation | Enable the five pilot modules. Leave Quick Look, Bulk Edit and Drafts out of the distribution. | One menu search, one form toolbar, native grid Edit links and no draft requests. |
+| New installation | Enable the five pilot modules and Admin Catalog. Leave Quick Look, Bulk Edit and Drafts out of the distribution. | One menu search, one form toolbar, native grid Edit links and no draft requests. |
 | Upgrade | Preserve the existing module state and admin preferences. Offer the pilot to existing stores by explicit opt-in. | Test an upgrade from an installation without the suite and one with a custom selection. Confirm that deployment tooling preserves the intended state before advertising this policy. |
 | Optional features | Let merchants install and enable each optional module with its prerequisites. Customer recovery stays off by default even with Drafts enabled. | Verify write permissions and scope. Review retention and the [draft deletion procedure](../../packages/module-admin-drafts/README.md) before enabling customer recovery. |
 

@@ -14,7 +14,7 @@ The proposed workflow keeps the person in one tab. They search by name, check th
 
 ### The first deliverable
 
-Install Core, Navigation, Forms, Categories and Grids together. Categories brings in the Admin Catalog library. This first release proposal covers both the Find and Move workflows in the [benchmark plan](benchmark-plan.md). Quick Look, Bulk Edit and Drafts stay optional.
+Install Core, Navigation, Forms, Categories and Grids together. Categories brings in the shared Admin Catalog module. This first release proposal covers both the Find and Move workflows in the [benchmark plan](benchmark-plan.md). Quick Look, Bulk Edit and Drafts stay optional.
 
 | Proposed inclusion | What to verify |
 | --- | --- |
@@ -22,7 +22,7 @@ Install Core, Navigation, Forms, Categories and Grids together. Categories bring
 | Optional · Quick Look and Bulk Edit | Can people safely make and verify single and bulk changes? |
 | Opt-in · Drafts | Is temporary storage acceptable under an explicit merchant policy? |
 
-**Available today.** The [current checkout](../../README.md) separates Core, Navigation, Forms, optional Drafts, Grids, Quick Look, Bulk Edit, Categories and the shared Admin Catalog library. Feature switches, distribution inclusion and performance targets remain proposals. No release or official sponsorship is assumed.
+**Available today.** The [current checkout](../../README.md) separates Core, Navigation, Forms, optional Drafts, Grids, Quick Look, Bulk Edit, Categories and the shared Admin Catalog module. Feature switches, distribution inclusion and performance targets remain proposals. No release or official sponsorship is assumed.
 
 ## How Mage-OS could ship it
 

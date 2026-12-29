@@ -11,7 +11,7 @@ PACKAGES = Path(__file__).resolve().parents[1] / "packages"
 CORE = "module-admin-experience-core"
 FORMS = "module-admin-forms"
 GRIDS = "module-admin-grids"
-CATALOG = "admin-catalog"
+CATALOG = "module-admin-catalog"
 NAVIGATION = "module-admin-navigation"
 CATEGORIES = "module-admin-categories"
 PILOT = {CORE, NAVIGATION, FORMS, CATEGORIES, GRIDS}
@@ -71,21 +71,17 @@ def check_packages():
             raise ValueError(f"Incorrect namespace for {name}")
         registration = source / "registration.php"
         xml = source / "etc/module.xml"
-        if name == CATALOG:
-            if data["type"] != "library" or registration.exists() or xml.exists() or data["autoload"].get("files"):
-                raise ValueError("Admin Catalog must be a plain PHP library")
-        else:
-            if data["type"] != "magento2-module" or data["autoload"]["files"] != ["registration.php"]:
-                raise ValueError(f"Incorrect module autoload for {name}")
-            entry = ElementTree.parse(xml).find("module")
-            if entry.get("name") != module(name) or f"'{module(name)}'" not in registration.read_text():
-                raise ValueError(f"Inconsistent registration for {name}")
-            sequence = {item.get("name") for item in entry.findall("sequence/module")}
-            expected = {module(dep) for dep in dependencies - {CATALOG}}
-            expected.update("Magento_" + "".join(map(str.title, key.removeprefix("magento/module-").split("-")))
-                            for key in data["require"] if key.startswith("magento/module-"))
-            if sequence != expected:
-                raise ValueError(f"Sequence mismatch for {name}: {sequence ^ expected}")
+        if data["type"] != "magento2-module" or data["autoload"]["files"] != ["registration.php"]:
+            raise ValueError(f"Incorrect module autoload for {name}")
+        entry = ElementTree.parse(xml).find("module")
+        if entry.get("name") != module(name) or f"'{module(name)}'" not in registration.read_text():
+            raise ValueError(f"Inconsistent registration for {name}")
+        sequence = {item.get("name") for item in entry.findall("sequence/module")}
+        expected = {module(dep) for dep in dependencies}
+        expected.update("Magento_" + "".join(map(str.title, key.removeprefix("magento/module-").split("-")))
+                        for key in data["require"] if key.startswith("magento/module-"))
+        if sequence != expected:
+            raise ValueError(f"Sequence mismatch for {name}: {sequence ^ expected}")
         allowed = {module(dep) for dep in dependencies | {name}}
         for path in source.rglob("*"):
             if "Test" in path.parts or path.suffix not in {".js", ".php", ".xml", ".phtml", ".html", ".less"}:
@@ -127,8 +123,8 @@ def install(repository, requested, version):
                 manifest = json.loads((target / "composer.json").read_text())
                 if manifest["version"] != version or (target / "Test").exists():
                     raise ValueError(f"Unexpected archive contents for {name}")
-                if (target / "registration.php").exists() != (name != CATALOG):
-                    raise ValueError(f"Incorrect registration in {name}")
+                if not (target / "registration.php").exists():
+                    raise ValueError(f"Missing registration in {name}")
                 for file in ("COPYING.txt", "LICENSE.txt", "LICENSE_AFL.txt", "README.md"):
                     if not (target / file).is_file():
                         raise ValueError(f"Missing {file} in {name}")
