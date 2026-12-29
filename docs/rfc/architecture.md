@@ -39,7 +39,7 @@ The [Admin Catalog library](../../packages/admin-catalog/README.md) provides PHP
 
 **Opening an editor.** The owner supplies an editor type, record and scope, plus a disposal handle. Consumers attach once. A category replacement validates the target before discarding the old instance. On interruption, retain the last usable form or offer the native edit link.
 
-**Saving a record.** Native committed-save events and successful shortcut saves feed a single notification per operation. Include type, ID, store and an optional opaque draft receipt. Exclude labels, field values and customer details. A history or cache failure must leave a successful write successful. Bulk actions do not populate individual recent edits.
+**Saving a record.** Native committed-save events and successful shortcut saves feed a single notification per operation. Include type, ID, store and an optional opaque draft receipt. Exclude labels, field values and customer details. A history or storage failure must leave a successful write successful. Bulk actions do not populate individual recent edits.
 
 **Changing data.** Apply Magento authorization on each endpoint. Validate form keys for writes, store scope, original values and locks on the server. Recheck bulk selections when applying a preview. Report partial outcomes explicitly. Never assume several writes are atomic.
 
@@ -49,7 +49,7 @@ The [Admin Catalog library](../../packages/admin-catalog/README.md) provides PHP
 | --- | --- | --- |
 | Browser | IDs for favorite items and layout choices. Grid return stores the admin ID and row position in session storage for up to 30 minutes. | Preserve preference keys or migrate once. Scope return state to the signed-in admin. Test blocked storage and shared browsers. |
 | Grid bookmarks and admin session | Grid view settings, ten recent edit IDs and single-use preview state. | Recheck permissions when resolving links and applying changes. Do not expose a previous user's state. |
-| Server cache | Encrypted drafts per admin, editor, record and store. New forms include creation context. Maximum lifetime is 24 hours. | Require explicit opt-in, review cache isolation and deletion, document eviction and keep payloads out of logs. Decide separately on customer data. |
+| Database table `mageos_admin_draft` | Encrypted drafts per admin, editor, record and store. New forms include creation context. Maximum lifetime is 24 hours. | Require explicit opt-in, review access and deletion, document drafts in database dumps and keep payloads out of logs. Decide separately on customer data. |
 | Magento records | Normal saves and permitted shortcuts can persist changes. Restore alone edits the open form. | Preserve existing access and validation. Disable both routes and UI for a disabled write feature. Test stale scopes and simultaneous edits. |
 
 **Conflict limit.** Recovery compares the opening values with the stored baseline and later local edits. It cannot detect every change made elsewhere after the form opened. Require an explicit review, keep conflicting fields unchecked and avoid promising collaborative locking.

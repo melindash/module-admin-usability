@@ -21,8 +21,8 @@ This is the initial package set proposed for Mage-OS Community Edition. The loca
 | --- | --- |
 | [Quick Look](packages/module-admin-quick-look/README.md) | Adds previews and focused edits on supported grids. Protects product and CMS edits against stale saves and preserves custom product cell templates. |
 | [Bulk Edit](packages/module-admin-bulk-edit/README.md) | Previews product updates and category assignments, checks the selected rows again before applying and rejects stale previews. |
-| [Drafts](packages/module-admin-drafts/README.md) | Adds encrypted, temporary recovery copies and selective restoration. Customer recovery requires explicit configuration. A purge command can remove customer drafts separately. |
+| [Drafts](packages/module-admin-drafts/README.md) | Adds encrypted, temporary recovery copies and selective restoration. Copies are stored in the database and survive cache flushes. Customer recovery requires explicit configuration. A purge command can remove customer drafts separately. |
 
 ### Deployment
 
-The packages add admin assets and configuration without new database tables. Deploy matching archive versions together and refresh PHP workers and admin assets on upgrade or rollback. See the [deployment policy](docs/rfc/release-plan.md#deployment-defaults) and [verification results](docs/submission/verification.md).
+Drafts adds the `mageos_admin_draft` table. The other packages add admin assets and configuration without new database tables. Deploy matching archive versions together and refresh PHP workers and admin assets on upgrade or rollback. See the [deployment policy](docs/rfc/release-plan.md#deployment-defaults) and [verification results](docs/submission/verification.md).

@@ -207,6 +207,7 @@ define([
             show($t('Updating recovery copy…'));
             try {
                 result = await request('write', {
+                    record: settings.record, signature: settings.signature,
                     writer: settings.writer, sequence: number, base: base, fields: payload
                 });
                 if (number !== sequence || disposed) {
@@ -325,6 +326,7 @@ define([
                 clearTimeout(timer);
                 last = '[]';
                 request('write', {
+                    record: settings.record, signature: settings.signature,
                     writer: settings.writer, sequence: ++sequence, base: base, fields: last
                 }).catch(function () {
                     // An unreachable recovery copy can still be reviewed on the next visit.

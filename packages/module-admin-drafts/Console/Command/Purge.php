@@ -7,20 +7,19 @@ declare(strict_types=1);
 
 namespace MageOS\AdminDrafts\Console\Command;
 
-use Magento\Framework\App\CacheInterface;
-use MageOS\AdminDrafts\Model\EditorDrafts;
+use MageOS\AdminDrafts\Model\ResourceModel\Draft;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
-/** Remove recovery copies without flushing other application data. */
+/** Permanent removal of recovery copies. */
 class Purge extends Command
 {
     /**
-     * @param CacheInterface $cache
+     * @param Draft $storage
      */
-    public function __construct(private readonly CacheInterface $cache)
+    public function __construct(private readonly Draft $storage)
     {
         parent::__construct('mageos:admin-drafts:purge');
     }
@@ -39,20 +38,13 @@ class Purge extends Command
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $tag = match ($input->getArgument('scope')) {
-            'customer' => EditorDrafts::CUSTOMER_TAG,
-            'all' => EditorDrafts::CACHE_TAG,
-            default => null
-        };
-        if ($tag === null) {
+        $scope = $input->getArgument('scope');
+        if (!in_array($scope, ['customer', 'all'], true)) {
             $output->writeln('<error>Specify customer or all. No recovery copies were deleted.</error>');
             return self::INVALID;
         }
-        if (!$this->cache->clean([$tag])) {
-            $output->writeln('<error>Could not confirm deletion. Check the cache backend.</error>');
-            return self::FAILURE;
-        }
-        $output->writeln($tag === EditorDrafts::CUSTOMER_TAG
+        $this->storage->purge($scope === 'customer' ? 'customer' : null);
+        $output->writeln($scope === 'customer'
             ? '<info>Customer recovery copies cleared for all admin accounts.</info>'
             : '<info>All admin recovery copies cleared.</info>');
         return self::SUCCESS;

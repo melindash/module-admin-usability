@@ -1,6 +1,6 @@
 # Mage-OS Admin Experience
 
-Choose the admin tools you need. Navigation, Forms and Grids each work with Admin Experience Core alone. Add Drafts to Forms for recovery copies. With Grids installed, choose Quick Look for single-record edits, Bulk Edit for product batches, or both. Categories provides same-tab editing independently of Grids. All modules use the bundled backend theme and existing Magento permissions. They add no database tables or storefront components.
+Choose the admin tools you need. Navigation, Forms and Grids each work with Admin Experience Core alone. Add Drafts to Forms for recovery copies. With Grids installed, choose Quick Look for single-record edits, Bulk Edit for product batches, or both. Categories provides same-tab editing independently of Grids. All modules use the bundled backend theme and existing Magento permissions. Drafts adds one database table. The modules add no storefront components.
 
 | Module | Features | Directory |
 | --- | --- | --- |
@@ -173,7 +173,7 @@ With `MageOS_AdminDrafts` enabled, the editor backs up supported changes after a
 
 Drafts cover standard single-value fields and the main Content field on CMS pages and blocks. Customer recovery is off by default. To include customer name fields and email, enable **Allow Customer Drafts** under **Stores → Configuration → Advanced → Admin → Draft Recovery** after reviewing your retention policy. Passwords, inherited fields, other rich-text fields, media uploads, assignments, address dialogs and complex widgets are excluded. Save these changes before leaving. A browser may ask before leaving a changed form. If a session warning appears, choose **Stay signed in** while the session is still active. The module sends no idle keepalive requests.
 
-Each admin has one encrypted recovery copy per editor, record and store view in Magento's server cache. Draft values stay out of browser storage. Copies expire 24 hours after the last backup and can disappear earlier if the cache is cleared or evicted. A backup can contain up to 150 fields. Standard fields share a 48 KiB limit. CMS drafts can include up to 1 MiB of JSON in total, including the original and edited content. If a backup fails, keep the tab open and choose **Retry**. Recovery compares against the values loaded into this form. It cannot detect saves by someone else after the form opened.
+Each admin has one encrypted recovery copy per editor, record and store view in the Magento database. Draft values stay out of browser storage. Copies expire 24 hours after the last backup and survive cache flushes. Database dumps include them in encrypted form. A backup can contain up to 150 fields. Standard fields share a 48 KiB limit. CMS drafts can include up to 1 MiB of JSON in total, including the original and edited content. If a backup fails, keep the tab open and choose **Retry**. Recovery compares against the values loaded into this form. It cannot detect saves by someone else after the form opened.
 
 See [Delete recovery copies](packages/module-admin-drafts/README.md#delete-recovery-copies) for individual, customer-only and site-wide deletion.
 

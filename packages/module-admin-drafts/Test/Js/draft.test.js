@@ -29,7 +29,10 @@ define([
             };
             field = {component: product};
             row = {key: product.dataScope, before: 'Pack', after: 'Travel bag'};
-            settings = {base: '', type: 'product', url: '/draft', writer: 'test', lifetime: 120};
+            settings = {
+                base: '', type: 'product', url: '/draft', writer: 'test', lifetime: 120,
+                record: 8, signature: 'signed'
+            };
         });
 
         afterEach(function () {
@@ -152,6 +155,10 @@ define([
                 expect(fetch.calls.count()).toBe(2);
                 expect(fetch.calls.mostRecent().args[1].body.get('fields')).toBe('[]');
                 expect(fetch.calls.mostRecent().args[1].body.get('sequence')).toBe('2');
+                fetch.calls.allArgs().forEach(function (call) {
+                    expect(call[1].body.get('record')).toBe('8');
+                    expect(call[1].body.get('signature')).toBe('signed');
+                });
                 expect(document.querySelector('.mageos-draft-notice')).toBeNull();
             } finally {
                 jasmine.clock().uninstall();

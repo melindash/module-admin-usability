@@ -57,7 +57,7 @@ class DraftSettings
     }
 
     /**
-     * Keep the original cache identity for existing records and new-form contexts.
+     * Keep the original draft identity for existing records and new-form contexts.
      *
      * @param array $context
      * @param int $owner
@@ -78,6 +78,8 @@ class DraftSettings
             'type' => $type,
             'owner' => $owner,
             'scope' => $scope,
+            'record' => $id,
+            'signature' => $this->drafts->sign($type, $scope, $id),
             'url' => $this->url->getUrl('admindrafts/draft/index'),
             'lifetime' => (int)$this->config->getValue(Session::XML_PATH_SESSION_LIFETIME),
             'writer' => bin2hex(random_bytes(16))

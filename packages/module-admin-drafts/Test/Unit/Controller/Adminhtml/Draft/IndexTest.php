@@ -20,8 +20,8 @@ use Psr\Log\LoggerInterface;
 class IndexTest extends TestCase
 {
     private const WRITE = [
-        'operation' => 'write', 'type' => 'cms_page', 'scope' => 's', 'base' => 'b',
-        'writer' => 'w', 'sequence' => '3', 'fields' => '{}'
+        'operation' => 'write', 'type' => 'cms_page', 'scope' => 's', 'record' => '8',
+        'signature' => 'x', 'base' => 'b', 'writer' => 'w', 'sequence' => '3', 'fields' => '{}'
     ];
 
     public static function malformedRequests(): array
@@ -30,6 +30,8 @@ class IndexTest extends TestCase
             'unknown operation' => [['operation' => 'drop']],
             'array type' => [['type' => ['cms_page']] + self::WRITE],
             'missing fields' => [array_diff_key(self::WRITE, ['fields' => true])],
+            'missing record' => [array_diff_key(self::WRITE, ['record' => true])],
+            'missing signature' => [array_diff_key(self::WRITE, ['signature' => true])],
             'array sequence' => [['sequence' => ['3']] + self::WRITE],
             'decimal sequence' => [['sequence' => '3.5'] + self::WRITE]
         ];
@@ -50,7 +52,8 @@ class IndexTest extends TestCase
     public function testWritePassesTypedValues(): void
     {
         $drafts = $this->createMock(EditorDrafts::class);
-        $drafts->expects(self::once())->method('write')->with('cms_page', 's', 'b', 'w', 3, '{}')->willReturn(true);
+        $drafts->expects(self::once())->method('write')
+            ->with('cms_page', 's', 8, 'x', 'b', 'w', 3, '{}')->willReturn(true);
         [$controller, $json] = $this->controller(self::WRITE, $drafts, $this->createStub(LoggerInterface::class));
         $json->expects(self::never())->method('setHttpResponseCode');
         $json->expects(self::once())->method('setData')->with(['ok' => true, 'accepted' => true])->willReturnSelf();

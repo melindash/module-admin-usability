@@ -63,9 +63,11 @@ class Index extends Action implements HttpPostActionInterface
                 'write' => ['accepted' => $this->drafts->write(
                     $this->text('type'),
                     $this->text('scope'),
+                    $this->integer('record'),
+                    $this->text('signature'),
                     $this->text('base'),
                     $this->text('writer'),
-                    $this->sequence(),
+                    $this->integer('sequence'),
                     $this->text('fields')
                 )]
             };
@@ -94,13 +96,14 @@ class Index extends Action implements HttpPostActionInterface
     }
 
     /**
-     * Read the writer sequence without casting arrays or decimals.
+     * Read a required integer parameter.
      *
+     * @param string $name
      * @return int
      */
-    private function sequence(): int
+    private function integer(string $name): int
     {
-        $value = filter_var($this->getRequest()->getParam('sequence'), FILTER_VALIDATE_INT);
+        $value = filter_var($this->getRequest()->getParam($name), FILTER_VALIDATE_INT);
         if ($value === false) {
             throw new \InvalidArgumentException();
         }

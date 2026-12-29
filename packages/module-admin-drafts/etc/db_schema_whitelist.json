@@ -1,0 +1,22 @@
+{
+    "mageos_admin_draft": {
+        "column": {
+            "draft_id": true,
+            "user_id": true,
+            "draft_key": true,
+            "type": true,
+            "entity_id": true,
+            "payload": true,
+            "updated_at": true
+        },
+        "index": {
+            "MAGEOS_ADMIN_DRAFT_TYPE_ENTITY_ID": true,
+            "MAGEOS_ADMIN_DRAFT_UPDATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "MAGEOS_ADMIN_DRAFT_USER_ID_DRAFT_KEY": true,
+            "MAGEOS_ADMIN_DRAFT_USER_ID_ADMIN_USER_USER_ID": true
+        }
+    }
+}
