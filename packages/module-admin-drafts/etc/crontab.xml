@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Mage-OS. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <job name="mageos_admin_drafts_delete_expired" instance="MageOS\AdminDrafts\Cron\DeleteExpired" method="execute">
+            <schedule>17 * * * *</schedule>
+        </job>
+    </group>
+</config>

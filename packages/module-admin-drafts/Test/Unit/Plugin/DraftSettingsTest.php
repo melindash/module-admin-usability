@@ -17,6 +17,7 @@ use MageOS\AdminDrafts\Plugin\DraftSettings;
 use MageOS\AdminForms\ViewModel\FindFieldButton;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 class DraftSettingsTest extends TestCase
 {
@@ -45,19 +46,46 @@ class DraftSettingsTest extends TestCase
         $drafts->expects(self::exactly(2))->method('allowed')->with($type, 3)->willReturn(false, true);
         $drafts->expects(self::once())->method('read')->with($type, $scope)
             ->willReturn(['version' => 'revision', 'fields' => ['private']]);
+        $drafts->expects(self::once())->method('sign')->with($type, $scope, $identity[0])->willReturn('signed');
         $url = $this->createMock(UrlInterface::class);
         $url->expects(self::once())->method('getUrl')->with('admindrafts/draft/index')->willReturn('/draft');
-        $plugin = new DraftSettings($request, $session, $url, $this->createStub(ScopeConfigInterface::class), $drafts);
+        $config = $this->createStub(ScopeConfigInterface::class);
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::never())->method('warning');
+        $plugin = new DraftSettings($request, $session, $url, $config, $drafts, $logger);
         self::assertSame($original, $plugin->afterGetButtonData($button, $original));
         $init = $plugin->afterGetButtonData($button, $original)['data_attribute']['mage-init'];
         self::assertSame($context, $init[FindFieldButton::COMPONENT]);
         $draft = $init['MageOS_AdminDrafts/js/form/draft']['draft'];
         self::assertSame($scope, $draft['scope']);
+        self::assertSame($identity[0], $draft['record']);
+        self::assertSame('signed', $draft['signature']);
         self::assertSame('/draft', $draft['url']);
         self::assertTrue($draft['pending']);
         self::assertArrayNotHasKey('fields', $draft);
     }
 
+    public function testUnreadableDraftIsLoggedAndMarkedUnavailable(): void
+    {
+        $request = $this->createStub(RequestInterface::class);
+        $request->method('getParam')->willReturnCallback(static fn ($key) => $key === 'id' ? 8 : null);
+        $button = new FindFieldButton($request, 'customer_form.areas');
+        $owner = $this->createStub(User::class);
+        $owner->method('getId')->willReturn(3);
+        $session = $this->createStub(Session::class);
+        $session->method('__call')->willReturn($owner);
+        $drafts = $this->createStub(EditorDrafts::class);
+        $drafts->method('allowed')->willReturn(true);
+        $drafts->method('read')->willThrowException(new \RuntimeException('database host'));
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('warning')
+            ->with('Admin draft could not be read.', ['exception_type' => \RuntimeException::class]);
+        $config = $this->createStub(ScopeConfigInterface::class);
+        $url = $this->createStub(UrlInterface::class);
+        $plugin = new DraftSettings($request, $session, $url, $config, $drafts, $logger);
+        $init = $plugin->afterGetButtonData($button, $button->getButtonData())['data_attribute']['mage-init'];
+        self::assertTrue($init['MageOS_AdminDrafts/js/form/draft']['draft']['unavailable']);
+    }
     public static function forms(): array
     {
         return [

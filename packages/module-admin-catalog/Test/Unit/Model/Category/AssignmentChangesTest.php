@@ -21,6 +21,7 @@ class AssignmentChangesTest extends TestCase
         self::assertSame([[8, 4], [5]], $parser->parseDraft(['remove' => ['5'], 'add' => ['8', 4]]));
         self::assertSame([[], [7]], $parser->parseDraft(['remove' => [7]]));
         self::assertSame([[2], []], $parser->parseDraft(['add' => ['2']]));
+        self::assertCount(20, array_merge(...$parser->parseDraft(['add' => range(2, 11), 'remove' => range(12, 21)])));
     }
 
     #[DataProvider('invalidChanges')]
@@ -39,7 +40,8 @@ class AssignmentChangesTest extends TestCase
             'overlap' => [['add' => [4], 'remove' => ['4']]],
             'non-list' => [['remove' => ['category' => 5]]],
             'root' => [['remove' => ['1']]],
-            'malformed ID' => [['add' => ['3abc']]]
+            'malformed ID' => [['add' => ['3abc']]],
+            'over the limit' => [['add' => range(2, 12), 'remove' => range(13, 22)]]
         ];
     }
 }

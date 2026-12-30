@@ -7,9 +7,8 @@ declare(strict_types=1);
 
 namespace MageOS\AdminDrafts\Test\Unit\Console\Command;
 
-use Magento\Framework\App\CacheInterface;
 use MageOS\AdminDrafts\Console\Command\Purge;
-use MageOS\AdminDrafts\Model\EditorDrafts;
+use MageOS\AdminDrafts\Model\ResourceModel\Draft;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
@@ -18,36 +17,35 @@ use Symfony\Component\Console\Tester\CommandTester;
 class PurgeTest extends TestCase
 {
     #[DataProvider('scopes')]
-    public function testCleansOnlyTheRequestedTag(string $scope, string $tag): void
+    public function testDeletesOnlyTheRequestedDrafts(string $scope, ?string $type): void
     {
-        $cache = $this->createMock(CacheInterface::class);
-        $cache->expects(self::once())->method('clean')->with([$tag])->willReturn(true);
-        $command = new CommandTester(new Purge($cache));
+        $storage = $this->createMock(Draft::class);
+        $storage->expects(self::once())->method('purge')->with(self::identicalTo($type));
+        $command = new CommandTester(new Purge($storage));
         self::assertSame(Command::SUCCESS, $command->execute(['scope' => $scope]));
     }
 
     public static function scopes(): array
     {
         return [
-            ['customer', EditorDrafts::CUSTOMER_TAG],
-            ['all', EditorDrafts::CACHE_TAG]
+            ['customer', 'customer'],
+            ['all', null]
         ];
     }
 
-    public function testUnknownScopeNeverFallsBackToCleaningAll(): void
+    public function testUnknownScopeNeverFallsBackToDeletingAll(): void
     {
-        $cache = $this->createMock(CacheInterface::class);
-        $cache->expects(self::never())->method('clean');
-        $command = new CommandTester(new Purge($cache));
+        $storage = $this->createMock(Draft::class);
+        $storage->expects(self::never())->method('purge');
+        $command = new CommandTester(new Purge($storage));
         self::assertSame(Command::INVALID, $command->execute(['scope' => 'customers']));
     }
 
-    public function testReportsCacheFailure(): void
+    public function testAFailedDeletionIsNeverReportedAsSuccess(): void
     {
-        $cache = $this->createMock(CacheInterface::class);
-        $cache->expects(self::once())->method('clean')->with([EditorDrafts::CUSTOMER_TAG])->willReturn(false);
-        $command = new CommandTester(new Purge($cache));
-        self::assertSame(Command::FAILURE, $command->execute(['scope' => 'customer']));
-        self::assertStringContainsString('Could not confirm deletion', $command->getDisplay());
+        $storage = $this->createStub(Draft::class);
+        $storage->method('purge')->willThrowException(new \RuntimeException('Connection lost'));
+        $this->expectExceptionMessage('Connection lost');
+        (new CommandTester(new Purge($storage)))->execute(['scope' => 'customer']);
     }
 }

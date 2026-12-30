@@ -19,14 +19,19 @@ define([], function () {
                 var overflow = Math.max(0, (this._tableWidth || 0) - this._toolbarWidth);
 
                 this._super();
-                this.$rightCap.style.translate = overflow + 'px';
+                if (this.$rightCap) {
+                    this.$rightCap.style.translate = overflow + 'px';
+                }
 
                 return this;
             },
 
             onTableWidthChange: function () {
                 this._super();
-                this.updateRightCap();
+                // Core starts listening before its optional caps exist, and custom sticky templates can omit them.
+                if (this.$rightCap) {
+                    this.updateRightCap();
+                }
             }
         });
     };

@@ -57,6 +57,51 @@ define([
             }
         });
 
+        it('still initializes and destroys category fields when core event internals are missing', function () {
+            var destroyed = jasmine.createSpy('destroy'),
+                Field = fieldEvents(Class.extend({
+                    initialize: function () {
+                        return this;
+                    },
+                    destroy: destroyed
+                })),
+                saved = events.arrEvents,
+                field;
+
+            events.arrEvents = undefined;
+            try {
+                field = new Field({name: 'category_form.category_form.image'});
+                field.categoryListeners = [{method: 'broken'}, {handler: null, method: null}];
+                spyOn(events, 'removeEventHandler').and.throwError('changed internals');
+                field.destroy();
+                expect(destroyed).toHaveBeenCalledTimes(1);
+            } finally {
+                events.arrEvents = saved;
+            }
+        });
+
+        it('leaves the category form alone when the Page Builder bus has a different API', function (done) {
+            var bus = 'Magento_PageBuilder/js/events',
+                destroyed = jasmine.createSpy('destroy');
+
+            require.undef(bus);
+            define(bus, function () {
+                return {on: function () {}};
+            });
+            require([bus, 'MageOS_AdminCategories/js/mixin/form-events'], function (fake, formEvents) {
+                var Form = formEvents(Class.extend({destroy: destroyed})),
+                    form = new Form({name: 'category_form.category_form'});
+
+                expect(form.categoryRegistration).toBeUndefined();
+                expect(function () {
+                    form.destroy();
+                }).not.toThrow();
+                expect(destroyed).toHaveBeenCalledTimes(1);
+                require.undef(bus);
+                done();
+            });
+        });
+
         it('unsubscribes a field observer without removing the same callback on another root', function () {
             var get = jasmine.createSpy(),
                 observer = observe({get: get, off: jasmine.createSpy()}),

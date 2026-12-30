@@ -7,6 +7,8 @@ declare(strict_types=1);
 
 namespace MageOS\AdminExperience\Test\Integration\Full;
 
+use Magento\AsynchronousOperations\Api\Data\OperationInterface;
+use Magento\AsynchronousOperations\Model\ResourceModel\Operation\Collection as OperationCollection;
 use Magento\Catalog\Api\ProductRepositoryInterface;
 use Magento\Catalog\Model\Product\Action;
 use Magento\Catalog\Model\Product\Attribute\Source\Status;
@@ -14,12 +16,15 @@ use Magento\Catalog\Test\Fixture\AssignCategories;
 use Magento\Catalog\Test\Fixture\Category;
 use Magento\Catalog\Test\Fixture\Product;
 use Magento\Framework\App\ResourceConnection;
+use Magento\Framework\Bulk\BulkManagementInterface;
 use Magento\Framework\Exception\LocalizedException;
+use Magento\Framework\MessageQueue\ConsumerFactory;
 use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\Fixture\DataFixture;
 use Magento\TestFramework\Fixture\DataFixtureStorageManager;
 use Magento\TestFramework\Fixture\DbIsolation;
 use Magento\TestFramework\TestCase\AbstractBackendController;
+use MageOS\AdminBulkEdit\Model\CategoryAssignment\Scheduler;
 use MageOS\AdminBulkEdit\Model\ProductBulkCategories;
 use MageOS\AdminBulkEdit\Model\ProductBulkEdit;
 use MageOS\AdminQuickLook\Model\ProductCategories;
@@ -164,5 +169,95 @@ class CatalogWriteTest extends AbstractBackendController
         $select = $db->select()->from($table, 'position')
             ->where('category_id = ?', $categoryId)->where('product_id = ?', $productId);
         self::assertSame(17, (int)$db->fetchOne($select));
+    }
+
+    #[DataFixture(Product::class, as: 'first')]
+    #[DataFixture(Product::class, as: 'second')]
+    #[DataFixture(Category::class, as: 'keep')]
+    #[DataFixture(Category::class, as: 'drop')]
+    #[DataFixture(AssignCategories::class, ['product' => '$first$', 'categories' => ['$drop$']])]
+    public function testBulkCategoriesAreScheduledPerCategoryAndAppliedByTheConsumer(): void
+    {
+        [$ids, $keep, $drop, $bulk] = $this->scheduleKeepAndDrop();
+        self::assertSame([], $this->linked($keep), 'Apply must not write links before the consumer runs');
+
+        $statuses = $this->consume($bulk);
+
+        $complete = OperationInterface::STATUS_TYPE_COMPLETE;
+        self::assertSame([$keep => $complete, $drop => $complete], $statuses);
+        self::assertSame($ids, $this->linked($keep));
+        self::assertSame([], $this->linked($drop));
+    }
+
+    #[DataFixture(Product::class, as: 'first')]
+    #[DataFixture(Product::class, as: 'second')]
+    #[DataFixture(Category::class, as: 'keep')]
+    #[DataFixture(Category::class, as: 'drop')]
+    #[DataFixture(AssignCategories::class, ['product' => '$first$', 'categories' => ['$drop$']])]
+    #[DbIsolation(false)] // The refused category rolls back, which would poison an outer isolation transaction.
+    public function testConsumerKeepsAPositionReorderedAfterScheduling(): void
+    {
+        [$ids, $keep, $drop, $bulk] = $this->scheduleKeepAndDrop();
+        $resource = $this->_objectManager->get(ResourceConnection::class);
+        $table = $resource->getTableName('catalog_category_product');
+        $resource->getConnection()->update($table, ['position' => 17], ['category_id = ?' => $drop]);
+
+        $statuses = $this->consume($bulk);
+        $this->_objectManager->get(BulkManagementInterface::class)->deleteBulk($bulk);
+
+        self::assertSame(OperationInterface::STATUS_TYPE_NOT_RETRIABLY_FAILED, $statuses[$drop]);
+        self::assertSame(OperationInterface::STATUS_TYPE_COMPLETE, $statuses[$keep]);
+        self::assertSame([$ids[0]], $this->linked($drop));
+        self::assertSame($ids, $this->linked($keep));
+    }
+
+    /**
+     * @return array{0: int[], 1: int, 2: int, 3: string}
+     */
+    private function scheduleKeepAndDrop(): array
+    {
+        $fixtures = DataFixtureStorageManager::getStorage();
+        $ids = [(int)$fixtures->get('first')->getId(), (int)$fixtures->get('second')->getId()];
+        sort($ids);
+        $keep = (int)$fixtures->get('keep')->getId();
+        $drop = (int)$fixtures->get('drop')->getId();
+        $bulk = $this->_objectManager->get(ProductBulkCategories::class);
+        $revision = $bulk->load($ids, 0)['revision'];
+        $preview = $bulk->preview($ids, 0, ['add' => [$keep], 'remove' => [$drop]], $revision);
+        $result = $bulk->apply($preview['token'], $ids);
+        self::assertSame(2, $result['scheduled']);
+        return [$ids, $keep, $drop, $result['bulk']];
+    }
+
+    /**
+     * Run the queue consumer, then read back stored statuses. Core stores an operation only once it is processed.
+     *
+     * @param string $bulk
+     * @return array<int, int> Category ID => operation status
+     */
+    private function consume(string $bulk): array
+    {
+        $this->_objectManager->get(ConsumerFactory::class)->get(Scheduler::TOPIC)->process(2);
+        $statuses = [];
+        $stored = $this->_objectManager->create(OperationCollection::class)->addFieldToFilter('bulk_uuid', $bulk);
+        foreach ($stored as $operation) {
+            $data = json_decode($operation->getSerializedData(), true, flags: JSON_THROW_ON_ERROR);
+            $statuses[(int)$data['category_id']] = (int)$operation->getStatus();
+        }
+        ksort($statuses);
+        return $statuses;
+    }
+
+    /**
+     * @param int $categoryId
+     * @return int[]
+     */
+    private function linked(int $categoryId): array
+    {
+        $resource = $this->_objectManager->get(ResourceConnection::class);
+        $db = $resource->getConnection();
+        $select = $db->select()->from($resource->getTableName('catalog_category_product'), 'product_id')
+            ->where('category_id = ?', $categoryId)->order('product_id');
+        return array_map('intval', $db->fetchCol($select));
     }
 }

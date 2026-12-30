@@ -12,11 +12,11 @@ If a checked product changes while the update is waiting to save, Bulk Edit stop
 
 ## Install independently
 
-Copy these directories from one revision. Admin Catalog is a PHP library with no enable step.
+Copy these directories from one revision. Admin Catalog is a shared module without a user interface.
 
 | Source | Destination |
 | --- | --- |
-| `packages/admin-catalog` | `app/code/MageOS/AdminCatalog` |
+| `packages/module-admin-catalog` | `app/code/MageOS/AdminCatalog` |
 | `packages/module-admin-experience-core` | `app/code/MageOS/AdminExperienceCore` |
 | `packages/module-admin-grids` | `app/code/MageOS/AdminGrids` |
 | `packages/module-admin-bulk-edit` | `app/code/MageOS/AdminBulkEdit` |
@@ -24,7 +24,7 @@ Copy these directories from one revision. Admin Catalog is a PHP library with no
 From the application root, run
 
 ```sh
-bin/magento module:enable MageOS_AdminExperienceCore MageOS_AdminGrids MageOS_AdminBulkEdit
+bin/magento module:enable MageOS_AdminCatalog MageOS_AdminExperienceCore MageOS_AdminGrids MageOS_AdminBulkEdit
 bin/magento setup:upgrade
 bin/magento cache:clean
 ```

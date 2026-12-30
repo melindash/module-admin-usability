@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 502" width="1040" height="502" role="img" aria-labelledby="title desc">
   <title id="title">Proposed Mage-OS admin module dependencies</title>
-  <desc id="desc">Core supports Navigation, Forms, Grids and Categories. Forms supports Drafts. Grids supports Quick Look and Bulk Edit. Categories, Quick Look and Bulk Edit use a shared catalog library.</desc>
+  <desc id="desc">Core supports Navigation, Forms, Grids and Categories. Forms supports Drafts. Grids supports Quick Look and Bulk Edit. Categories, Quick Look and Bulk Edit use the shared Admin Catalog module.</desc>
   <defs>
     <marker id="head" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8Z" fill="#53667c"/></marker>
     <style>
@@ -47,5 +47,5 @@
   <path d="M48 460H90" class="link"/>
   <text class="desc" x="108" y="466" style="text-anchor:start">Provides a required module dependency</text>
   <circle class="badge" cx="502" cy="460" r="8"/>
-  <text x="520" y="466" class="desc" style="text-anchor:start">Also depends on the shared catalog PHP library</text>
+  <text x="520" y="466" class="desc" style="text-anchor:start">Also depends on the shared Admin Catalog module</text>
 </svg>

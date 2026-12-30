@@ -8,17 +8,15 @@ declare(strict_types=1);
 namespace MageOS\AdminBulkEdit\Model;
 
 use Magento\Backend\Model\Auth\Session;
-use Magento\Catalog\Api\CategoryRepositoryInterface;
-use Magento\Catalog\Model\Category;
-use Magento\Catalog\Model\ResourceModel\Category as CategoryResource;
 use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory;
 use Magento\Framework\Exception\LocalizedException;
 use MageOS\AdminCatalog\Model\Category\AssignmentChanges;
 use MageOS\AdminCatalog\Model\Category\AssignmentPositions;
 use MageOS\AdminCatalog\Model\Category\NavigationSearch;
+use MageOS\AdminBulkEdit\Model\CategoryAssignment\Scheduler;
 
 /**
- * Review direct category links per product and write only the reviewed differences.
+ * Review direct category links per product and schedule only the reviewed differences.
  */
 class ProductBulkCategories
 {
@@ -30,18 +28,16 @@ class ProductBulkCategories
      * @param NavigationSearch $search
      * @param AssignmentChanges $categories
      * @param Session $session
-     * @param CategoryRepositoryInterface $repository
-     * @param CategoryResource $resource
      * @param AssignmentPositions $positions
+     * @param Scheduler $scheduler
      */
     public function __construct(
         private readonly CollectionFactory $collections,
         private readonly NavigationSearch $search,
         private readonly AssignmentChanges $categories,
         private readonly Session $session,
-        private readonly CategoryRepositoryInterface $repository,
-        private readonly CategoryResource $resource,
-        private readonly AssignmentPositions $positions
+        private readonly AssignmentPositions $positions,
+        private readonly Scheduler $scheduler
     ) {
     }
 
@@ -64,7 +60,12 @@ class ProductBulkCategories
         foreach ($items as $index => $item) {
             $items[$index]['count'] = $counts[$item['id']];
         }
-        return ['items' => $items, 'store' => $store, 'revision' => $this->hash([$ids, $store])];
+        return [
+            'items' => $items,
+            'store' => $store,
+            'revision' => $this->hash([$ids, $store]),
+            'limit' => AssignmentChanges::LIMIT
+        ];
     }
 
     /**
@@ -119,7 +120,7 @@ class ProductBulkCategories
     }
 
     /**
-     * Consume the preview and validate every included product before saving any category.
+     * Consume the preview and validate every included product, then schedule one operation per category.
      *
      * @param string $token
      * @param int[] $ids
@@ -137,58 +138,30 @@ class ProductBulkCategories
             throw new LocalizedException(__('Only products marked for change in this preview can be updated.'));
         }
 
-        $this->resource->beginTransaction();
-        try {
-            $store = $draft['store'];
-            $labels = $this->labels($draft['add'], $draft['remove'], $store);
-            if ($draft['labels'] !== $this->hash($labels)) {
-                throw new LocalizedException(__('A category changed. Review a new preview.'));
-            }
-            $updates = [];
-            foreach ($this->products($ids, $store, $draft['remove'], true) as $id => $product) {
-                if ($this->hash($product) !== $draft['rows'][$id]) {
-                    throw new LocalizedException(
-                        __('Product #%1 changed. Nothing was saved. Review a new preview.', $id)
-                    );
-                }
-                foreach (array_diff($draft['add'], $product['links']) as $categoryId) {
-                    $updates[$categoryId][$id] = true;
-                }
-                foreach (array_intersect($draft['remove'], $product['links']) as $categoryId) {
-                    $updates[$categoryId][$id] = false;
-                }
-            }
-            $this->saveLinks($updates);
-            $this->resource->commit();
-        } catch (\Throwable $exception) {
-            $this->resource->rollBack();
-            throw $exception;
+        $store = $draft['store'];
+        $labels = $this->labels($draft['add'], $draft['remove'], $store);
+        if ($draft['labels'] !== $this->hash($labels)) {
+            throw new LocalizedException(__('A category changed. Review a new preview.'));
         }
-        return ['updated' => count($ids)];
-    }
-
-    /**
-     * Use Magento's category product diff once per affected category, retaining untouched positions.
-     *
-     * @param array $updates
-     */
-    private function saveLinks(array $updates): void
-    {
-        ksort($updates, SORT_NUMERIC);
-        foreach ($updates as $categoryId => $changes) {
-            /** @var Category $category */
-            $category = $this->repository->get($categoryId, 0);
-            $positions = $category->getProductsPosition();
-            foreach ($changes as $id => $add) {
-                if ($add) {
-                    $positions[$id] ??= 0;
-                } else {
-                    unset($positions[$id]);
-                }
+        $changes = [];
+        foreach ($this->products($ids, $store, $draft['remove']) as $id => $product) {
+            if ($this->hash($product) !== $draft['rows'][$id]) {
+                throw new LocalizedException(
+                    __('Product #%1 changed. Nothing was saved. Review a new preview.', $id)
+                );
             }
-            $category->setPostedProducts($positions);
-            $this->resource->save($category);
+            foreach (array_diff($draft['add'], $product['links']) as $categoryId) {
+                $changes[$categoryId]['add'][] = $id;
+                $changes[$categoryId]['remove'] ??= [];
+            }
+            foreach (array_intersect($draft['remove'], $product['links']) as $categoryId) {
+                $changes[$categoryId]['add'] ??= [];
+                // The consumer re-locks and compares this position, so a reorder after preview is not discarded.
+                $changes[$categoryId]['remove'][$id] = $product['positions'][$categoryId];
+            }
         }
+        $bulk = $this->scheduler->schedule($changes, count($ids));
+        return ['bulk' => $bulk, 'scheduled' => count($changes), 'updated' => count($ids)];
     }
 
     /**
@@ -197,11 +170,10 @@ class ProductBulkCategories
      * @param int[] $ids
      * @param int $store
      * @param int[] $remove
-     * @param bool $lock
      * @return array
      * @throws LocalizedException
      */
-    private function products(array $ids, int $store, array $remove = [], bool $lock = false): array
+    private function products(array $ids, int $store, array $remove = []): array
     {
         $collection = $this->collections->create();
         $collection->setStoreId($store);
@@ -209,7 +181,7 @@ class ProductBulkCategories
         $collection->addIdFilter($ids);
         $collection->addAttributeToSelect('name');
         $products = $collection->getItems();
-        $positions = $this->positions->forProducts($ids, $lock);
+        $positions = $this->positions->forProducts($ids);
         $removals = array_flip($remove);
         $rows = [];
         foreach ($ids as $id) {

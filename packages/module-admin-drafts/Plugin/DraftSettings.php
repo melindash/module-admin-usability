@@ -13,6 +13,7 @@ use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\RequestInterface;
 use MageOS\AdminDrafts\Model\EditorDrafts;
 use MageOS\AdminForms\ViewModel\FindFieldButton;
+use Psr\Log\LoggerInterface;
 
 /** Contribute recovery to editor mounts independently of field search. */
 class DraftSettings
@@ -23,13 +24,15 @@ class DraftSettings
      * @param UrlInterface $url
      * @param ScopeConfigInterface $config
      * @param EditorDrafts $drafts
+     * @param LoggerInterface $logger
      */
     public function __construct(
         private readonly RequestInterface $request,
         private readonly Session $session,
         private readonly UrlInterface $url,
         private readonly ScopeConfigInterface $config,
-        private readonly EditorDrafts $drafts
+        private readonly EditorDrafts $drafts,
+        private readonly LoggerInterface $logger
     ) {
     }
 
@@ -54,7 +57,7 @@ class DraftSettings
     }
 
     /**
-     * Keep the original cache identity for existing records and new-form contexts.
+     * Keep the original draft identity for existing records and new-form contexts.
      *
      * @param array $context
      * @param int $owner
@@ -75,6 +78,8 @@ class DraftSettings
             'type' => $type,
             'owner' => $owner,
             'scope' => $scope,
+            'record' => $id,
+            'signature' => $this->drafts->sign($type, $scope, $id),
             'url' => $this->url->getUrl('admindrafts/draft/index'),
             'lifetime' => (int)$this->config->getValue(Session::XML_PATH_SESSION_LIFETIME),
             'writer' => bin2hex(random_bytes(16))
@@ -83,7 +88,8 @@ class DraftSettings
             $draft = $this->drafts->read($type, $scope);
             $settings['base'] = $draft['version'];
             $settings['pending'] = (bool)$draft['fields'];
-        } catch (\Exception) {
+        } catch (\Exception $exception) {
+            $this->logger->warning('Admin draft could not be read.', ['exception_type' => $exception::class]);
             $settings['unavailable'] = true;
         }
         return $settings;

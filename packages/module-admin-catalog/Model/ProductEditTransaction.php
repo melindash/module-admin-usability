@@ -41,18 +41,24 @@ class ProductEditTransaction
             if (!$attribute) {
                 throw new LocalizedException(__('Product attributes changed. Refresh the grid and try again.'));
             }
+            if ($attribute->isStatic()) {
+                throw new LocalizedException(__('The "%1" attribute cannot be edited here.', $field));
+            }
             $attributes[$attribute->getBackendTable()][] = (int)$attribute->getId();
         }
         ksort($attributes);
+        $ids = array_values(array_unique(array_map('intval', $ids)));
         sort($ids, SORT_NUMERIC);
 
         $connection->beginTransaction();
         try {
-            $links = $connection->fetchCol(
-                $connection->select()->from($table, [$link])->where('entity_id IN (?)', $ids)
-                    ->order('entity_id')->forUpdate(true)
+            // With content staging one product has a row per version, so count products, not link rows.
+            $rows = $connection->fetchAll(
+                $connection->select()->from($table, array_unique(['entity_id', $link]))
+                    ->where('entity_id IN (?)', $ids)->order(array_unique(['entity_id', $link]))->forUpdate(true)
             );
-            if (count($links) !== count($ids)) {
+            $links = array_values(array_unique(array_map('intval', array_column($rows, $link))));
+            if (count(array_unique(array_column($rows, 'entity_id'))) !== count($ids)) {
                 throw new LocalizedException(__('The product selection changed. Refresh the grid and try again.'));
             }
             foreach ($attributes as $backend => $attributeIds) {

@@ -15,6 +15,11 @@ use Magento\Framework\Exception\LocalizedException;
 class AssignmentChanges
 {
     /**
+     * Each changed category is saved separately, with URL rewrites and indexing, so keep one request bounded.
+     */
+    public const LIMIT = 20;
+
+    /**
      * Validate the explicit category operations shared by Quick Look and the mass action.
      *
      * @param mixed $draft
@@ -30,6 +35,9 @@ class AssignmentChanges
         $remove = $this->ids($draft['remove'] ?? []);
         if ((!$add && !$remove) || array_intersect($add, $remove)) {
             throw new LocalizedException(__('Choose categories to add or remove.'));
+        }
+        if (count($add) + count($remove) > self::LIMIT) {
+            throw new LocalizedException(__('Change up to %1 categories at a time.', self::LIMIT));
         }
         return [$add, $remove];
     }

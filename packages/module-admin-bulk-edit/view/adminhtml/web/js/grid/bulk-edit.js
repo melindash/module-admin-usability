@@ -55,7 +55,8 @@ define([
             ready = ko.pureComputed(function () {
                 var changes = picker() && picker().changes();
 
-                return categoryMode ? !!changes && !!(changes.add.length || changes.remove.length) : !!value();
+                return categoryMode ? !!changes && !!(changes.add.length || changes.remove.length) && !picker().over()
+                    : !!value();
             }),
             checked = ko.pureComputed(function () {
                 return rows().filter(function (row) {
@@ -166,7 +167,10 @@ define([
                 return;
             }
             request({operation: 'apply', token: preview().token, ids: checked()}, function (result) {
-                var message = $t('Products updated: %1').replace('%1', result.updated);
+                var message = result.scheduled ?
+                    $t('Category changes for %1 products are scheduled. Track them under System > Action Logs > Bulk Actions.')
+                        .replace('%1', result.updated) :
+                    $t('Products updated: %1').replace('%1', result.updated);
 
                 success(message);
                 preview(null);

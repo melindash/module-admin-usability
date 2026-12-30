@@ -26,6 +26,8 @@ use Magento\Framework\Controller\Result\Json;
 use Magento\Framework\Controller\Result\JsonFactory;
 use Magento\Framework\Data\Tree\Node;
 use Magento\Framework\View\Element\Template;
+use Magento\Framework\Math\Random;
+use Magento\Framework\View\Helper\SecureHtmlRender\HtmlRenderer;
 use Magento\Framework\View\Helper\SecureHtmlRenderer;
 use Magento\Framework\View\Layout;
 use Magento\Framework\View\Result\Page;
@@ -52,6 +54,35 @@ class CategoryTest extends TestCase
         self::assertNull($plugin->beforeRenderTag($renderer, 'script', $attributes, $script, false));
         self::assertNull($plugin->beforeRenderTag($renderer, 'script', [], 'window.startEditor();'));
         self::assertNull($plugin->beforeRenderTag($renderer, 'style', [], $script));
+    }
+
+    /**
+     * ListenerScope matches core-generated script text, so a core format change must fail here, not in the browser.
+     */
+    public function testCoreGeneratedListenerStillMatchesTheScopePattern(): void
+    {
+        $request = $this->createStub(Http::class);
+        $request->method('getFullActionName')->willReturn('catalog_category_edit');
+        $random = $this->createStub(Random::class);
+        $random->method('getRandomString')->willReturn('Xy12ab34Cd');
+        $core = $this->getMockBuilder(SecureHtmlRenderer::class)
+            ->setConstructorArgs([$this->createStub(HtmlRenderer::class), $random])
+            ->onlyMethods(['renderTag'])
+            ->getMock();
+        $rendered = null;
+        $core->expects(self::once())->method('renderTag')->willReturnCallback(
+            function (string $tag, array $attributes, ?string $content, bool $text) use (&$rendered): string {
+                $rendered = [$tag, $attributes, $content, $text];
+
+                return '';
+            }
+        );
+
+        $core->renderEventListenerAsTag('onclick', 'save()', '#save');
+        $scoped = (new ListenerScope($request))->beforeRenderTag($core, ...$rendered);
+
+        self::assertIsArray($scoped, 'Core listener script format changed; update ListenerScope.');
+        self::assertSame("(function () {\n" . $rendered[2] . "\n})();", $scoped[2]);
     }
 
     public function testSaveUsesTheSelectedStoreRootWithoutLoadingTheTree(): void
@@ -158,6 +189,39 @@ class CategoryTest extends TestCase
             'refreshUrl' => '/refresh/id/7', 'canAdd' => true, 'recent' => [['id' => 9, 'name' => 'Boots']]
         ])->willReturnSelf();
         $plugin = new CategoryEditor($factory, $recent, $session);
+        self::assertSame($json, $plugin->aroundExecute($controller, static fn () => $page));
+    }
+
+    public static function removedEditorBlocks(): array
+    {
+        return [['category.tree'], ['page.actions.toolbar'], ['category.edit']];
+    }
+
+    #[DataProvider('removedEditorBlocks')]
+    public function testPartialRequestConflictsWhenALayoutUpdateRemovedAnEditorBlock(string $removed): void
+    {
+        $request = $this->createStub(Http::class);
+        $request->method('getHeader')->willReturn('1');
+        $controller = $this->createStub(Edit::class);
+        $controller->method('getRequest')->willReturn($request);
+        $layout = $this->createStub(Layout::class);
+        $layout->method('renderElement')->willReturn('html');
+        $blocks = [
+            'category.tree' => $this->createStub(TreeBlock::class),
+            'page.actions.toolbar' => $this->createStub(Template::class),
+            'category.edit' => $this->createStub(EditBlock::class)
+        ];
+        $blocks[$removed] = false;
+        $layout->method('getBlock')->willReturnCallback(static fn (string $name) => $blocks[$name]);
+        $page = $this->createStub(Page::class);
+        $page->method('getLayout')->willReturn($layout);
+        $json = $this->createMock(Json::class);
+        $json->expects(self::once())->method('setHttpResponseCode')->with(409)->willReturnSelf();
+        $json->expects(self::once())->method('setData')->with(['error' => true])->willReturnSelf();
+        $factory = $this->createStub(JsonFactory::class);
+        $factory->method('create')->willReturn($json);
+        $recent = $this->createStub(RecentCategories::class);
+        $plugin = new CategoryEditor($factory, $recent, $this->createStub(Session::class));
         self::assertSame($json, $plugin->aroundExecute($controller, static fn () => $page));
     }
 }

@@ -29,12 +29,13 @@ class QuickEditTest extends TestCase
     #[DataProvider('drafts')]
     public function testOnlyUpdateValidatedAttributesOfOneProductInScope(
         array $params,
-        bool $allowed,
+        ?string $rejection,
         bool $locked = false,
         string $type = 'simple',
         string $sku = 'ABC',
         bool $indexFailure = false
     ): void {
+        $allowed = $rejection === null;
         $params += [
             'store' => '1',
             'original' => ['name' => 'Hat', 'visibility' => '4', 'price' => '49', 'status' => '2'],
@@ -54,12 +55,14 @@ class QuickEditTest extends TestCase
         $product->method('getData')->willReturnCallback(static fn ($key) => [
             'name' => 'Hat', 'visibility' => 4, 'price' => '49.000000', 'status' => 2
         ][$key]);
+        // The controller catches \Exception, which includes PHPUnit failures, so callbacks only record state.
         $lockedForSave = false;
+        $lockedAtLoad = null;
         $repository = $this->createMock(ProductRepositoryInterface::class);
         $repository->expects($allowed ? self::once() : self::atMost(1))->method('getById')
             ->with(8, true, (int)$params['store'], true)
-            ->willReturnCallback(static function () use (&$lockedForSave, $product) {
-                self::assertTrue($lockedForSave);
+            ->willReturnCallback(static function () use (&$lockedForSave, &$lockedAtLoad, $product) {
+                $lockedAtLoad = $lockedForSave;
                 return $product;
             });
         $action = $this->createMock(Action::class);
@@ -85,14 +88,17 @@ class QuickEditTest extends TestCase
         if ($indexFailure) {
             $call->willThrowException(new \RuntimeException('Indexer unavailable'));
         }
+        $response = null;
         $json = $this->createMock(Json::class);
-        $json->expects(self::once())->method('setData')->with(
-            self::callback(static fn ($data) => $data['error'] === !$allowed
-                && ($data['indexWarning'] ?? false) === $indexFailure)
-        )->willReturnSelf();
+        $json->expects(self::once())->method('setData')
+            ->willReturnCallback(static function ($data) use (&$response, $json) {
+                $response = $data;
+                return $json;
+            });
         $factory = $this->createStub(JsonFactory::class);
         $factory->method('create')->willReturn($json);
-        $logger = $this->createStub(LoggerInterface::class);
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($indexFailure ? self::once() : self::never())->method('critical');
         $categories = $this->createMock(ProductCategories::class);
         if ($allowed && $draft) {
             $categories->expects(self::once())->method('save')
@@ -106,11 +112,11 @@ class QuickEditTest extends TestCase
         $saves = $this->createMock(EditorSaves::class);
         $saves->expects($allowed ? self::once() : self::never())->method('notify')
             ->with('catalog_product', 8, (int)$params['store']);
+        $run = null;
         $transaction = $this->createStub(ProductEditTransaction::class);
         $transaction->method('run')->willReturnCallback(
-            static function ($ids, $fields, $save) use ($changes, &$lockedForSave): void {
-                self::assertSame([8], $ids);
-                self::assertSame(array_keys($changes), array_values($fields));
+            static function ($ids, $fields, $save) use (&$lockedForSave, &$run): void {
+                $run = [$ids, array_values($fields)];
                 $lockedForSave = true;
                 $save();
                 $lockedForSave = false;
@@ -130,6 +136,15 @@ class QuickEditTest extends TestCase
         );
 
         self::assertSame($json, $controller->execute());
+        self::assertSame(!$allowed, $response['error']);
+        self::assertSame($indexFailure, $response['indexWarning'] ?? false);
+        if ($allowed) {
+            self::assertSame([[8], array_keys($changes)], $run);
+            self::assertTrue($lockedAtLoad);
+        } else {
+            self::assertSame($rejection, (string)$response['messages'][0]);
+            self::assertNotFalse($lockedAtLoad, 'The product must only be loaded under the attribute locks.');
+        }
     }
 
     public static function drafts(): array
@@ -137,43 +152,68 @@ class QuickEditTest extends TestCase
         $rename = [8 => ['name' => 'Summer Hat']];
         $assignment = ['category_ids' => ['add' => ['3']]];
         $snapshot = ['category_ids' => 'snapshot', 'name' => 'Hat'];
+        $request = 'Please select one product and a valid store view.';
+        $fields = 'Choose a valid product and editable fields.';
+        $store = 'This product cannot be edited in the selected store view.';
+        $changed = 'This product has changed. Refresh the grid and try again.';
+        $scope = 'The edit scope has changed. Refresh the grid and try again.';
+        $price = 'Check the base price or open the full product to edit pricing.';
         return [
-            'category only' => [['items' => [8 => $assignment], 'original' => $snapshot], true],
-            'category and name' => [['items' => [8 => $assignment + $rename[8]], 'original' => $snapshot], true],
+            'category only' => [['items' => [8 => $assignment], 'original' => $snapshot], null],
+            'category and name' => [['items' => [8 => $assignment + $rename[8]], 'original' => $snapshot], null],
             'reject both if name is stale' => [[
                 'items' => [8 => $assignment + $rename[8]],
                 'original' => ['name' => 'Cap'] + $snapshot
-            ], false],
-            'rename only' => [['items' => $rename], true],
-            'visibility only' => [['items' => [8 => ['visibility' => '2']]], true],
-            'stale value' => [['items' => $rename, 'original' => ['name' => 'Cap']], false],
-            'another website' => [['items' => $rename, 'store' => '2'], false],
-            'locked field' => [['items' => $rename], false, true],
-            'invalid field' => [['items' => [8 => ['qty' => '1']]], false],
-            'zero price' => [['items' => [8 => ['price' => '0']]], true],
-            'full precision' => [['items' => [8 => ['price' => '2.123456']]], true, false, 'virtual'],
-            'enabled and repriced' => [['items' => [8 => ['price' => '5.25', 'status' => '1']]], true],
-            'index failure after save' => [['items' => [8 => ['price' => '2']]], true, false, 'simple', 'ABC', true],
-            'composite price' => [['items' => [8 => ['price' => '1']]], false, false, 'configurable'],
+            ], $changed],
+            'rename only' => [['items' => $rename], null],
+            'visibility only' => [['items' => [8 => ['visibility' => '2']]], null],
+            'stale value' => [['items' => $rename, 'original' => ['name' => 'Cap']], $changed],
+            'another website' => [['items' => $rename, 'store' => '2'], $store],
+            'locked field' => [
+                ['items' => $rename],
+                'This field is locked. Open the full product to review it.',
+                true
+            ],
+            'invalid field' => [['items' => [8 => ['qty' => '1']]], $fields],
+            'zero price' => [['items' => [8 => ['price' => '0']]], null],
+            'full precision' => [['items' => [8 => ['price' => '2.123456']]], null, false, 'virtual'],
+            'enabled and repriced' => [['items' => [8 => ['price' => '5.25', 'status' => '1']]], null],
+            'index failure after save' => [['items' => [8 => ['price' => '2']]], null, false, 'simple', 'ABC', true],
+            'composite price' => [['items' => [8 => ['price' => '1']]], $price, false, 'configurable'],
             'changed currency' => [[
                 'items' => [8 => ['price' => '1']], 'scopes' => ['price' => 'global:EUR']
-            ], false],
+            ], $scope],
             'wrong website' => [[
                 'items' => [8 => ['status' => '1']], 'scopes' => ['status' => 'website:2']
-            ], false],
-            'status without scope' => [['items' => [8 => ['status' => '1']], 'scopes' => []], false],
-            'stale base price' => [['items' => [8 => ['price' => '1']], 'original' => ['price' => '48']], false],
-            'invalid status' => [['items' => [8 => ['price' => '5', 'status' => '3']]], false],
-            'enable without SKU' => [['items' => [8 => ['status' => '1']]], false, false, 'simple', ''],
-            'negative price' => [['items' => [8 => ['price' => '-1']]], false],
-            'grouped price' => [['items' => [8 => ['price' => '1,200']]], false],
-            'invalid precision' => [['items' => [8 => ['price' => '0.1234567']]], false],
-            'scientific notation' => [['items' => [8 => ['price' => '2e3']]], false],
-            'array price' => [['items' => [8 => ['price' => ['10']]]], false],
-            'empty name' => [['items' => [8 => ['name' => '   ']]], false],
-            'invalid visibility' => [['items' => [8 => ['visibility' => '5']]], false],
-            'multiple rows' => [['items' => $rename + [9 => ['name' => 'Jacket']]], false],
-            'missing scope' => [['items' => $rename, 'store' => null], false]
+            ], $scope],
+            'status without scope' => [['items' => [8 => ['status' => '1']], 'scopes' => []], $scope],
+            'stale base price' => [['items' => [8 => ['price' => '1']], 'original' => ['price' => '48']], $changed],
+            'invalid status' => [
+                ['items' => [8 => ['price' => '5', 'status' => '3']]],
+                'Choose a valid product status.'
+            ],
+            'enable without SKU' => [
+                ['items' => [8 => ['status' => '1']]],
+                'Set a SKU before enabling this product.',
+                false,
+                'simple',
+                ''
+            ],
+            'negative price' => [['items' => [8 => ['price' => '-1']]], $price],
+            'grouped price' => [['items' => [8 => ['price' => '1,200']]], $price],
+            'invalid precision' => [['items' => [8 => ['price' => '0.1234567']]], $price],
+            'scientific notation' => [['items' => [8 => ['price' => '2e3']]], $price],
+            'array price' => [['items' => [8 => ['price' => ['10']]]], $price],
+            'empty name' => [
+                ['items' => [8 => ['name' => '   ']]],
+                'Enter a plain text product name of up to 255 characters.'
+            ],
+            'invalid visibility' => [
+                ['items' => [8 => ['visibility' => '5']]],
+                'Choose a valid product visibility.'
+            ],
+            'multiple rows' => [['items' => $rename + [9 => ['name' => 'Jacket']]], $request],
+            'missing scope' => [['items' => $rename, 'store' => null], $request]
         ];
     }
 }

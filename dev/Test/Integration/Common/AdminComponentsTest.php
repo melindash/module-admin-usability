@@ -37,6 +37,7 @@ class AdminComponentsTest extends AbstractBackendController
 
         $listing = $this->_objectManager->get(UiComponentFactory::class)->create('product_listing');
         $actions = $listing->getComponent('product_columns')->getComponent('actions');
+        $actions->prepare();
         self::assertSame(
             $full ? 'MageOS_AdminQuickLook/js/grid/columns/quick-look' : 'MageOS_AdminGrids/js/grid/columns/actions',
             $actions->getConfiguration()['component']

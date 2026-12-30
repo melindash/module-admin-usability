@@ -11,13 +11,13 @@ Use a fresh directory for every build. Each archive contains the tracked runtime
 
 ## Package metadata and licenses
 
-Each of the eight modules declares Composer type `magento2-module`. Admin Catalog declares type `library` and has no Magento registration. Each package declares `OSL-3.0` and `AFL-3.0`. The builder includes [COPYING.txt](../COPYING.txt), [LICENSE.txt](../LICENSE.txt) and [LICENSE_AFL.txt](../LICENSE_AFL.txt) in each ZIP. Keep those notices and the per-package Composer manifest intact when publishing. Consult the [changelog](../CHANGELOG.md) for the contents of each package.
+Every package, including the shared Admin Catalog module, declares Composer type `magento2-module`. Each package declares `OSL-3.0` and `AFL-3.0`. The builder includes [COPYING.txt](../COPYING.txt), [LICENSE.txt](../LICENSE.txt) and [LICENSE_AFL.txt](../LICENSE_AFL.txt) in each ZIP. Keep those notices and the per-package Composer manifest intact when publishing. Consult the [changelog](../CHANGELOG.md) for the contents of each package.
 
 ## Upgrading or rolling back
 
 Release archives require the exact same version of their Admin Experience dependencies. For example, Grids uses Core’s browser API and shares the category search client with Quick Look and Bulk Edit. Composer rejects incompatible partial updates. The source manifests retain their development ranges. Install development packages from one checkout.
 
-Change the versions of all directly required suite packages together. Allow Composer to update their shared dependencies with `--with-dependencies`. Review the lockfile before deployment, then run the normal Magento upgrade, regenerate code and deploy matching admin assets. For rollback, restore the previous lockfile, code, module configuration and assets together. Restart PHP workers or invalidate OPcache during deployment and rollback. Timestamp checks can be disabled, and ZIP timestamps have two-second precision. See the [withdrawal procedure](rfc/release-plan.md#withdrawal-procedure).
+Change the versions of all directly required suite packages together. Allow Composer to update their shared dependencies with `--with-dependencies`. Review the lockfile before deployment, then run the normal Magento upgrade, regenerate code and deploy matching admin assets. Before rolling back or removing Drafts, [disable it and run `setup:upgrade`](../packages/module-admin-drafts/README.md#disable-and-verify) while its code is still installed, so its table is dropped. For rollback, restore the previous lockfile, code, module configuration and assets together. Restart PHP workers or invalidate OPcache during deployment and rollback. Timestamp checks can be disabled, and ZIP timestamps have two-second precision. See the [withdrawal procedure](rfc/release-plan.md#withdrawal-procedure).
 
 ## Try the pilot
 
@@ -29,12 +29,12 @@ composer require mage-os/module-admin-experience-core:1.0.0 \
     mage-os/module-admin-navigation:1.0.0 mage-os/module-admin-forms:1.0.0 \
     mage-os/module-admin-categories:1.0.0 mage-os/module-admin-grids:1.0.0
 bin/magento module:enable MageOS_AdminExperienceCore MageOS_AdminNavigation MageOS_AdminForms \
-    MageOS_AdminCategories MageOS_AdminGrids
+    MageOS_AdminCategories MageOS_AdminGrids MageOS_AdminCatalog
 bin/magento setup:upgrade
 bin/magento cache:clean
 ```
 
-Verify that the lockfile includes the five modules above and the Admin Catalog library required by Categories. The library has no module enable step. Quick Look, Bulk Edit and Drafts stay outside the pilot.
+Verify that the lockfile includes the five pilot modules and the shared Admin Catalog module required by Categories. Quick Look, Bulk Edit and Drafts stay outside the pilot.
 
 The local index uses absolute file URLs. Keep its directory in place for the trial. Never commit a trial application's local repository setting or lockfile to a deployment. For a different selection, use the package names in the [module list](../README.md). Draft recovery requires a separate install of `mage-os/module-admin-drafts`.
 

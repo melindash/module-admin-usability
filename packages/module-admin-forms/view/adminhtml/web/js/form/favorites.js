@@ -19,9 +19,7 @@ define([
                 toggle(current);
             }, 'finder-star'),
             current, frame, observer,
-            available = ko.pureComputed(function () {
-                return fields.collect(form);
-            });
+            available = fields.observe(form);
 
         function star(button, field) {
             var active = saved.read().includes(id(field)),

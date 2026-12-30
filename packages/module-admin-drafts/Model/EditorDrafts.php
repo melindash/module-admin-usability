@@ -9,19 +9,17 @@ namespace MageOS\AdminDrafts\Model;
 
 use Magento\Backend\Model\Auth\Session;
 use MageOS\AdminExperienceCore\Api\SaveListenerInterface;
-use Magento\Framework\App\CacheInterface;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\Encryption\EncryptorInterface;
 use Magento\Framework\Lock\LockManagerInterface;
 use Magento\Framework\Serialize\Serializer\Json;
+use MageOS\AdminDrafts\Model\ResourceModel\Draft;
+use Psr\Log\LoggerInterface;
 
 /** Temporary, encrypted recovery copies. Never write to an entity or the form data persistor. */
 class EditorDrafts implements SaveListenerInterface
 {
-    public const CACHE_TAG = 'MAGEOS_ADMIN_DRAFT';
-    public const CUSTOMER_TAG = 'MAGEOS_ADMIN_DRAFT_CUSTOMER';
-
     private const ACCESS = [
         'product' => 'Magento_Catalog::products',
         'category' => 'Magento_Catalog::categories',
@@ -30,27 +28,28 @@ class EditorDrafts implements SaveListenerInterface
         'cms_block' => 'Magento_Cms::block'
     ];
     private const CUSTOMER_ENABLED = 'admin/mageos_drafts/customer_enabled';
-    private const TTL = 86400;
     private const FIELD_LIMIT = 49152;
     private const CMS_LIMIT = 1048576;
 
     /**
      * @param Session $session
      * @param AuthorizationInterface $authorization
-     * @param CacheInterface $cache
+     * @param Draft $storage
      * @param EncryptorInterface $encryptor
      * @param Json $json
      * @param LockManagerInterface $locks
      * @param ScopeConfigInterface $config
+     * @param LoggerInterface $logger
      */
     public function __construct(
         private readonly Session $session,
         private readonly AuthorizationInterface $authorization,
-        private readonly CacheInterface $cache,
+        private readonly Draft $storage,
         private readonly EncryptorInterface $encryptor,
         private readonly Json $json,
         private readonly LockManagerInterface $locks,
-        private readonly ScopeConfigInterface $config
+        private readonly ScopeConfigInterface $config,
+        private readonly LoggerInterface $logger
     ) {
     }
 
@@ -80,7 +79,7 @@ class EditorDrafts implements SaveListenerInterface
     }
 
     /**
-     * A client-provided scope can never select another admin's cache entries.
+     * Validate a client-provided scope. Storage pairs the key with the signed-in admin.
      *
      * @param string $type
      * @param string $scope
@@ -91,7 +90,32 @@ class EditorDrafts implements SaveListenerInterface
         if (!preg_match('/^[a-f0-9]{64}$/D', $scope) || !$this->enabled($type)) {
             throw new \InvalidArgumentException();
         }
-        return 'mageos_draft_' . hash('sha256', $this->session->getUser()->getId() . ':' . $type . ':' . $scope);
+        return hash('sha256', $type . ':' . $scope);
+    }
+
+    /**
+     * Bind the record to its scope, so customer deletion can trust the stored record ID.
+     *
+     * @param string $type
+     * @param string $scope
+     * @param int $recordId
+     * @return string
+     */
+    public function sign(string $type, string $scope, int $recordId): string
+    {
+        return $this->encryptor->hash(
+            implode(':', ['mageos_admin_draft', $this->userId(), $type, $scope, $recordId])
+        );
+    }
+
+    /**
+     * Get the signed-in admin.
+     *
+     * @return int
+     */
+    private function userId(): int
+    {
+        return (int)$this->session->getUser()->getId();
     }
 
     /**
@@ -103,14 +127,10 @@ class EditorDrafts implements SaveListenerInterface
      */
     public function read(string $type, string $scope): array
     {
-        $encrypted = $this->cache->load($this->key($type, $scope));
-        if ($encrypted) {
-            $draft = $this->json->unserialize($this->encryptor->decrypt($encrypted));
-            if ($draft['time'] > time() - self::TTL) {
-                return $draft;
-            }
-        }
-        return ['version' => '', 'time' => 0, 'fields' => []];
+        $encrypted = $this->storage->load($this->userId(), $this->key($type, $scope));
+        return $encrypted === null
+            ? ['version' => '', 'time' => 0, 'fields' => []]
+            : $this->json->unserialize($this->encryptor->decrypt($encrypted));
     }
 
     /**
@@ -165,12 +185,12 @@ class EditorDrafts implements SaveListenerInterface
     }
 
     /**
-     * Compare versions under a lock across admin sessions.
-     *
-     * Sequence numbers order requests that can arrive after a newer edit or a confirmed save.
+     * Store a backup from the editor that was issued this scope and record.
      *
      * @param string $type
      * @param string $scope
+     * @param int $recordId
+     * @param string $signature
      * @param string $base
      * @param string $writer
      * @param int $sequence
@@ -180,6 +200,38 @@ class EditorDrafts implements SaveListenerInterface
     public function write(
         string $type,
         string $scope,
+        int $recordId,
+        string $signature,
+        string $base,
+        string $writer,
+        int $sequence,
+        string $payload
+    ): bool {
+        if (!hash_equals($this->sign($type, $scope, $recordId), $signature)) {
+            throw new \InvalidArgumentException();
+        }
+        $customerId = $type === 'customer' && $recordId ? $recordId : null;
+        return $this->store($type, $scope, $customerId, $base, $writer, $sequence, $payload);
+    }
+
+    /**
+     * Compare versions under a lock across admin sessions.
+     *
+     * Sequence numbers order requests that can arrive after a newer edit or a confirmed save.
+     *
+     * @param string $type
+     * @param string $scope
+     * @param int|null $customerId
+     * @param string $base
+     * @param string $writer
+     * @param int $sequence
+     * @param string $payload
+     * @return bool
+     */
+    private function store(
+        string $type,
+        string $scope,
+        ?int $customerId,
         string $base,
         string $writer,
         int $sequence,
@@ -190,7 +242,7 @@ class EditorDrafts implements SaveListenerInterface
             throw new \InvalidArgumentException();
         }
         $fields = $this->fields($type, $payload);
-        $lock = substr($key, 0, 48);
+        $lock = 'mageos_draft_' . substr(hash('sha256', $this->userId() . ':' . $key), 0, 35);
         if (!$this->locks->lock($lock, 2)) {
             throw new \RuntimeException();
         }
@@ -205,13 +257,7 @@ class EditorDrafts implements SaveListenerInterface
             }
             $data = ['version' => $writer . ':' . $sequence, 'fields' => $fields, 'time' => time()];
             $encrypted = $this->encryptor->encrypt($this->json->serialize($data));
-            $tags = [self::CACHE_TAG];
-            if ($type === 'customer') {
-                $tags[] = self::CUSTOMER_TAG;
-            }
-            if (!$this->cache->save($encrypted, $key, $tags, self::TTL)) {
-                throw new \RuntimeException();
-            }
+            $this->storage->save($this->userId(), $key, $type, $customerId, $encrypted);
             return true;
         } finally {
             $this->locks->unlock($lock);
@@ -231,10 +277,12 @@ class EditorDrafts implements SaveListenerInterface
             return;
         }
         try {
-            $this->write($type, $parts[1], $parts[3], $parts[2], PHP_INT_MAX, '[]');
-        } catch (\Exception) {
-            // Cache failure must never turn a successful entity save into a failed one.
-            return;
+            $this->store($type, $parts[1], null, $parts[3], $parts[2], PHP_INT_MAX, '[]');
+        } catch (\Exception $exception) {
+            // Storage failure must never turn a successful entity save into a failed one.
+            $this->logger->warning('Admin draft could not be cleared after save.', [
+                'exception_type' => $exception::class
+            ]);
         }
     }
 

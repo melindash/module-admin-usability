@@ -7,7 +7,7 @@
 ### Compare two configurations
 
 - **A · Baseline.** A clean, supported Mage-OS Community Edition installation with the suite absent. Use the best native workflow available, including existing mass actions and browser shortcuts.
-- **B · Candidate.** The same release, data snapshot, roles, theme, browser, host and cache conditions with the candidate packages enabled. For the first pilot, run T1–T4 with Core, Navigation, Forms, Categories, Grids and the Admin Catalog library installed together. Score T1 and T3 separately as the two primary tasks. Record the exact Git SHA, package versions, feature flags and patches for both.
+- **B · Candidate.** The same release, data snapshot, roles, theme, browser, host and cache conditions with the candidate packages enabled. For the first pilot, run T1–T4 with Core, Navigation, Forms, Categories, Grids and the Admin Catalog module installed together. Score T1 and T3 separately as the two primary tasks. Record the exact Git SHA, package versions, feature flags and patches for both.
 - **C · Disabled check.** Install the candidate and disable the feature. Compare with A for missing native actions, UI errors, unexpected requests, residual writes and load regressions.
 
 ### Proposed decision criteria
@@ -36,7 +36,7 @@ Use a disposable catalog with two websites, two store views per website, a six-l
 | T6 · Phase 3 | Assign a category to 20 products across two pages. Exclude two, then repeat with a deliberately stale assignment. | Compare the exact links and positions. Preserve exclusions and out-of-tree links. Candidate must flag the stale preview. |
 | T7 · Phase 4 primary | Edit CMS content, wait for the backup indicator, interrupt the session and reopen. Restore just the body, edit again and save. | Reopen the persisted record. Verify text, links and editable layout structure. No write before Save. Confirm the draft cleared. |
 
-**Fault cases.** Repeat T7 for rich text, HTML directives and Page Builder. Test immediate interruption before backup, timeout, offline retry, another admin, customer masking, changed baselines, competing tabs, cache eviction and size limits. Expect an honest warning or safe refusal when recovery is unavailable. Treat a missing native recovery workflow as unavailable, never as a zero-second baseline.
+**Fault cases.** Repeat T7 for rich text, HTML directives and Page Builder. Test immediate interruption before backup, timeout, offline retry, another admin, customer masking, changed baselines, competing tabs, a cache flush, a failed database write, stopped cron and size limits. Expect an honest warning or safe refusal when recovery is unavailable. Treat a missing native recovery workflow as unavailable, never as a zero-second baseline.
 
 ## Collection and analysis
 

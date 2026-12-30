@@ -13,6 +13,7 @@ use MageOS\AdminCatalog\Model\Category\NavigationSearch;
 use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\Controller\Result\Json;
 use Magento\Framework\Controller\Result\JsonFactory;
+use Magento\Framework\Exception\NoSuchEntityException;
 
 /**
  * Search the current store tree for the bulk category picker.
@@ -50,9 +51,17 @@ class Search extends Action implements HttpPostActionInterface
     public function execute(): Json
     {
         $query = $this->getRequest()->getPostValue('q');
-        return $this->jsonFactory->create()->setData($this->search->search(
-            is_string($query) ? $query : '',
-            (int)$this->getRequest()->getPostValue('store')
-        ));
+        $result = $this->jsonFactory->create();
+        try {
+            return $result->setData($this->search->search(
+                is_string($query) ? $query : '',
+                (int)$this->getRequest()->getPostValue('store')
+            ));
+        } catch (NoSuchEntityException) {
+            return $result->setHttpResponseCode(400)->setData([
+                'error' => true,
+                'message' => __('The selected store view no longer exists. Reload the page.')
+            ]);
+        }
     }
 }

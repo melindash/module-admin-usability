@@ -18,6 +18,9 @@ define(['mageUtils'], function (utils) {
                     return this._super();
                 }
                 events = require(bus);
+                if (typeof events.on !== 'function' || typeof events.off !== 'function') {
+                    return this._super();
+                }
                 ns = this.categoryRegistration = utils.uniqueid();
                 on = events.on;
                 events.on = function (name, fn, scope) {

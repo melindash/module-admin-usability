@@ -36,9 +36,7 @@ define([
     function bind(form, trigger) {
         var customer = context(form).key === 'customer',
             panel = ui.panel(trigger, 'mageos-changes', '', $t('Unsaved field changes'), render),
-            entries = ko.pureComputed(function () {
-                return fields.collect(form);
-            }),
+            entries = fields.observe(form),
             changes = ko.pureComputed(function () {
                 return collect(entries());
             }),

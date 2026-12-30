@@ -8,10 +8,7 @@ declare(strict_types=1);
 namespace MageOS\AdminBulkEdit\Test\Unit\Model;
 
 use Magento\Backend\Model\Auth\Session;
-use Magento\Catalog\Api\CategoryRepositoryInterface;
-use Magento\Catalog\Model\Category;
 use Magento\Catalog\Model\Product;
-use Magento\Catalog\Model\ResourceModel\Category as CategoryResource;
 use Magento\Catalog\Model\ResourceModel\Product\Collection;
 use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory;
 use Magento\Framework\DataObject;
@@ -19,8 +16,10 @@ use Magento\Framework\Exception\LocalizedException;
 use MageOS\AdminCatalog\Model\Category\AssignmentChanges;
 use MageOS\AdminCatalog\Model\Category\AssignmentPositions;
 use MageOS\AdminCatalog\Model\Category\NavigationSearch;
+use MageOS\AdminBulkEdit\Model\CategoryAssignment\Scheduler;
 use MageOS\AdminBulkEdit\Model\ProductBulkCategories;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 class ProductBulkCategoriesTest extends TestCase
@@ -34,8 +33,8 @@ class ProductBulkCategoriesTest extends TestCase
     /** @var array<int, string> */
     private array $names = [4 => 'Boots', 5 => 'Bags'];
 
-    /** @var CategoryResource */
-    private CategoryResource $resource;
+    /** @var Scheduler&MockObject */
+    private Scheduler $scheduler;
 
     /** @var ProductBulkCategories */
     private ProductBulkCategories $editor;
@@ -74,15 +73,7 @@ class ProductBulkCategoriesTest extends TestCase
                 $this->storage = new DataObject();
             }
         };
-        $this->resource = $this->createMock(CategoryResource::class);
-        $repository = $this->createStub(CategoryRepositoryInterface::class);
-        $repository->method('get')->willReturnCallback(function ($id, $store) {
-            self::assertSame(0, $store);
-            $category = $this->createPartialMock(Category::class, ['getProductsPosition']);
-            $category->expects(self::once())->method('getProductsPosition')
-                ->willReturn($id === 4 ? [2 => 42, 8 => 51] : [1 => 10, 3 => 15, 8 => 34]);
-            return $category;
-        });
+        $this->scheduler = $this->createMock(Scheduler::class);
         $positions = $this->createStub(AssignmentPositions::class);
         $positions->method('forProducts')->willReturnCallback(function ($ids) {
             $result = [];
@@ -96,9 +87,8 @@ class ProductBulkCategoriesTest extends TestCase
             $search,
             new AssignmentChanges(),
             $this->session,
-            $repository,
-            $this->resource,
-            $positions
+            $positions,
+            $this->scheduler
         );
     }
 
@@ -111,7 +101,7 @@ class ProductBulkCategoriesTest extends TestCase
 
     public function testPartialCountsAndPerProductDifferences(): void
     {
-        $this->resource->expects(self::never())->method('save');
+        $this->scheduler->expects(self::never())->method('schedule');
         $data = $this->editor->load(array_keys($this->links), 2);
         self::assertSame([5 => 2, 4 => 1], array_column($data['items'], 'count', 'id'));
         $preview = $this->preview();
@@ -125,18 +115,13 @@ class ProductBulkCategoriesTest extends TestCase
         self::assertSame([], $rows[3]['remove']);
     }
 
-    public function testSaveOncePerCategoryKeepsPositionsAndConsumesToken(): void
+    public function testSchedulesOneOperationPerCategoryAndConsumesToken(): void
     {
         $token = $this->preview()['token'];
-        $this->resource->expects(self::once())->method('beginTransaction');
-        $this->resource->expects(self::once())->method('commit');
-        $positions = [];
-        $this->resource->expects(self::exactly(2))->method('save')
-            ->willReturnCallback(static function ($category) use (&$positions) {
-                $positions[] = $category->getPostedProducts();
-            });
-        self::assertSame(['updated' => 2], $this->editor->apply($token, [1, 6]));
-        self::assertSame([[2 => 42, 8 => 51, 1 => 0, 6 => 0], [3 => 15, 8 => 34]], $positions);
+        $this->scheduler->expects(self::once())->method('schedule')
+            ->with([4 => ['add' => [1, 6], 'remove' => []], 5 => ['add' => [], 'remove' => [1 => 10]]], 2)
+            ->willReturn('uuid');
+        self::assertSame(['bulk' => 'uuid', 'scheduled' => 2, 'updated' => 2], $this->editor->apply($token, [1, 6]));
         $this->expectException(LocalizedException::class);
         $this->editor->apply($token, [1]);
     }
@@ -146,26 +131,26 @@ class ProductBulkCategoriesTest extends TestCase
         $revision = $this->editor->load([1], 2)['revision'];
         $token = $this->editor->preview([1], 2, ['add' => [4]], $revision)['token'];
         $this->position++;
-        $this->resource->expects(self::once())->method('save')->with(self::callback(
-            static fn ($category) => $category->getPostedProducts() === [2 => 42, 8 => 51, 1 => 0]
-        ));
-        self::assertSame(['updated' => 1], $this->editor->apply($token, [1]));
+        $this->scheduler->expects(self::once())->method('schedule')
+            ->with([4 => ['add' => [1], 'remove' => []]], 1)
+            ->willReturn('uuid');
+        self::assertSame(['bulk' => 'uuid', 'scheduled' => 1, 'updated' => 1], $this->editor->apply($token, [1]));
     }
 
-    public function testOnlyCheckedRowsAreValidatedAndSaved(): void
+    public function testOnlyCheckedRowsAreValidatedAndScheduled(): void
     {
         $token = $this->preview()['token'];
         unset($this->links[1]);
-        $this->resource->expects(self::once())->method('save')->with(self::callback(
-            static fn ($category) => $category->getPostedProducts() === [2 => 42, 8 => 51, 6 => 0]
-        ));
-        self::assertSame(['updated' => 1], $this->editor->apply($token, [6]));
+        $this->scheduler->expects(self::once())->method('schedule')
+            ->with([4 => ['add' => [6], 'remove' => []]], 1)
+            ->willReturn('uuid');
+        self::assertSame(['bulk' => 'uuid', 'scheduled' => 1, 'updated' => 1], $this->editor->apply($token, [6]));
     }
 
     #[DataProvider('invalidDrafts')]
     public function testRejectInvalidProposal(array $changes, bool $replaceSelection = false): void
     {
-        $this->resource->expects(self::never())->method('save');
+        $this->scheduler->expects(self::never())->method('schedule');
         $revision = $this->editor->load([1, 2], 2)['revision'];
         $this->expectException(LocalizedException::class);
         $this->editor->preview($replaceSelection ? [1, 3] : [1, 2], 2, $changes, $revision);
@@ -215,7 +200,7 @@ class ProductBulkCategoriesTest extends TestCase
                 $this->preview();
                 break;
         }
-        $this->resource->expects(self::never())->method('save');
+        $this->scheduler->expects(self::never())->method('schedule');
         $this->expectException(LocalizedException::class);
         $this->editor->apply($token, $ids);
     }
@@ -227,13 +212,17 @@ class ProductBulkCategoriesTest extends TestCase
         ];
     }
 
-    public function testFailureRollsBackBatch(): void
+    public function testSchedulingFailureStillConsumesToken(): void
     {
         $token = $this->preview()['token'];
-        $this->resource->expects(self::once())->method('save')->willThrowException(new \RuntimeException());
-        $this->resource->expects(self::once())->method('rollBack');
-        $this->resource->expects(self::never())->method('commit');
-        $this->expectException(\RuntimeException::class);
-        $this->editor->apply($token, [1]);
+        $this->scheduler->expects(self::once())->method('schedule')
+            ->willThrowException(new LocalizedException(__('Queue down')));
+        try {
+            $this->editor->apply($token, [1]);
+            self::fail('Expected the scheduling failure to reach the caller.');
+        } catch (LocalizedException $exception) {
+            self::assertSame('Queue down', $exception->getMessage());
+        }
+        self::assertNull($this->session->getData('mageos_category_bulk_preview'));
     }
 }

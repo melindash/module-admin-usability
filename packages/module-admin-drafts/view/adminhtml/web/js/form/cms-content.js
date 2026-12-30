@@ -17,7 +17,8 @@ define(['ko', 'mage/translate', 'mage/adminhtml/events'], function (ko, $t, even
         var stage = component.pageBuilder && component.pageBuilder.stage,
             locks = stage && stage.renderingLocks;
 
-        return locks && !stage.loading() && locks.length && locks[locks.length - 1].state() === 'resolved';
+        return locks && typeof stage.loading === 'function' && !stage.loading() && locks.length &&
+            typeof locks[locks.length - 1].state === 'function' && locks[locks.length - 1].state() === 'resolved';
     }
 
     // A collapsed section may have a stage but no preview or completed master render yet.
@@ -46,6 +47,33 @@ define(['ko', 'mage/translate', 'mage/adminhtml/events'], function (ko, $t, even
     }
 
     /** Use Page Builder's template import path so its next render retains the restored tree. */
+    // With previews disabled, Page Builder builds its first stage from initialValue, which reset() and
+    // hasChanged() also read as the saved content. Swap it only for that one call.
+    function buildFromValue(component) {
+        var init = component.initPageBuilder,
+            own = Object.prototype.hasOwnProperty.call(component, 'initPageBuilder');
+
+        if (init.mageosDraft) {
+            return;
+        }
+        component.initPageBuilder = function () {
+            var saved = component.initialValue;
+
+            if (own) {
+                component.initPageBuilder = init;
+            } else {
+                delete component.initPageBuilder;
+            }
+            component.initialValue = component.value();
+            try {
+                return init.apply(component, arguments);
+            } finally {
+                component.initialValue = saved;
+            }
+        };
+        component.initPageBuilder.mageosDraft = true;
+    }
+
     async function importLayout(component, html) {
         var stage = component.pageBuilder.stage,
             previous = component.value(),
@@ -62,6 +90,11 @@ define(['ko', 'mage/translate', 'mage/adminhtml/events'], function (ko, $t, even
             await waitForRender(component);
         }
 
+        // These are Page Builder internals. Stop before destroying the stage if they changed shape.
+        if (typeof component.pageBuilder.destroy !== 'function' || typeof modules.build !== 'function' ||
+            typeof modules.editor.escapeDoubleQuoteWithinWidgetDirective !== 'function') {
+            throw new Error('Page Builder import is unavailable');
+        }
         if (!ready(component) || previous !== component.value()) {
             throw new Error('Page Builder is busy');
         }
@@ -71,7 +104,12 @@ define(['ko', 'mage/translate', 'mage/adminhtml/events'], function (ko, $t, even
                 throw new Error('Page Builder could not recreate this layout');
             }
         } catch (error) {
-            await build(previous);
+            try {
+                await build(previous);
+            } catch (rollback) {
+                // The stage is gone and only a reload brings back the saved content.
+                error.reload = true;
+            }
             throw error;
         }
     }
@@ -198,8 +236,7 @@ define(['ko', 'mage/translate', 'mage/adminhtml/events'], function (ko, $t, even
                 await importLayout(component, row.after);
             } else {
                 if (builder(component)) {
-                    // With previews disabled, the first button click builds from initialValue.
-                    component.initialValue = row.after;
+                    buildFromValue(component);
                 } else if (instance && instance.initialized) {
                     instance.undoManager.transact(function () {
                         instance.setContent(row.after);

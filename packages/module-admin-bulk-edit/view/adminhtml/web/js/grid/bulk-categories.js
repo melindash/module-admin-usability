@@ -69,6 +69,9 @@ define([
 
                 return result;
             }),
+            over = ko.pureComputed(function () {
+                return changes().add.length + changes().remove.length > data.limit;
+            }),
             assigned = data.items.map(function (item) {
                 return item.id;
             });
@@ -88,6 +91,8 @@ define([
             revision: data.revision,
             lookup: lookup,
             changes: changes,
+            over: over,
+            limitMessage: $t('Change up to %1 categories at a time.').replace('%1', data.limit),
             shown: ko.pureComputed(function () {
                 if (lookup.query().trim()) {
                     return lookup.results().map(function (item) {
@@ -104,6 +109,7 @@ define([
             dispose: function () {
                 lookup.dispose();
                 changes.dispose();
+                over.dispose();
                 this.shown.dispose();
             }
         };

@@ -12,9 +12,7 @@ define([
     function bind(form, trigger, settings, editor) {
         var customer = settings.type === 'customer',
             typing = ko.observable(null),
-            entries = ko.pureComputed(function () {
-                return fields.collect(form);
-            }),
+            entries = fields.observe(form),
             content = cmsContent(settings.type, entries),
             snapshot = ko.pureComputed(function () {
                 var state = drafts.snapshot(entries(), customer, typing()),
@@ -167,7 +165,10 @@ define([
                     }
                 });
             } catch (error) {
-                panel.status.textContent = $t('Content could not be restored. Your recovery copy is still available.');
+                panel.status.textContent = error && error.reload ?
+                    $t('Content could not be restored and the editor could not be reset. Reload the page. ' +
+                        'Your recovery copy is still available.') :
+                    $t('Content could not be restored. Your recovery copy is still available.');
 
                 return;
             } finally {
@@ -206,6 +207,7 @@ define([
             show($t('Updating recovery copy…'));
             try {
                 result = await request('write', {
+                    record: settings.record, signature: settings.signature,
                     writer: settings.writer, sequence: number, base: base, fields: payload
                 });
                 if (number !== sequence || disposed) {
@@ -324,6 +326,7 @@ define([
                 clearTimeout(timer);
                 last = '[]';
                 request('write', {
+                    record: settings.record, signature: settings.signature,
                     writer: settings.writer, sequence: ++sequence, base: base, fields: last
                 }).catch(function () {
                     // An unreachable recovery copy can still be reviewed on the next visit.

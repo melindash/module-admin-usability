@@ -19,9 +19,7 @@ define([
             marked = new Map(),
             failure = ko.observable(''),
             announcement = ko.observable(''),
-            available = ko.pureComputed(function () {
-                return fields.collect(form);
-            }),
+            available = fields.observe(form),
             errors = ko.pureComputed(function () {
                 var result = [];
 

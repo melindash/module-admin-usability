@@ -39,17 +39,33 @@ class EditorSavesTest extends TestCase
     public function testFullSaveNotifiesOnceEvenWhenStoreCopiesCommit(): void
     {
         $request = $this->createStub(Http::class);
+        $request->method('getFullActionName')->willReturn('catalog_category_save');
+        $request->method('getPostValue')->willReturn('receipt');
+        $listener = $this->createMock(SaveListenerInterface::class);
+        $listener->expects(self::exactly(2))->method('afterSave')->with('catalog_category', 8, 3, 'receipt');
+        $observer = new NativeSave($request, new EditorSaves(new NullLogger(), [$listener]));
+        $observer->execute($this->commit('catalog_category', 0, 3));
+        $observer->execute($this->commit('catalog_category', 8, 3));
+        $observer->execute($this->commit('catalog_category', 8, 4));
+        $observer->execute($this->commit('catalog_category', 9, 3));
+        $observer->_resetState();
+        $observer->execute($this->commit('catalog_category', 8, 3));
+    }
+
+    public function testProductSaveReportsTheEditedProductWhenItsChildrenCommitFirst(): void
+    {
+        $request = $this->createStub(Http::class);
         $request->method('getFullActionName')->willReturn('catalog_product_save');
         $request->method('getPostValue')->willReturn('receipt');
         $listener = $this->createMock(SaveListenerInterface::class);
-        $listener->expects(self::exactly(2))->method('afterSave')->with('catalog_product', 8, 3, 'receipt');
+        $listener->expects(self::once())->method('afterSave')->with('catalog_product', 8, 3, 'receipt');
         $observer = new NativeSave($request, new EditorSaves(new NullLogger(), [$listener]));
-        $observer->execute($this->commit('catalog_product', 0, 3));
+        $observer->execute($this->commit('catalog_product', 21, 3));
+        $observer->execute($this->commit('catalog_product', 22, 3));
         $observer->execute($this->commit('catalog_product', 8, 3));
-        $observer->execute($this->commit('catalog_product', 8, 4));
-        $observer->execute($this->commit('catalog_product', 9, 3));
-        $observer->_resetState();
-        $observer->execute($this->commit('catalog_product', 8, 3));
+        $observer->execute($this->productSaved(8, 3));
+        // Save & Duplicate commits the copy after the controller reports the edited product.
+        $observer->execute($this->commit('catalog_product', 23, 3));
     }
 
     public function testInlineEditsNotifyEachRowOnceWithoutAFormReceipt(): void
@@ -80,6 +96,14 @@ class EditorSavesTest extends TestCase
         $observer = new NativeSave($request, new EditorSaves(new NullLogger(), [$listener]));
         $observer->execute($this->commit('catalog_product', 8, 2));
         $observer->execute(new Observer(['event' => new Event(['name' => 'catalog_category_save_after'])]));
+    }
+
+    private function productSaved(int $id, int $store): Observer
+    {
+        return new Observer(['event' => new Event([
+            'name' => 'controller_action_catalog_product_save_entity_after',
+            'product' => new DataObject(['id' => $id, 'store_id' => $store])
+        ])]);
     }
 
     private function commit(string $type, int $id, int $store): Observer

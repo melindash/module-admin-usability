@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Mage-OS. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="mageos_admin_draft" resource="default" engine="innodb" comment="Admin Form Drafts">
+        <column xsi:type="int" name="draft_id" unsigned="true" nullable="false" identity="true" comment="Draft ID"/>
+        <column xsi:type="int" name="user_id" unsigned="true" nullable="false" identity="false" comment="Admin User ID"/>
+        <column xsi:type="varchar" name="draft_key" nullable="false" length="64" comment="Editor Scope Hash"/>
+        <column xsi:type="varchar" name="type" nullable="false" length="32" comment="Editor Type"/>
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="true" identity="false"
+                comment="Customer ID, Customer Drafts Only"/>
+        <column xsi:type="mediumtext" name="payload" nullable="false" comment="Encrypted Draft"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP"
+                comment="Last Backup Time"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="draft_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="MAGEOS_ADMIN_DRAFT_USER_ID_DRAFT_KEY">
+            <column name="user_id"/>
+            <column name="draft_key"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="MAGEOS_ADMIN_DRAFT_USER_ID_ADMIN_USER_USER_ID"
+                    table="mageos_admin_draft" column="user_id" referenceTable="admin_user"
+                    referenceColumn="user_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="MAGEOS_ADMIN_DRAFT_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID"
+                    table="mageos_admin_draft" column="customer_id" referenceTable="customer_entity"
+                    referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="MAGEOS_ADMIN_DRAFT_CUSTOMER_ID" indexType="btree">
+            <column name="customer_id"/>
+        </index>
+        <index referenceId="MAGEOS_ADMIN_DRAFT_UPDATED_AT" indexType="btree">
+            <column name="updated_at"/>
+        </index>
+    </table>
+</schema>
