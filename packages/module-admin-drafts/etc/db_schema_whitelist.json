@@ -5,18 +5,19 @@
             "user_id": true,
             "draft_key": true,
             "type": true,
-            "entity_id": true,
+            "customer_id": true,
             "payload": true,
             "updated_at": true
         },
         "index": {
-            "MAGEOS_ADMIN_DRAFT_TYPE_ENTITY_ID": true,
+            "MAGEOS_ADMIN_DRAFT_CUSTOMER_ID": true,
             "MAGEOS_ADMIN_DRAFT_UPDATED_AT": true
         },
         "constraint": {
             "PRIMARY": true,
             "MAGEOS_ADMIN_DRAFT_USER_ID_DRAFT_KEY": true,
-            "MAGEOS_ADMIN_DRAFT_USER_ID_ADMIN_USER_USER_ID": true
+            "MAGEOS_ADMIN_DRAFT_USER_ID_ADMIN_USER_USER_ID": true,
+            "MAGEOS_ADMIN_DRAFT_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID": true
         }
     }
 }

@@ -210,7 +210,8 @@ class EditorDrafts implements SaveListenerInterface
         if (!hash_equals($this->sign($type, $scope, $recordId), $signature)) {
             throw new \InvalidArgumentException();
         }
-        return $this->store($type, $scope, $recordId ?: null, $base, $writer, $sequence, $payload);
+        $customerId = $type === 'customer' && $recordId ? $recordId : null;
+        return $this->store($type, $scope, $customerId, $base, $writer, $sequence, $payload);
     }
 
     /**
@@ -220,7 +221,7 @@ class EditorDrafts implements SaveListenerInterface
      *
      * @param string $type
      * @param string $scope
-     * @param int|null $recordId
+     * @param int|null $customerId
      * @param string $base
      * @param string $writer
      * @param int $sequence
@@ -230,7 +231,7 @@ class EditorDrafts implements SaveListenerInterface
     private function store(
         string $type,
         string $scope,
-        ?int $recordId,
+        ?int $customerId,
         string $base,
         string $writer,
         int $sequence,
@@ -256,7 +257,7 @@ class EditorDrafts implements SaveListenerInterface
             }
             $data = ['version' => $writer . ':' . $sequence, 'fields' => $fields, 'time' => time()];
             $encrypted = $this->encryptor->encrypt($this->json->serialize($data));
-            $this->storage->save($this->userId(), $key, $type, $recordId, $encrypted);
+            $this->storage->save($this->userId(), $key, $type, $customerId, $encrypted);
             return true;
         } finally {
             $this->locks->unlock($lock);

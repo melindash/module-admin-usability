@@ -7,11 +7,13 @@ declare(strict_types=1);
 
 namespace MageOS\AdminExperience\Test\Integration\Full;
 
-use Magento\Customer\Model\Customer;
+use Magento\Customer\Api\CustomerRepositoryInterface;
+use Magento\Customer\Test\Fixture\Customer;
 use Magento\Framework\App\Cache\Frontend\Pool;
 use Magento\Framework\App\ResourceConnection;
-use Magento\Framework\Event\ManagerInterface;
 use Magento\TestFramework\Fixture\AppArea;
+use Magento\TestFramework\Fixture\DataFixture;
+use Magento\TestFramework\Fixture\DataFixtureStorageManager;
 use Magento\TestFramework\Fixture\DbIsolation;
 use Magento\TestFramework\TestCase\AbstractBackendController;
 use MageOS\AdminDrafts\Model\EditorDrafts;
@@ -89,9 +91,9 @@ class DraftRecoveryTest extends AbstractBackendController
         $storage = $this->_objectManager->get(Draft::class);
         $connection = $this->_objectManager->get(ResourceConnection::class)->getConnection();
         $user = (int)$this->_auth->getUser()->getId();
-        $storage->save($user, 'kept', 'product', 8, 'first');
-        $storage->save($user, 'kept', 'product', 8, 'second');
-        $storage->save($user, 'expired', 'product', 8, 'old');
+        $storage->save($user, 'kept', 'product', null, 'first');
+        $storage->save($user, 'kept', 'product', null, 'second');
+        $storage->save($user, 'expired', 'product', null, 'old');
         $table = $connection->getTableName('mageos_admin_draft');
         $connection->update(
             $table,
@@ -114,19 +116,36 @@ class DraftRecoveryTest extends AbstractBackendController
         self::assertNull($storage->load($user, 'kept'));
     }
 
+    #[DataFixture(Customer::class, as: 'deleted')]
+    #[DataFixture(Customer::class, as: 'imported')]
+    #[DataFixture(Customer::class, as: 'other')]
     public function testDeletingACustomerRemovesOnlyThatCustomersDrafts(): void
     {
         $storage = $this->_objectManager->get(Draft::class);
         $user = (int)$this->_auth->getUser()->getId();
-        $storage->save($user, 'deleted', 'customer', 42, 'x');
-        $storage->save($user, 'other', 'customer', 43, 'x');
-        $storage->save($user, 'product', 'product', 42, 'x');
-        $customer = $this->_objectManager->create(Customer::class)->setId(42);
-        $this->_objectManager->get(ManagerInterface::class)
-            ->dispatch('customer_delete_commit_after', ['customer' => $customer]);
+        $fixtures = DataFixtureStorageManager::getStorage();
+        $ids = [];
+        foreach (['deleted', 'imported', 'other'] as $name) {
+            $ids[$name] = (int)$fixtures->get($name)->getId();
+            $storage->save($user, $name, 'customer', $ids[$name], 'x');
+        }
+        $storage->save($user, 'product', 'product', null, 'x');
+
+        $this->_objectManager->get(CustomerRepositoryInterface::class)->deleteById($ids['deleted']);
         self::assertNull($storage->load($user, 'deleted'));
+        // Customer import deletes rows directly, without model events.
+        $connection = $this->_objectManager->get(ResourceConnection::class)->getConnection();
+        $connection->delete($connection->getTableName('customer_entity'), ['entity_id = ?' => $ids['imported']]);
+        self::assertNull($storage->load($user, 'imported'));
         self::assertSame('x', $storage->load($user, 'other'));
         self::assertSame('x', $storage->load($user, 'product'));
+
+        try {
+            $storage->save($user, 'deleted', 'customer', $ids['deleted'], 'x');
+            self::fail('An open tab recreated the draft of a deleted customer');
+        } catch (\Zend_Db_Exception) {
+            self::assertNull($storage->load($user, 'deleted'));
+        }
 
         $storage->purge('customer');
         self::assertNull($storage->load($user, 'other'));

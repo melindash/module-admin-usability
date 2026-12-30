@@ -52,7 +52,7 @@ These responsibilities are proposed. Confirm named maintainers, review coverage 
 | Mage-OS sponsor and release lead | Distribution scope, package ownership, release line, allowed versions, final promotion and withdrawal. |
 | Package maintainers | Compatibility fixes, security contact, integration fixtures, upgrade path, change log and user documentation. |
 | Merchant and accessibility reviewers | Independent workflow trials, focus order, shortcuts, screen reader behavior and support burden. |
-| Security and privacy reviewers | Endpoint access, session boundaries, retention, deletion, cache and log exposure, private reporting channel. |
+| Security and privacy reviewers | Endpoint access, session boundaries, retention, deletion, database dump and log exposure, private reporting channel. |
 
 ## Upgrade, verify and roll back
 

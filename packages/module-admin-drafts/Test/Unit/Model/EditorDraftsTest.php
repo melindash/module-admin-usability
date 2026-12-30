@@ -150,13 +150,14 @@ class EditorDraftsTest extends TestCase
         $this->drafts->read('customer', $this->scope);
     }
 
-    public function testBackupsRecordTheEditorTypeAndRecord(): void
+    public function testOnlyCustomerBackupsRecordTheirRecord(): void
     {
         $this->customerEnabled = true;
         $this->write('customer', $this->scope, '', $this->writer, 1, '[]', 42);
-        $this->write('product', $this->scope, '', $this->writer, 1, self::CHANGES, 0);
+        $this->write('product', $this->scope, '', $this->writer, 1, self::CHANGES, 8);
+        $this->write('customer', str_repeat('c', 64), '', $this->writer, 1, '[]', 0);
         self::assertSame(
-            [['customer', 42], ['product', null]],
+            [['customer', 42], ['product', null], ['customer', null]],
             array_map(static fn ($save) => array_slice($save, 0, 2), $this->saves)
         );
     }

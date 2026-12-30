@@ -41,16 +41,16 @@ class Draft
     }
 
     /**
-     * Insert or replace a payload.
+     * Insert or replace a payload. The customer foreign key refuses drafts of a deleted customer.
      *
      * @param int $userId
      * @param string $key
      * @param string $type
-     * @param int|null $recordId
+     * @param int|null $customerId
      * @param string $payload
      * @return void
      */
-    public function save(int $userId, string $key, string $type, ?int $recordId, string $payload): void
+    public function save(int $userId, string $key, string $type, ?int $customerId, string $payload): void
     {
         $this->resource->getConnection()->insertOnDuplicate(
             $this->resource->getTableName(self::TABLE),
@@ -58,11 +58,11 @@ class Draft
                 'user_id' => $userId,
                 'draft_key' => $key,
                 'type' => $type,
-                'entity_id' => $recordId,
+                'customer_id' => $customerId,
                 'payload' => $payload,
                 'updated_at' => gmdate('Y-m-d H:i:s')
             ],
-            ['entity_id', 'payload', 'updated_at']
+            ['customer_id', 'payload', 'updated_at']
         );
     }
 
@@ -75,18 +75,6 @@ class Draft
     public function purge(?string $type = null): void
     {
         $this->delete($type === null ? [] : ['type = ?' => $type]);
-    }
-
-    /**
-     * Delete every admin's drafts of one record.
-     *
-     * @param string $type
-     * @param int $recordId
-     * @return void
-     */
-    public function deleteRecord(string $type, int $recordId): void
-    {
-        $this->delete(['type = ?' => $type, 'entity_id = ?' => $recordId]);
     }
 
     /**

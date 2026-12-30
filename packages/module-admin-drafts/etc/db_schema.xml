@@ -13,8 +13,8 @@
         <column xsi:type="int" name="user_id" unsigned="true" nullable="false" identity="false" comment="Admin User ID"/>
         <column xsi:type="varchar" name="draft_key" nullable="false" length="64" comment="Editor Scope Hash"/>
         <column xsi:type="varchar" name="type" nullable="false" length="32" comment="Editor Type"/>
-        <column xsi:type="int" name="entity_id" unsigned="true" nullable="true" identity="false"
-                comment="Record ID, Empty for New Records"/>
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="true" identity="false"
+                comment="Customer ID, Customer Drafts Only"/>
         <column xsi:type="mediumtext" name="payload" nullable="false" comment="Encrypted Draft"/>
         <column xsi:type="timestamp" name="updated_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP"
                 comment="Last Backup Time"/>
@@ -28,9 +28,11 @@
         <constraint xsi:type="foreign" referenceId="MAGEOS_ADMIN_DRAFT_USER_ID_ADMIN_USER_USER_ID"
                     table="mageos_admin_draft" column="user_id" referenceTable="admin_user"
                     referenceColumn="user_id" onDelete="CASCADE"/>
-        <index referenceId="MAGEOS_ADMIN_DRAFT_TYPE_ENTITY_ID" indexType="btree">
-            <column name="type"/>
-            <column name="entity_id"/>
+        <constraint xsi:type="foreign" referenceId="MAGEOS_ADMIN_DRAFT_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID"
+                    table="mageos_admin_draft" column="customer_id" referenceTable="customer_entity"
+                    referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="MAGEOS_ADMIN_DRAFT_CUSTOMER_ID" indexType="btree">
+            <column name="customer_id"/>
         </index>
         <index referenceId="MAGEOS_ADMIN_DRAFT_UPDATED_AT" indexType="btree">
             <column name="updated_at"/>

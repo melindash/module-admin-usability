@@ -54,6 +54,8 @@ bin/magento setup:upgrade
 bin/magento cache:clean
 ```
 
+Earlier checkouts provided Admin Catalog as the library `mage-os/admin-catalog` in `packages/admin-catalog`. Remove that requirement and repository path before updating.
+
 For production deployments, compile dependencies and deploy admin static content for your locales using your normal deployment process. Reload any open admin tabs.
 
 Category search in Categories, Quick Look and Bulk Edit sends the search text and store view in a POST body with the admin form key. Deploy the matching Grids assets with the product pickers. Exclude admin request bodies from proxy and application logs.

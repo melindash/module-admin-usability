@@ -30,11 +30,9 @@ class DraftTest extends TestCase
         $storage = new Draft($resource);
         $storage->purge();
         $storage->purge('customer');
-        $storage->deleteRecord('customer', 42);
         self::assertSame([
             ['prefix_mageos_admin_draft', []],
-            ['prefix_mageos_admin_draft', ['type = ?' => 'customer']],
-            ['prefix_mageos_admin_draft', ['type = ?' => 'customer', 'entity_id = ?' => 42]]
+            ['prefix_mageos_admin_draft', ['type = ?' => 'customer']]
         ], $this->deleted);
     }
 }

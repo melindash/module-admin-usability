@@ -36,7 +36,7 @@ Use a disposable catalog with two websites, two store views per website, a six-l
 | T6 · Phase 3 | Assign a category to 20 products across two pages. Exclude two, then repeat with a deliberately stale assignment. | Compare the exact links and positions. Preserve exclusions and out-of-tree links. Candidate must flag the stale preview. |
 | T7 · Phase 4 primary | Edit CMS content, wait for the backup indicator, interrupt the session and reopen. Restore just the body, edit again and save. | Reopen the persisted record. Verify text, links and editable layout structure. No write before Save. Confirm the draft cleared. |
 
-**Fault cases.** Repeat T7 for rich text, HTML directives and Page Builder. Test immediate interruption before backup, timeout, offline retry, another admin, customer masking, changed baselines, competing tabs, cache eviction and size limits. Expect an honest warning or safe refusal when recovery is unavailable. Treat a missing native recovery workflow as unavailable, never as a zero-second baseline.
+**Fault cases.** Repeat T7 for rich text, HTML directives and Page Builder. Test immediate interruption before backup, timeout, offline retry, another admin, customer masking, changed baselines, competing tabs, a cache flush, a failed database write, stopped cron and size limits. Expect an honest warning or safe refusal when recovery is unavailable. Treat a missing native recovery workflow as unavailable, never as a zero-second baseline.
 
 ## Collection and analysis
 

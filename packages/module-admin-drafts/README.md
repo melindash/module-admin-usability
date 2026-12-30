@@ -32,7 +32,7 @@ Set the option back to **No** to stop new customer backups and block access to e
 
 Wait for **Recovery copy updated** before leaving. Reopen the same record in the same store view with the same account. Choose **Review draft**, compare the changes and choose **Restore selected**. Customer values stay hidden until you choose **Compare**. CMS content restores as a whole, including Page Builder layouts when supported. Review the form and save normally.
 
-Backups are encrypted in the `mageos_admin_draft` database table and expire 24 hours after the last update. They survive cache flushes. Magento cron deletes expired copies every hour. Deleting an admin account or a customer also deletes the related copies.
+Backups are encrypted in the `mageos_admin_draft` database table and expire 24 hours after the last update. They survive cache flushes. Magento cron deletes expired copies every hour. Deleting an admin account also deletes its copies. Deleting a customer, including through customer import, deletes every admin’s copies of that customer and refuses new ones from open tabs. Copies from the New Customer form are not linked to a customer and expire on their own.
 
 Database dumps, including copies made for staging, contain up to 24 hours of encrypted drafts. Exclude `mageos_admin_draft` from dumps that leave production, or run the purge command on the copy.
 
@@ -57,4 +57,4 @@ Check the command exit status. In a disposable environment, create a customer co
 
 ## Disable and verify
 
-Save or discard outstanding work before disabling recovery. Run `bin/magento module:disable MageOS_AdminDrafts`, refresh caches and generated assets, and reload open tabs. This removes the backup initializer, endpoint and save listener. The next `bin/magento setup:upgrade` drops the `mageos_admin_draft` table and every draft in it. Verify that Find a field and undo still work and that the browser sends no draft requests.
+Save or discard outstanding work before disabling recovery. Run `bin/magento module:disable MageOS_AdminDrafts`, refresh caches and generated assets, and reload open tabs. This removes the backup initializer, endpoint and save listener. The next `bin/magento setup:upgrade` drops the `mageos_admin_draft` table and every draft in it. Run it before removing the package or rolling back to a version without the table. Otherwise the table and its drafts stay in the database with no expiry. Verify that Find a field and undo still work and that the browser sends no draft requests.
