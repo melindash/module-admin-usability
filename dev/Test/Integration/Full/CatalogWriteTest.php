@@ -16,13 +16,14 @@ use Magento\Catalog\Test\Fixture\AssignCategories;
 use Magento\Catalog\Test\Fixture\Category;
 use Magento\Catalog\Test\Fixture\Product;
 use Magento\Framework\App\ResourceConnection;
+use Magento\Framework\Bulk\BulkManagementInterface;
 use Magento\Framework\Exception\LocalizedException;
+use Magento\Framework\MessageQueue\ConsumerFactory;
 use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\Fixture\DataFixture;
 use Magento\TestFramework\Fixture\DataFixtureStorageManager;
 use Magento\TestFramework\Fixture\DbIsolation;
 use Magento\TestFramework\TestCase\AbstractBackendController;
-use MageOS\AdminBulkEdit\Model\CategoryAssignment\Consumer;
 use MageOS\AdminBulkEdit\Model\CategoryAssignment\Scheduler;
 use MageOS\AdminBulkEdit\Model\ProductBulkCategories;
 use MageOS\AdminBulkEdit\Model\ProductBulkEdit;
@@ -193,6 +194,7 @@ class CatalogWriteTest extends AbstractBackendController
     #[DataFixture(Category::class, as: 'keep')]
     #[DataFixture(Category::class, as: 'drop')]
     #[DataFixture(AssignCategories::class, ['product' => '$first$', 'categories' => ['$drop$']])]
+    #[DbIsolation(false)] // The refused category rolls back, which would poison an outer isolation transaction.
     public function testConsumerKeepsAPositionReorderedAfterScheduling(): void
     {
         [$ids, $keep, $drop, $bulk] = $this->scheduleKeepAndDrop();
@@ -201,6 +203,7 @@ class CatalogWriteTest extends AbstractBackendController
         $resource->getConnection()->update($table, ['position' => 17], ['category_id = ?' => $drop]);
 
         $statuses = $this->consume($bulk);
+        $this->_objectManager->get(BulkManagementInterface::class)->deleteBulk($bulk);
 
         self::assertSame(OperationInterface::STATUS_TYPE_NOT_RETRIABLY_FAILED, $statuses[$drop]);
         self::assertSame(OperationInterface::STATUS_TYPE_COMPLETE, $statuses[$keep]);
@@ -227,21 +230,14 @@ class CatalogWriteTest extends AbstractBackendController
     }
 
     /**
-     * Run each scheduled operation through the consumer the queue would call, then read back stored statuses.
+     * Run the queue consumer, then read back stored statuses. Core stores an operation only once it is processed.
      *
      * @param string $bulk
      * @return array<int, int> Category ID => operation status
      */
     private function consume(string $bulk): array
     {
-        $operations = $this->_objectManager->create(OperationCollection::class)
-            ->addFieldToFilter('bulk_uuid', $bulk);
-        self::assertCount(2, $operations);
-        $consumer = $this->_objectManager->get(Consumer::class);
-        foreach ($operations as $operation) {
-            self::assertSame(Scheduler::TOPIC, $operation->getTopicName());
-            $consumer->process($operation);
-        }
+        $this->_objectManager->get(ConsumerFactory::class)->get(Scheduler::TOPIC)->process(2);
         $statuses = [];
         $stored = $this->_objectManager->create(OperationCollection::class)->addFieldToFilter('bulk_uuid', $bulk);
         foreach ($stored as $operation) {
